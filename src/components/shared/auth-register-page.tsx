@@ -19,7 +19,7 @@ import {
   AuthInput,
   AuthLogo,
   PasswordInput,
-} from "./auth-ui";
+} from "../ui/auth-controls";
 import AuthConsentDialog from "./auth-consent-dialog";
 
 type AccountRole = "User" | "Vendor" | "Partner";
@@ -48,8 +48,12 @@ const roles: {
   },
 ];
 
-export default function RegisterPage() {
-  const [role, setRole] = useState<AccountRole>("User");
+export default function RegisterPage({
+  initialRole,
+}: {
+  initialRole?: AccountRole;
+} = {}) {
+  const [role, setRole] = useState<AccountRole>(initialRole ?? "User");
   const [stage, setStage] = useState<RegistrationStage>("form");
   const [status, setStatus] = useState<VerificationStatus>("pending");
   const [fullName, setFullName] = useState("");
@@ -192,11 +196,12 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <fieldset className="mb-4">
-            <legend className="mb-2 text-[11px] font-semibold text-navy">
-              Jenis akun
-            </legend>
-            <div className="grid grid-cols-3 gap-2">
+          {!initialRole && (
+            <fieldset className="mb-4">
+              <legend className="mb-2 text-[11px] font-semibold text-navy">
+                Jenis akun
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
               {roles.map(({ name, description, Icon }) => (
                 <button
                   type="button"
@@ -226,8 +231,9 @@ export default function RegisterPage() {
                   </span>
                 </button>
               ))}
-            </div>
-          </fieldset>
+              </div>
+            </fieldset>
+          )}
 
           <form
             className="rounded-[16px] border border-line bg-white p-4 shadow-[0_12px_36px_rgb(0_10_36_/_5%)] min-[621px]:p-5"

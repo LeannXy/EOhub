@@ -10,7 +10,7 @@ import {
   AuthInput,
   AuthLogo,
   PasswordInput,
-} from "./auth-ui";
+} from "../ui/auth-controls";
 import AuthConsentDialog from "./auth-consent-dialog";
 
 type LoginRole = "User" | "Vendor" | "Partner";
