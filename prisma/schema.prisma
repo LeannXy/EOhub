@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  PARTNER
+  VENDOR
+  ADMIN
+}
+
+enum LegalType {
+  PERORANGAN
+  CV
+  PT
+  LAINNYA
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  KTP
+  NIB
+  NPWP
+  SIUP
+  PORTFOLIO
+  OTHER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  phone        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile?
+
+  @@map("users")
+}
+
+model BusinessProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique @map("user_id")
+  businessName       String             @map("business_name")
+  businessCategory   String             @map("business_category")
+  businessAddress    String             @map("business_address")
+  description        String?
+  legalType          LegalType          @map("legal_type")
+  nibNumber          String?            @map("nib_number")
+  npwpNumber         String?            @map("npwp_number")
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  verifiedAt         DateTime?          @map("verified_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents BusinessDocument[]
+
+  @@index([verificationStatus])
+  @@map("business_profiles")
+}
+
+model BusinessDocument {
+  id                String       @id @default(cuid())
+  businessProfileId String       @map("business_profile_id")
+  documentType      DocumentType @default(OTHER) @map("document_type")
+  fileName          String       @map("file_name")
+  fileUrl           String       @map("file_url")
+  uploadedAt        DateTime     @default(now()) @map("uploaded_at")
+
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+
+  @@index([businessProfileId])
+  @@map("business_documents")
+}
