@@ -1,5 +1,5 @@
 import SiteLayout from "../site/site-layout";
-import PackageRecommendations from "./packages/package-recommendations";
+import CatalogBrowser from "./packages/catalog-browser";
 
 export default function PackagesPage({
   conceptTitle,
@@ -9,7 +9,7 @@ export default function PackagesPage({
   return (
     <SiteLayout activeHref="/packages">
       <main>
-        <PackageRecommendations conceptTitle={conceptTitle} />
+        <CatalogBrowser conceptTitle={conceptTitle} />
       </main>
     </SiteLayout>
   );
