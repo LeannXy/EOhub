@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 'use client';
 
 import Link from 'next/link';
@@ -239,4 +240,17 @@ export default function LoginPage() {
       <LoginContent />
     </Suspense>
   );
+=======
+import type { Metadata } from "next";
+import AuthLoginPage from "@/components/shared/auth-login-page";
+
+export const metadata: Metadata = {
+  title: "Masuk - EOHub",
+  description:
+    "Masuk ke EOHub sebagai User, Vendor, atau Partner.",
+};
+
+export default function Page() {
+  return <AuthLoginPage />;
+>>>>>>> 7853a44c6780a9c2e8a41ac73642dd63de0103b2
 }

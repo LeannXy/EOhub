@@ -2,7 +2,7 @@ export const navigation = [
   { label: "Beranda", href: "/#hero" },
   { label: "Cara Kerja", href: "/how-it-works" },
   { label: "Paket Acara", href: "/packages" },
-  { label: "Inspirasi", href: "/inspirations" },
+  { label: "Inspirasi", href: "/inspirasi" },
   { label: "Jadi Vendor", href: "/vendors" },
 ] as const;
 
@@ -19,14 +19,14 @@ export const footerGroups = [
     links: [
       { label: "Wedding Planning", href: "/packages" },
       { label: "Corporate Events", href: "/packages" },
-      { label: "Private Parties", href: "/inspirations" },
-      { label: "Vendor Directory", href: "/inspirations" },
+      { label: "Private Parties", href: "/inspirasi" },
+      { label: "Vendor Directory", href: "/inspirasi" },
     ],
   },
   {
     heading: "Categories",
     links: [
-      { label: "Inspirasi", href: "/inspirations" },
+      { label: "Inspirasi", href: "/inspirasi" },
       { label: "Cara Kerja", href: "/how-it-works" },
       { label: "Paket Acara", href: "/packages" },
       { label: "Jadi Vendor", href: "/vendors" },
