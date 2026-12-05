@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 'use client';
 
 import Link from 'next/link';
@@ -757,4 +758,16 @@ export default function RegisterPage() {
       <RegisterContent />
     </Suspense>
   );
+=======
+import type { Metadata } from "next";
+import AuthRegisterPage from "@/components/shared/auth-register-page";
+
+export const metadata: Metadata = {
+  title: "Buat Akun - EOHub",
+  description: "Pilih jenis akun EOHub yang ingin dibuat.",
+};
+
+export default function Page() {
+  return <AuthRegisterPage />;
+>>>>>>> 7853a44c6780a9c2e8a41ac73642dd63de0103b2
 }

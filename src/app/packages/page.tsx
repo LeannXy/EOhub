@@ -4,9 +4,9 @@ import PackagesPage from "@/components/pages/packages-page";
 import { inspirations } from "@/components/pages/inspirations/data";
 
 export const metadata: Metadata = {
-  title: "Rekomendasi Paket Acara EOHub",
+  title: "Katalog Paket Acara EOHub",
   description:
-    "Bandingkan rekomendasi paket acara EOHub dan temukan pilihan yang sesuai dengan kebutuhan Anda.",
+    "Temukan dan bandingkan paket acara EOHub berdasarkan kategori, lokasi, anggaran, dan kapasitas.",
 };
 
 async function PackagesWithConcept({
