@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { notFound, useParams } from "next/navigation";
 import { Check, CreditCard, Landmark, QrCode } from "lucide-react";
 import SiteLayout from "@/components/site/site-layout";
 import { Container } from "@/components/site/ui";
 import { catalogPackages } from "@/components/pages/packages/catalog-data";
 
 export default function CheckoutPage() {
+  const { slug } = useParams<{ slug: string }>();
   const [method, setMethod] = useState("Virtual Account");
   const [completed, setCompleted] = useState(false);
-  const item = catalogPackages[0];
+  const item = catalogPackages.find((entry) => entry.slug === slug);
+  if (!item) notFound();
   const dp = Math.round(item.price * 0.3);
   const remaining = item.price - dp;
+  const invoiceId = item.slug;
 
   const methods = [
     { name: "Virtual Account", icon: Landmark, detail: "BCA · BNI · Mandiri" },
@@ -56,8 +60,8 @@ export default function CheckoutPage() {
             <div className="mx-auto max-w-[620px] rounded-[16px] border border-line bg-white p-7 text-center">
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#edf3ff] text-electric"><Check size={22} /></span>
               <h1 className="mt-5 text-[28px] font-bold text-navy">Instruksi simulasi siap</h1>
-              <p className="mt-3 text-[12px] leading-[1.7] text-muted">Booking EOH-2026-0018 dan instruksi {method} disiapkan secara lokal. Tidak ada pembayaran yang benar-benar terjadi.</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/invoice/EOH-2026-0018" className="h-11 inline-flex items-center justify-center rounded-[9px] bg-navy px-5 text-[11px] font-semibold text-white">Lihat invoice</Link><Link href="/dashboard/acara-saya" className="h-11 inline-flex items-center justify-center rounded-[9px] border border-line px-5 text-[11px] font-semibold text-navy">Ke acara saya</Link></div>
+              <p className="mt-3 text-[12px] leading-[1.7] text-muted">Booking {invoiceId.toUpperCase()} dan instruksi {method} disiapkan secara lokal. Tidak ada pembayaran yang benar-benar terjadi.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href={`/invoice/${invoiceId}`} className="h-11 inline-flex items-center justify-center rounded-[9px] bg-navy px-5 text-[11px] font-semibold text-white">Lihat invoice</Link><Link href="/dashboard/acara-saya" className="h-11 inline-flex items-center justify-center rounded-[9px] border border-line px-5 text-[11px] font-semibold text-navy">Ke acara saya</Link></div>
             </div>
           )}
         </Container>

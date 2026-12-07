@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f7f9fb;
+  --foreground: #000a24;
 }
 
 @theme inline {
@@ -15,22 +16,33 @@
   --color-blue-soft: #dce7ff;
   --color-muted: #656b76;
   --color-line: #dfe3e9;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-eohub: var(--font-plus-jakarta-sans);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #0051d5;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #dce7ff;
+  color: #000a24;
 }
 
 html:has(.site-page) {
@@ -48,5 +60,17 @@ html:has(.site-page) {
   .site-page *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .site-page > header,
+  .site-page > footer,
+  .no-print {
+    display: none !important;
   }
 }
