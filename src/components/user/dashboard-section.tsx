@@ -18,7 +18,9 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   dashboardSections,
   type DashboardSectionId,
@@ -72,15 +74,27 @@ function Status({ label }: { label: string }) {
   return <span className={`rounded-full px-2 py-1 text-[8px] font-semibold ${statusStyle[label] ?? "bg-canvas text-navy"}`}>{label}</span>;
 }
 
-export default function DashboardSection({ section }: { section: DashboardSectionId }) {
+export default function DashboardSection({
+  section,
+  user,
+  onUserUpdated,
+}: {
+  section: DashboardSectionId;
+  user?: AuthUserWithProfile;
+  onUserUpdated?: (next: AuthUserWithProfile) => void;
+}) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [resolved, setResolved] = useState<string[]>([]);
   const [profileEditing, setProfileEditing] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [profile, setProfile] = useState({
-    name: "Yani Putri",
-    email: "yani.putri@email.com",
-    phone: "0812 3456 7890",
+    name: user?.username ?? "Client EOHub",
+    email: user?.email ?? "",
+    phone: user?.phone ?? "",
   });
   const [readNotifications, setReadNotifications] = useState<string[]>([]);
   const [notificationFilter, setNotificationFilter] = useState("Semua");
@@ -93,6 +107,58 @@ export default function DashboardSection({ section }: { section: DashboardSectio
   });
   const normalizedQuery = query.trim().toLowerCase();
   const matches = (...values: string[]) => values.join(" ").toLowerCase().includes(normalizedQuery);
+
+  const joinedAtLabel = user?.createdAt
+    ? new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(user.createdAt))
+    : "-";
+
+  async function saveProfile() {
+    setProfileError(null);
+    setProfileSaving(true);
+    try {
+      const res = await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: profile.name,
+          email: profile.email,
+          phone: profile.phone,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setProfileError(data.error ?? "Gagal menyimpan profil.");
+        return;
+      }
+      setProfile({
+        name: data.user.username,
+        email: data.user.email,
+        phone: data.user.phone,
+      });
+      onUserUpdated?.(data.user);
+      setProfileEditing(false);
+      setProfileSaved(true);
+    } catch {
+      setProfileError("Gagal terhubung ke server.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const toggleResolved = (key: string) => {
     setResolved((current) => current.includes(key) ? current : [...current, key]);
@@ -107,16 +173,16 @@ export default function DashboardSection({ section }: { section: DashboardSectio
           <aside className="h-fit rounded-[14px] border border-line bg-white p-5">
             <div className="flex items-center gap-4 min-[901px]:block">
               <span className="grid size-20 place-items-center rounded-full bg-[#dce7ff] text-[22px] font-bold text-electric">
-                YY
+                {getInitials(profile.name, "CL")}
               </span>
               <div className="min-[901px]:mt-4">
                 <h2 className="text-[15px] font-bold">{profile.name}</h2>
-                <p className="mt-1 text-[9px] text-muted">Akun User · Terverifikasi</p>
+                <p className="mt-1 text-[9px] text-muted">Akun Client · Aktif</p>
               </div>
             </div>
             <div className="mt-5 border-t border-line pt-4">
               <p className="text-[9px] text-muted">Tanggal bergabung</p>
-              <p className="mt-1 text-[11px] font-semibold">18 Juni 2026</p>
+              <p className="mt-1 text-[11px] font-semibold">{joinedAtLabel}</p>
             </div>
           </aside>
 
@@ -131,6 +197,7 @@ export default function DashboardSection({ section }: { section: DashboardSectio
                 onClick={() => {
                   setProfileEditing((current) => !current);
                   setProfileSaved(false);
+                  setProfileError(null);
                 }}
                 className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
               >
@@ -139,7 +206,7 @@ export default function DashboardSection({ section }: { section: DashboardSectio
             </div>
             <div className="grid gap-4 p-5 min-[621px]:grid-cols-2">
               {[
-                ["name", "Nama lengkap", "Masukkan nama lengkap"],
+                ["name", "Username", "Masukkan username"],
                 ["email", "Email", "nama@email.com"],
                 ["phone", "Nomor WhatsApp", "0812..."],
               ].map(([key, label, placeholder]) => (
@@ -164,23 +231,26 @@ export default function DashboardSection({ section }: { section: DashboardSectio
                 </select>
               </label>
             </div>
+            {profileError && (
+              <p role="alert" className="border-t border-line px-5 py-3 text-[10px] font-semibold text-red-600">
+                {profileError}
+              </p>
+            )}
             {profileEditing && (
               <div className="flex items-center justify-between border-t border-line px-5 py-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    setProfileEditing(false);
-                    setProfileSaved(true);
-                  }}
-                  className="h-10 rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white"
+                  disabled={profileSaving}
+                  onClick={saveProfile}
+                  className="h-10 rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white disabled:opacity-50"
                 >
-                  Simpan perubahan
+                  {profileSaving ? "Menyimpan..." : "Simpan perubahan"}
                 </button>
               </div>
             )}
             {profileSaved && !profileEditing && (
               <p role="status" className="border-t border-line px-5 py-3 text-[9px] font-semibold text-[#397247]">
-                Perubahan profil tersimpan sementara.
+                Perubahan profil tersimpan ke database.
               </p>
             )}
           </div>
@@ -240,7 +310,7 @@ export default function DashboardSection({ section }: { section: DashboardSectio
           <aside className="grid content-start gap-3">
             <button type="button" className="flex items-center gap-3 rounded-[12px] border border-line bg-white p-4 text-left"><LockKeyhole size={17} className="text-electric" /><span><strong className="block text-[10px]">Ubah password</strong><small className="mt-1 block text-[8px] text-muted">Frontend demo saja</small></span></button>
             <button type="button" className="flex items-center gap-3 rounded-[12px] border border-line bg-white p-4 text-left"><Smartphone size={17} className="text-electric" /><span><strong className="block text-[10px]">Perangkat aktif</strong><small className="mt-1 block text-[8px] text-muted">1 sesi saat ini</small></span></button>
-            <button type="button" className="flex items-center gap-3 rounded-[12px] border border-[#efc9c9] bg-[#fffafa] p-4 text-left"><UserRound size={17} className="text-[#b85a5a]" /><span><strong className="block text-[10px] text-[#963f3f]">Keluar akun</strong><small className="mt-1 block text-[8px] text-muted">Tindakan autentikasi belum aktif</small></span></button>
+            <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex items-center gap-3 rounded-[12px] border border-[#efc9c9] bg-[#fffafa] p-4 text-left disabled:opacity-60"><UserRound size={17} className="text-[#b85a5a]" /><span><strong className="block text-[10px] text-[#963f3f]">{loggingOut ? "Keluar..." : "Keluar akun"}</strong><small className="mt-1 block text-[8px] text-muted">Akhiri sesi login saat ini</small></span></button>
           </aside>
         </section>
       )}

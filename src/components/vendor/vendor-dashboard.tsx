@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { plusJakartaSans } from "@/components/site/fonts";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import VendorSection from "./vendor-section";
 import {
   vendorSections,
@@ -39,11 +40,14 @@ const navItems = [
 
 export default function VendorDashboard({
   activeSection,
+  user,
 }: {
   activeSection: VendorSectionType;
+  user?: AuthUserWithProfile;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
+  const [currentUser, setCurrentUser] = useState(user);
 
   const sidebar = (
     <aside className="flex h-full flex-col">
@@ -140,13 +144,21 @@ export default function VendorDashboard({
               <span className="absolute right-2 top-2 size-1.5 rounded-full bg-gold" />
             </Link>
             <Link href="/vendor/dashboard/profil" className="grid size-9 place-items-center rounded-full bg-navy text-[9px] font-bold text-white" aria-label="Profil vendor">
-              SA
+              {getInitials(
+                currentUser?.businessProfile?.businessName || currentUser?.username || "",
+                "VN"
+              )}
             </Link>
           </div>
         </header>
 
         <div className="mx-auto max-w-[1120px] px-4 py-5 min-[621px]:px-7 min-[621px]:py-7">
-          <VendorSection activeSection={activeSection} globalQuery={globalQuery} />
+          <VendorSection
+            activeSection={activeSection}
+            globalQuery={globalQuery}
+            user={currentUser}
+            onUserUpdated={setCurrentUser}
+          />
         </div>
       </div>
     </main>

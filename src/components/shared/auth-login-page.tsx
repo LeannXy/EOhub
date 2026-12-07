@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import type { LoginPortal } from "@/types/auth";
 import AuthBranding from "./auth-branding";
+import AuthConsentDialog from "./auth-consent-dialog";
 import {
   AuthButton,
   AuthField,
@@ -11,28 +14,67 @@ import {
   AuthLogo,
   PasswordInput,
 } from "../ui/auth-controls";
-import AuthConsentDialog from "./auth-consent-dialog";
 
-type LoginRole = "User" | "Vendor" | "Partner";
+export type LoginRole = "User" | "Vendor" | "Partner";
 
-export default function LoginPage() {
-  const [role, setRole] = useState<LoginRole>("User");
+const ROLE_TO_PORTAL: Record<LoginRole, LoginPortal> = {
+  User: "user",
+  Partner: "partner",
+  Vendor: "vendor_admin",
+};
+
+export default function AuthLoginPage({
+  initialRole = "User",
+}: {
+  initialRole?: LoginRole;
+}) {
+  const router = useRouter();
+  const [role, setRole] = useState<LoginRole>(initialRole);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
   const [consented, setConsented] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+    setMessage("");
+
     if (!consented) {
       setConsentOpen(true);
       return;
     }
-    setMessage(
-      `Pratinjau login ${role} selesai. Ini hanya tampilan frontend dan belum melakukan autentikasi.`,
-    );
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier,
+          password,
+          portal: ROLE_TO_PORTAL[role],
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? "Login gagal. Periksa kembali data Anda.");
+        return;
+      }
+
+      router.push(data.redirectTo);
+      router.refresh();
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -55,7 +97,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form className="grid gap-4" onSubmit={submit}>
+          <form className="grid gap-4" onSubmit={handleSubmit}>
             <fieldset>
               <legend className="mb-2 text-[12px] font-semibold text-navy">
                 Masuk sebagai
@@ -68,6 +110,7 @@ export default function LoginPage() {
                     aria-pressed={role === item}
                     onClick={() => {
                       setRole(item);
+                      setError("");
                       setMessage("");
                     }}
                     className={`min-h-10 rounded-[9px] text-[12px] font-semibold transition ${
@@ -115,11 +158,12 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="text-[12px] font-semibold text-electric hover:text-navy"
-                onClick={() =>
+                onClick={() => {
+                  setError("");
                   setMessage(
-                    "Pratinjau lupa password: integrasi pengiriman tautan belum tersedia.",
-                  )
-                }
+                    "Fitur reset kata sandi akan segera tersedia. Hubungi dukungan EOHub jika membutuhkan bantuan.",
+                  );
+                }}
               >
                 Lupa Password?
               </button>
@@ -146,6 +190,20 @@ export default function LoginPage() {
               </span>
             </label>
 
+            {error && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3 py-3 text-[12px] leading-relaxed text-red-700"
+              >
+                <AlertCircle
+                  size={16}
+                  className="mt-0.5 shrink-0 text-red-600"
+                  aria-hidden="true"
+                />
+                {error}
+              </p>
+            )}
+
             {message && (
               <p
                 role="status"
@@ -160,8 +218,8 @@ export default function LoginPage() {
               </p>
             )}
 
-            <AuthButton type="submit">
-              Masuk
+            <AuthButton type="submit" disabled={loading}>
+              {loading ? "Memproses..." : "Masuk"}
               <ArrowRight size={16} aria-hidden="true" />
             </AuthButton>
           </form>

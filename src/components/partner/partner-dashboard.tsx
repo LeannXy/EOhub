@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { plusJakartaSans } from "@/components/site/fonts";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   initialPartnerRequests,
   initialPartnerTransactions,
@@ -44,10 +45,17 @@ const routeTitles: Record<string, string> = {
   "/partner/dashboard/organisasi": "Organisasi",
 };
 
-export default function PartnerDashboard({ children }: { children: ReactNode }) {
+export default function PartnerDashboard({
+  children,
+  user,
+}: {
+  children: ReactNode;
+  user?: AuthUserWithProfile;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [requests, setRequests] = useState(initialPartnerRequests);
   const [transactions, setTransactions] = useState(initialPartnerTransactions);
+  const [account, setAccount] = useState(user);
   const pathname = usePathname();
   const title = routeTitles[pathname] ?? "Dashboard Partner";
 
@@ -153,11 +161,16 @@ export default function PartnerDashboard({ children }: { children: ReactNode }) 
               className="grid size-9 place-items-center rounded-full bg-[#dce7ff] text-[9px] font-bold text-electric"
               aria-label="Organisasi"
             >
-              SA
+              {getInitials(
+                account?.businessProfile?.businessName || account?.username || "",
+                "PT"
+              )}
             </Link>
           </div>
         </header>
-        <PartnerStateContext.Provider value={{ requests, setRequests, transactions, setTransactions }}>
+        <PartnerStateContext.Provider
+          value={{ requests, setRequests, transactions, setTransactions, account, setAccount }}
+        >
           <div className="mx-auto max-w-[1180px] px-4 py-5 min-[621px]:px-7 min-[621px]:py-7">
             {children}
           </div>

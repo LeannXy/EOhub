@@ -1,5 +1,11 @@
 import { prisma } from '@/server/lib/prisma';
-import type { AuthUserRecord, BusinessProfileInput, RegisterableRole } from '@/types/auth';
+import type {
+  AuthUserRecord,
+  AuthUserWithProfile,
+  BusinessProfileInput,
+  RegisterableRole,
+  UpdateProfileInput,
+} from '@/types/auth';
 
 export interface CreateAuthUserInput {
   username: string;
@@ -14,12 +20,54 @@ export interface CreateAuthUserInput {
 export interface IAuthRepository {
   findByIdentifier(identifier: string): Promise<AuthUserRecord | null>;
   findById(id: string): Promise<AuthUserRecord | null>;
-  findConflict(input: {
-    username: string;
-    email: string;
-    phone: string;
-  }): Promise<'username' | 'email' | 'phone' | null>;
+  findProfileById(id: string): Promise<AuthUserWithProfile | null>;
+  findConflict(
+    input: {
+      username?: string;
+      email?: string;
+      phone?: string;
+    },
+    excludeUserId?: string
+  ): Promise<'username' | 'email' | 'phone' | null>;
   create(input: CreateAuthUserInput): Promise<AuthUserRecord>;
+  updateProfile(id: string, input: UpdateProfileInput): Promise<AuthUserWithProfile>;
+  listAllProfiles(): Promise<AuthUserWithProfile[]>;
+}
+
+function mapUserWithProfile(
+  row: Awaited<ReturnType<typeof prisma.user.findUnique<{
+    where: { id: string };
+    include: { businessProfile: true };
+  }>>>
+): AuthUserWithProfile | null {
+  if (!row) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    email: row.email,
+    phone: row.phone,
+    role: row.role,
+    isActive: row.isActive,
+    createdAt: row.createdAt.toISOString(),
+    businessProfile: row.businessProfile
+      ? {
+          id: row.businessProfile.id,
+          businessName: row.businessProfile.businessName,
+          businessCategory: row.businessProfile.businessCategory,
+          customCategory: row.businessProfile.customCategory,
+          businessPhone: row.businessProfile.businessPhone,
+          country: row.businessProfile.country,
+          city: row.businessProfile.city,
+          postalCode: row.businessProfile.postalCode,
+          businessAddress: row.businessProfile.businessAddress,
+          website: row.businessProfile.website,
+          priceRange: row.businessProfile.priceRange,
+          referralSource: row.businessProfile.referralSource,
+          referralDetail: row.businessProfile.referralDetail,
+          verificationStatus: row.businessProfile.verificationStatus,
+        }
+      : null,
+  };
 }
 
 class PrismaAuthRepository implements IAuthRepository {
@@ -27,29 +75,43 @@ class PrismaAuthRepository implements IAuthRepository {
     const trimmed = identifier.trim();
     const isEmail = trimmed.includes('@');
 
-    const user = await prisma.user.findFirst({
+    return prisma.user.findFirst({
       where: isEmail ? { email: trimmed.toLowerCase() } : { phone: trimmed },
     });
-
-    return user;
   }
 
   async findById(id: string): Promise<AuthUserRecord | null> {
     return prisma.user.findUnique({ where: { id } });
   }
 
-  async findConflict(input: {
-    username: string;
-    email: string;
-    phone: string;
-  }): Promise<'username' | 'email' | 'phone' | null> {
+  async findProfileById(id: string): Promise<AuthUserWithProfile | null> {
+    const row = await prisma.user.findUnique({
+      where: { id },
+      include: { businessProfile: true },
+    });
+    return mapUserWithProfile(row);
+  }
+
+  async findConflict(
+    input: {
+      username?: string;
+      email?: string;
+      phone?: string;
+    },
+    excludeUserId?: string
+  ): Promise<'username' | 'email' | 'phone' | null> {
+    const orConditions = [
+      ...(input.username ? [{ username: input.username }] : []),
+      ...(input.email ? [{ email: input.email.toLowerCase() }] : []),
+      ...(input.phone ? [{ phone: input.phone }] : []),
+    ];
+
+    if (orConditions.length === 0) return null;
+
     const existing = await prisma.user.findFirst({
       where: {
-        OR: [
-          { username: input.username },
-          { email: input.email.toLowerCase() },
-          { phone: input.phone },
-        ],
+        OR: orConditions,
+        ...(excludeUserId ? { NOT: { id: excludeUserId } } : {}),
       },
       select: {
         username: true,
@@ -59,9 +121,9 @@ class PrismaAuthRepository implements IAuthRepository {
     });
 
     if (!existing) return null;
-    if (existing.username === input.username) return 'username';
-    if (existing.email === input.email.toLowerCase()) return 'email';
-    if (existing.phone === input.phone) return 'phone';
+    if (input.username && existing.username === input.username) return 'username';
+    if (input.email && existing.email === input.email.toLowerCase()) return 'email';
+    if (input.phone && existing.phone === input.phone) return 'phone';
     return null;
   }
 
@@ -80,24 +142,92 @@ class PrismaAuthRepository implements IAuthRepository {
                 create: {
                   businessName: input.businessProfile.businessName,
                   businessCategory: input.businessProfile.businessCategory,
+                  customCategory: input.businessProfile.customCategory,
+                  businessPhone: input.businessProfile.businessPhone,
+                  country: input.businessProfile.country,
+                  city: input.businessProfile.city,
+                  postalCode: input.businessProfile.postalCode,
                   businessAddress: input.businessProfile.businessAddress,
-                  description: input.businessProfile.description,
-                  legalType: input.businessProfile.legalType,
-                  nibNumber: input.businessProfile.nibNumber,
-                  npwpNumber: input.businessProfile.npwpNumber,
-                  documents: {
-                    create: input.businessProfile.documents.map((doc) => ({
-                      documentType: doc.documentType,
-                      fileName: doc.fileName,
-                      fileUrl: doc.fileUrl,
-                    })),
-                  },
+                  website: input.businessProfile.website,
+                  priceRange: input.businessProfile.priceRange,
+                  referralSource: input.businessProfile.referralSource,
+                  referralDetail: input.businessProfile.referralDetail,
+                  dataCollectionConsent: input.businessProfile.dataCollectionConsent,
+                  termsAcceptedAt: new Date(),
+                  marketingOptIn: input.businessProfile.marketingOptIn ?? false,
+                  ...(input.businessProfile.documents?.length
+                    ? {
+                        documents: {
+                          create: input.businessProfile.documents.map((doc) => ({
+                            documentType: doc.documentType,
+                            fileName: doc.fileName,
+                            fileUrl: doc.fileUrl,
+                          })),
+                        },
+                      }
+                    : {}),
                 },
               },
             }
           : {}),
       },
     });
+  }
+
+  async updateProfile(id: string, input: UpdateProfileInput): Promise<AuthUserWithProfile> {
+    const updated = await prisma.user.update({
+      where: { id },
+      data: {
+        ...(input.username !== undefined ? { username: input.username } : {}),
+        ...(input.email !== undefined ? { email: input.email.toLowerCase() } : {}),
+        ...(input.phone !== undefined ? { phone: input.phone } : {}),
+        ...(input.businessProfile
+          ? {
+              businessProfile: {
+                update: {
+                  ...(input.businessProfile.businessName !== undefined
+                    ? { businessName: input.businessProfile.businessName }
+                    : {}),
+                  ...(input.businessProfile.businessCategory !== undefined
+                    ? { businessCategory: input.businessProfile.businessCategory }
+                    : {}),
+                  ...(input.businessProfile.customCategory !== undefined
+                    ? { customCategory: input.businessProfile.customCategory }
+                    : {}),
+                  ...(input.businessProfile.businessPhone !== undefined
+                    ? { businessPhone: input.businessProfile.businessPhone }
+                    : {}),
+                  ...(input.businessProfile.city !== undefined
+                    ? { city: input.businessProfile.city }
+                    : {}),
+                  ...(input.businessProfile.postalCode !== undefined
+                    ? { postalCode: input.businessProfile.postalCode }
+                    : {}),
+                  ...(input.businessProfile.businessAddress !== undefined
+                    ? { businessAddress: input.businessProfile.businessAddress }
+                    : {}),
+                  ...(input.businessProfile.website !== undefined
+                    ? { website: input.businessProfile.website }
+                    : {}),
+                },
+              },
+            }
+          : {}),
+      },
+      include: { businessProfile: true },
+    });
+
+    return mapUserWithProfile(updated)!;
+  }
+
+  async listAllProfiles(): Promise<AuthUserWithProfile[]> {
+    const rows = await prisma.user.findMany({
+      include: { businessProfile: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows
+      .map((row) => mapUserWithProfile(row))
+      .filter((item): item is AuthUserWithProfile => item !== null);
   }
 }
 
