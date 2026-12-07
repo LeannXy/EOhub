@@ -207,11 +207,11 @@ export function FinalCtaSection() {
               Mulai Rencana Sekarang
             </ActionLink>
             <ActionLink
-              href="/#final-cta"
+              href="/how-it-works"
               variant="glass"
               className="w-full min-[621px]:w-auto min-[621px]:px-10"
             >
-              Hubungi Konsultan
+              Pelajari Cara Kerja
             </ActionLink>
           </div>
         </div>

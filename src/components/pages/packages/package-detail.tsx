@@ -242,6 +242,12 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
                 Mulai pemesanan
               </Link>
               <Link
+                href={`/packages/${item.slug}/customize`}
+                className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-[10px] border border-electric text-[11px] font-semibold text-electric"
+              >
+                Sesuaikan paket
+              </Link>
+              <Link
                 href="/packages"
                 className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-[10px] border border-line text-[11px] font-semibold text-navy"
               >

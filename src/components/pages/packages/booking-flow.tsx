@@ -296,10 +296,10 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
-                href={`/login?next=/packages/${item.slug}/booking`}
+                href={`/checkout/${item.slug}`}
                 className="h-11 inline-flex items-center justify-center rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white"
               >
-                Masuk untuk melanjutkan
+                Lanjut ke pembayaran
               </Link>
               <Link
                 href={`/register/user?next=/packages/${item.slug}/booking`}

@@ -114,16 +114,16 @@ export default function InspirationsPage() {
                 Wujudkan Inspirasi Anda Hari Ini
               </h2>
               <p className="mx-auto mt-3 max-w-[580px] text-xs leading-relaxed text-[#c5cee0]">
-                Konsultasikan ide Anda dengan tim perencana dan ubah konsep
-                menjadi realitas yang sempurna.
+                Gunakan inspirasi ini sebagai dasar perencanaan, lalu sesuaikan
+                kebutuhan Anda melalui paket acara EOHub.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <ActionLink href="/packages" variant="blue">
                   Mulai Rencanakan
                   <ArrowRight className="ml-2" size={15} aria-hidden="true" />
                 </ActionLink>
-                <ActionLink href="/#final-cta" variant="glass">
-                  Hubungi Konsultan
+                <ActionLink href="/how-it-works" variant="glass">
+                  Pelajari Cara Kerja
                 </ActionLink>
               </div>
             </div>
