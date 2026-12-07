@@ -3,7 +3,7 @@ export const navigation = [
   { label: "Cara Kerja", href: "/how-it-works" },
   { label: "Paket Acara", href: "/packages" },
   { label: "Inspirasi", href: "/inspirasi" },
-  { label: "Jadi Vendor", href: "/vendors" },
+  { label: "Vendor", href: "/vendors" },
 ] as const;
 
 export type NavigationItem = (typeof navigation)[number];
@@ -20,7 +20,7 @@ export const footerGroups = [
       { label: "Wedding Planning", href: "/packages" },
       { label: "Corporate Events", href: "/packages" },
       { label: "Private Parties", href: "/inspirasi" },
-      { label: "Vendor Directory", href: "/inspirasi" },
+      { label: "Vendor Directory", href: "/vendors" },
     ],
   },
   {
@@ -29,7 +29,7 @@ export const footerGroups = [
       { label: "Inspirasi", href: "/inspirasi" },
       { label: "Cara Kerja", href: "/how-it-works" },
       { label: "Paket Acara", href: "/packages" },
-      { label: "Jadi Vendor", href: "/vendors" },
+      { label: "Jadi Vendor", href: "/vendors/join" },
     ],
   },
   {

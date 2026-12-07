@@ -1,0 +1,32 @@
+export const vendorSections = {
+  pesanan: {
+    title: "Pesanan",
+    description: "Kelola permintaan, jadwal, dan status pesanan masuk.",
+  },
+  layanan: {
+    title: "Layanan & Paket",
+    description: "Kelola katalog jasa, paket, harga, dan portfolio.",
+  },
+  kalender: {
+    title: "Kalender",
+    description: "Atur ketersediaan dan jadwal acara yang sudah dikonfirmasi.",
+  },
+  pelanggan: {
+    title: "Pelanggan & Pesan",
+    description: "Lihat riwayat pelanggan dan balas percakapan.",
+  },
+  keuangan: {
+    title: "Keuangan",
+    description: "Pantau pendapatan, pembayaran masuk, dan transaksi.",
+  },
+  ulasan: {
+    title: "Ulasan",
+    description: "Pantau rating dan balas masukan pelanggan.",
+  },
+  profil: {
+    title: "Profil & Pengaturan",
+    description: "Kelola identitas bisnis, kontak, dan preferensi akun.",
+  },
+} as const;
+
+export type VendorSectionId = keyof typeof vendorSections;
