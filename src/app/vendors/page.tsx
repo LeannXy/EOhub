@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import VendorsPage from "@/components/pages/vendors-page";
+import { VendorDirectory } from "@/components/pages/vendor-directory";
 
 export const metadata: Metadata = {
-  title: "Jadi Vendor EOHub",
-  description:
-    "Pelajari persiapan bergabung sebagai vendor EOHub dan cara mengakses akun vendor Anda.",
+  title: "Direktori Venue & Vendor - EOHub",
+  description: "Temukan venue, vendor, dan layanan untuk merencanakan acara.",
 };
 
 export default function Page() {
-  return <VendorsPage />;
+  return <VendorDirectory />;
 }

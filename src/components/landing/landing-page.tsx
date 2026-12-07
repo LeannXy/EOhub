@@ -6,7 +6,6 @@ import {
   PackagesSection,
 } from "./sections";
 import SiteLayout from "../site/site-layout";
-import ConsultantWidget from "./consultant-widget";
 import HeroSection from "./hero-section";
 import TestimonialsSection from "./testimonials-section";
 
@@ -21,7 +20,6 @@ export default function LandingPage() {
         <PackagesSection />
         <TestimonialsSection />
         <FinalCtaSection />
-        <ConsultantWidget />
       </main>
     </SiteLayout>
   );
