@@ -18,8 +18,8 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { logoutAndRedirect } from "@/components/auth/logout";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   dashboardSections,
@@ -83,7 +83,6 @@ export default function DashboardSection({
   user?: AuthUserWithProfile;
   onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [resolved, setResolved] = useState<string[]>([]);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -152,9 +151,7 @@ export default function DashboardSection({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      await logoutAndRedirect();
     } finally {
       setLoggingOut(false);
     }
