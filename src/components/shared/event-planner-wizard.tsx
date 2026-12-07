@@ -31,22 +31,22 @@ type Priority = "must" | "flexible" | "not-needed";
 const eventTypes = [
   {
     name: "Wedding",
-    description: "Elegant ceremonies and unforgettable receptions tailored to your unique love story.",
+    description: "Susun pernikahan dan resepsi yang sesuai dengan cerita Anda.",
     icon: Heart,
   },
   {
     name: "Corporate",
-    description: "Professional conferences, summits, and executive retreats executed with precision.",
+    description: "Rencanakan konferensi, gathering, atau pertemuan perusahaan.",
     icon: BriefcaseBusiness,
   },
   {
     name: "Social Gala",
-    description: "High-end birthdays, anniversaries, and charity fundraisers.",
+    description: "Atur ulang tahun, perayaan, dan acara sosial lainnya.",
     icon: PartyPopper,
   },
   {
-    name: "Bespoke Concept",
-    description: "A completely custom orchestration for events that defy standard categorization.",
+    name: "Konsep Khusus",
+    description: "Rancang acara dengan kebutuhan dan format yang unik.",
     icon: SlidersHorizontal,
   },
 ];
@@ -94,7 +94,24 @@ export default function EventPlannerWizard({
   }
 
   function saveDraft() {
-    setSavedMessage("Draft tersimpan sementara pada perangkat ini.");
+    try {
+      window.sessionStorage.setItem(
+        "eohub-event-planner-draft",
+        JSON.stringify({
+          eventType,
+          location,
+          guestCount,
+          concept,
+          budget,
+          priorities: prioritiesState,
+        }),
+      );
+      setSavedMessage("Draft tersimpan di sesi browser ini.");
+    } catch {
+      setSavedMessage(
+        "Penyimpanan browser tidak tersedia. Draft hanya tersimpan selama halaman ini terbuka.",
+      );
+    }
   }
 
   return (
@@ -105,14 +122,14 @@ export default function EventPlannerWizard({
             EO<span className="text-electric">Hub</span>
           </Link>
           <div className="text-[10px] font-semibold text-muted">
-            EOHub Wizard
+            Perencana Acara
           </div>
           <button
             type="button"
-            onClick={() => setSavedMessage("Draft berhasil disimpan secara lokal.")}
+            onClick={saveDraft}
             className="h-9 rounded-[9px] border border-line px-3 text-[10px] font-semibold text-navy"
           >
-            Save Draft
+            Simpan Draft
           </button>
         </div>
       </header>}
@@ -154,7 +171,7 @@ export default function EventPlannerWizard({
               onClick={saveDraft}
               className="mt-auto h-10 rounded-[9px] border border-line text-[10px] font-semibold"
             >
-              Save Draft
+              Simpan Draft
             </button>
           </aside>
 
@@ -164,11 +181,10 @@ export default function EventPlannerWizard({
             </p>
             <div className="mt-3">
               <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
-                Select Event Type
+                Pilih Jenis Acara
               </h1>
               <p className="mt-2 text-[12px] leading-[1.7] text-muted">
-                Begin orchestrating your vision by selecting the primary category
-                of your event.
+                Mulai rencanakan acara dengan memilih kategori yang paling sesuai.
               </p>
             </div>
 
@@ -211,7 +227,7 @@ export default function EventPlannerWizard({
                 }}
                 className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white"
               >
-                Next Step
+                Lanjut
                 <ArrowRight size={15} aria-hidden="true" />
               </button>
             </div>
@@ -221,14 +237,14 @@ export default function EventPlannerWizard({
         <section className="mx-auto w-[calc(100%-40px)] max-w-[1280px] py-10 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-14">
           <header>
             <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Step 6 of 8
+              Langkah 6 dari 8
             </p>
             <h1 className="mt-3 text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
-              Set Your Priorities
+              Tentukan Prioritas
             </h1>
             <p className="mt-3 max-w-[620px] text-[12px] leading-[1.7] text-muted">
-              Categorize each component of your event to help EOHub allocate
-              budget and focus effectively.
+              Tandai kebutuhan utama agar anggaran dan layanan dapat disusun
+              dengan lebih terarah.
             </p>
             <div className="mt-6 flex gap-2 overflow-hidden" aria-label="Progress wizard">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
@@ -297,7 +313,7 @@ export default function EventPlannerWizard({
               className="flex h-11 items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-[10px] font-semibold"
             >
               <ArrowLeft size={14} aria-hidden="true" />
-              Back
+              Kembali
             </button>
             <button
               type="button"
@@ -309,7 +325,7 @@ export default function EventPlannerWizard({
               }}
               className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[10px] font-semibold text-white"
             >
-              Save &amp; Continue
+              Lanjut ke layanan
               <ArrowRight size={14} aria-hidden="true" />
             </button>
           </div>
@@ -318,15 +334,15 @@ export default function EventPlannerWizard({
         <section className="mx-auto w-[calc(100%-40px)] max-w-[1280px] py-8 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-12">
           <header>
             <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Step {step} of 8
+              Langkah {step} dari 8
             </p>
             <h1 className="mt-3 text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
-              {step === 2 && "Choose Location"}
-              {step === 3 && "Estimate Your Guests"}
-              {step === 4 && "Define the Concept"}
-              {step === 5 && "Set the Budget"}
-              {step === 7 && "Select Essential Vendors"}
-              {step === 8 && "Review Your Plan"}
+              {step === 2 && "Pilih Lokasi"}
+              {step === 3 && "Perkirakan Jumlah Tamu"}
+              {step === 4 && "Tentukan Konsep Acara"}
+              {step === 5 && "Atur Anggaran"}
+              {step === 7 && "Pilih Layanan Utama"}
+              {step === 8 && "Tinjau Rencana"}
             </h1>
             <div className="mt-6 flex gap-2 overflow-hidden" aria-label="Progress wizard">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
@@ -397,19 +413,28 @@ export default function EventPlannerWizard({
             <p role="status" className="mt-5 rounded-[10px] border border-[#cfdcf5] bg-[#edf3ff] px-4 py-3 text-[11px]">{savedMessage}</p>
           )}
 
+          {step === 8 && savedMessage && (
+            <Link
+              href="/packages"
+              className="mt-4 inline-flex h-11 items-center justify-center rounded-[10px] bg-electric px-5 text-[11px] font-semibold text-white"
+            >
+              Jelajahi paket acara
+            </Link>
+          )}
+
           <div className="mt-8 flex items-center justify-between">
             <button type="button" onClick={() => setStep(step === 2 ? 1 : (step - 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7)} className="flex h-11 items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-[10px] font-semibold">
-              <ArrowLeft size={14} /> Back
+              <ArrowLeft size={14} /> Kembali
             </button>
             <button type="button" onClick={() => {
               if (step < 8) {
                 setStep((step + 1) as 2 | 3 | 4 | 5 | 6 | 7 | 8);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               } else {
-                setSavedMessage("Rencana acara tersimpan sementara pada dashboard.");
+                saveDraft();
               }
             }} className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[10px] font-semibold text-white">
-              {step === 8 ? "Save Plan" : "Next Step"} <ArrowRight size={14} />
+              {step === 8 ? "Simpan Rencana" : "Lanjut"} <ArrowRight size={14} />
             </button>
           </div>
         </section>

@@ -484,14 +484,13 @@ export default function PersonalDashboard({
           </section>
             </>
           ) : (
-            <>
+            children ?? (
               <DashboardSection
                 section={activeSection as DashboardSectionId}
                 user={currentUser}
                 onUserUpdated={setCurrentUser}
               />
-              {children}
-            </>
+            )
           )}
         </div>
       </div>

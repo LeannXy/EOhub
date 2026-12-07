@@ -24,7 +24,7 @@ export function Container({
 }) {
   return (
     <div
-      className={`mx-auto w-[calc(100%-40px)] max-w-[1280px] min-[621px]:w-[calc(100%-48px)] min-[901px]:max-w-[1280px] min-[901px]:w-[calc(100%-56px)] min-[1051px]:w-[calc(100%-80px)] max-[900px]:max-w-[720px] ${className}`}
+      className={`mx-auto w-[calc(100%-32px)] max-w-[1280px] min-[621px]:w-[calc(100%-48px)] min-[901px]:max-w-[1280px] min-[901px]:w-[calc(100%-56px)] min-[1051px]:w-[calc(100%-80px)] max-[900px]:max-w-[720px] ${className}`}
     >
       {children}
     </div>

@@ -52,7 +52,7 @@ export default function Header({
             {accountLink.label}
           </Link>
           <ActionLink
-            href="/packages"
+            href="/planner"
             variant="dark"
             className="px-4 min-[1051px]:px-[22px]"
           >
