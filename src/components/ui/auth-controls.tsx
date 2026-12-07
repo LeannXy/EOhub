@@ -1,0 +1,139 @@
+"use client";
+
+import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import {
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
+
+export function AuthLogo({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <Link
+      href="/"
+      className={`inline-flex items-center gap-2 ${onDark ? "text-white" : "text-navy"}`}
+      aria-label="EOHub, kembali ke beranda"
+    >
+      <span
+        className={`grid size-9 place-items-center rounded-[10px] text-xs font-bold ${
+          onDark ? "bg-white text-navy" : "bg-navy text-white"
+        }`}
+      >
+        EO
+      </span>
+      <span className="text-xl font-bold tracking-[-.04em]">EOHub</span>
+    </Link>
+  );
+}
+
+export function AuthField({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <label className="text-[12px] font-semibold text-navy">{label}</label>
+        {hint}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function AuthInput({
+  className = "",
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      className={`h-12 w-full rounded-[12px] border border-[#cfd5df] bg-white px-4 text-[13px] text-navy outline-none transition placeholder:text-[#9aa1ad] focus:border-electric focus:ring-2 focus:ring-electric/15 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function PasswordInput({
+  label,
+  value,
+  onChange,
+  placeholder = "Minimal 8 karakter",
+  required = false,
+  autoComplete = "current-password",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  required?: boolean;
+  autoComplete?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const id = useId();
+
+  return (
+    <AuthField label={label}>
+      <div className="relative">
+        <AuthInput
+          id={id}
+          name={label.toLowerCase().replaceAll(" ", "-")}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          required={required}
+          autoComplete={autoComplete}
+          className="pr-12"
+        />
+        <button
+          type="button"
+          aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+          className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center text-muted transition hover:text-navy"
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? (
+            <EyeOff size={18} aria-hidden="true" />
+          ) : (
+            <Eye size={18} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </AuthField>
+  );
+}
+
+export function AuthButton({
+  children,
+  type = "button",
+  onClick,
+  disabled = false,
+  variant = "primary",
+}: {
+  children: ReactNode;
+  type?: "button" | "submit";
+  onClick?: () => void;
+  disabled?: boolean;
+  variant?: "primary" | "outline";
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] px-5 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-55 ${
+        variant === "primary"
+          ? "bg-navy text-white hover:bg-[#14213d]"
+          : "border border-[#cfd5df] bg-white text-navy hover:border-navy"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}

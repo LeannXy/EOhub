@@ -7,7 +7,23 @@ export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 export const LEGAL_TYPES = ['PERORANGAN', 'CV', 'PT', 'LAINNYA'] as const;
 export type LegalType = (typeof LEGAL_TYPES)[number];
 
-export const DOCUMENT_TYPES = ['KTP', 'NIB', 'NPWP', 'SIUP', 'PORTFOLIO', 'OTHER'] as const;
+export const DOCUMENT_TYPES = [
+  'KTP',
+  'NIB',
+  'NPWP',
+  'SIUP',
+  'PORTFOLIO',
+  'DEED',
+  'COMPANY_AUTHORITY',
+  'HALAL_CERTIFICATE',
+  'HYGIENE_CERTIFICATE',
+  'SAFETY_CERTIFICATE',
+  'TECHNICAL_CERTIFICATE',
+  'BUILDING_FUNCTION_CERTIFICATE',
+  'OPERATING_PERMIT',
+  'PP23_TAX_LETTER',
+  'OTHER',
+] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 /**
@@ -61,6 +77,56 @@ export interface AuthUser {
   isActive: boolean;
 }
 
+export type VerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export interface BusinessProfileSummary {
+  id: string;
+  businessName: string;
+  businessCategory: string;
+  customCategory: string | null;
+  businessPhone: string | null;
+  country: string;
+  city: string | null;
+  postalCode: string | null;
+  businessAddress: string | null;
+  website: string | null;
+  priceRange: string | null;
+  referralSource: string | null;
+  referralDetail: string | null;
+  verificationStatus: VerificationStatus;
+}
+
+export interface AuthUserWithProfile extends AuthUser {
+  createdAt: string;
+  businessProfile: BusinessProfileSummary | null;
+}
+
+export interface UpdateProfileInput {
+  username?: string;
+  email?: string;
+  phone?: string;
+  businessProfile?: {
+    businessName?: string;
+    businessCategory?: string;
+    customCategory?: string | null;
+    businessPhone?: string | null;
+    city?: string | null;
+    postalCode?: string | null;
+    businessAddress?: string | null;
+    website?: string | null;
+  };
+}
+
+export function getInitials(label: string, fallback = 'EO'): string {
+  const parts = label
+    .trim()
+    .split(/[\s._-]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return fallback;
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
 export interface AuthUserRecord extends AuthUser {
   passwordHash: string;
 }
@@ -90,12 +156,19 @@ export interface BusinessDocumentInput {
 export interface BusinessProfileInput {
   businessName: string;
   businessCategory: string;
-  businessAddress: string;
-  description?: string;
-  legalType: LegalType;
-  nibNumber?: string;
-  npwpNumber?: string;
-  documents: BusinessDocumentInput[];
+  customCategory?: string;
+  businessPhone?: string;
+  country: string;
+  city: string;
+  postalCode?: string;
+  businessAddress?: string;
+  website?: string;
+  priceRange: string;
+  referralSource: string;
+  referralDetail?: string;
+  dataCollectionConsent: boolean;
+  marketingOptIn?: boolean;
+  documents?: BusinessDocumentInput[];
 }
 
 export interface RegisterInput {
@@ -105,5 +178,6 @@ export interface RegisterInput {
   password: string;
   confirmPassword: string;
   role: RegisterableRole;
+  agreedToTerms?: boolean;
   businessProfile?: BusinessProfileInput;
 }
