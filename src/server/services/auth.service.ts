@@ -9,9 +9,11 @@ import {
   ROLE_DEFAULT_REDIRECT,
   type AuthUser,
   type AuthUserRecord,
+  type AuthUserWithProfile,
   type LoginInput,
   type RegisterInput,
   type Role,
+  type UpdateProfileInput,
 } from '@/types/auth';
 
 export class AuthError extends Error {
@@ -122,6 +124,71 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!userRecord || !userRecord.isActive) return null;
 
   return toPublicUser(userRecord);
+}
+
+export async function getCurrentUserWithProfile(): Promise<AuthUserWithProfile | null> {
+  const session = await getServerSession();
+  if (!session) return null;
+
+  const profile = await authRepository.findProfileById(session.sub);
+  if (!profile || !profile.isActive) return null;
+
+  return profile;
+}
+
+export async function updateCurrentUserProfile(
+  input: UpdateProfileInput
+): Promise<AuthUserWithProfile> {
+  const current = await getCurrentUserWithProfile();
+  if (!current) {
+    throw new AuthError('Unauthenticated.', 401, 'UNAUTHENTICATED');
+  }
+
+  const conflict = await authRepository.findConflict(
+    {
+      username: input.username,
+      email: input.email,
+      phone: input.phone,
+    },
+    current.id
+  );
+
+  if (conflict === 'username') {
+    throw new AuthError('Username sudah digunakan.', 409, 'USERNAME_ALREADY_EXISTS');
+  }
+  if (conflict === 'email') {
+    throw new AuthError('Email sudah terdaftar.', 409, 'EMAIL_ALREADY_EXISTS');
+  }
+  if (conflict === 'phone') {
+    throw new AuthError('Nomor telepon sudah terdaftar.', 409, 'PHONE_ALREADY_EXISTS');
+  }
+
+  const sanitizedInput: UpdateProfileInput = {
+    username: input.username,
+    email: input.email,
+    phone: input.phone,
+    ...(current.businessProfile && input.businessProfile
+      ? { businessProfile: input.businessProfile }
+      : {}),
+  };
+
+  return authRepository.updateProfile(current.id, sanitizedInput);
+}
+
+export async function getAdminDashboardOverview(): Promise<{
+  admin: AuthUserWithProfile;
+  accounts: AuthUserWithProfile[];
+}> {
+  const admin = await getCurrentUserWithProfile();
+  if (!admin) {
+    throw new AuthError('Unauthenticated.', 401, 'UNAUTHENTICATED');
+  }
+  if (admin.role !== 'ADMIN') {
+    throw new AuthError('Forbidden.', 403, 'FORBIDDEN');
+  }
+
+  const accounts = await authRepository.listAllProfiles();
+  return { admin, accounts };
 }
 
 /**

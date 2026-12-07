@@ -1,16 +1,12 @@
 import {
-  DOCUMENT_TYPES,
-  LEGAL_TYPES,
   LOGIN_PORTALS,
   REGISTERABLE_ROLES,
-  type BusinessDocumentInput,
   type BusinessProfileInput,
-  type DocumentType,
-  type LegalType,
   type LoginInput,
   type LoginPortal,
   type RegisterInput,
   type RegisterableRole,
+  type UpdateProfileInput,
 } from '@/types/auth';
 
 export interface ValidationResult<T> {
@@ -21,11 +17,28 @@ export interface ValidationResult<T> {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const USERNAME_REGEX = /^[a-zA-Z0-9._-]{3,30}$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9._\s-]{3,60}$/;
 const PHONE_DIGITS_REGEX = /^\+?[0-9]{8,15}$/;
+const POSTAL_CODE_REGEX = /^[0-9]{4,10}$/;
 
 export function normalizePhone(value: string): string {
   return value.trim().replace(/[\s()-]/g, '');
+}
+
+export function normalizeWebsiteUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+export function isValidWebsiteUrl(value: string): boolean {
+  try {
+    const parsed = new URL(normalizeWebsiteUrl(value));
+    return parsed.hostname.includes('.');
+  } catch {
+    return false;
+  }
 }
 
 export function isValidEmail(value: string): boolean {
@@ -97,7 +110,7 @@ function validateBusinessProfile(
   fieldErrors: Record<string, string>
 ): BusinessProfileInput | undefined {
   if (!rawProfile || typeof rawProfile !== 'object') {
-    fieldErrors.businessProfile = 'Identitas bisnis, legalitas, dan dokumen wajib diisi.';
+    fieldErrors.businessProfile = 'Data profil bisnis dan kuesioner wajib diisi.';
     return undefined;
   }
 
@@ -106,64 +119,73 @@ function validateBusinessProfile(
     typeof profile.businessName === 'string' ? profile.businessName.trim() : '';
   const businessCategory =
     typeof profile.businessCategory === 'string' ? profile.businessCategory.trim() : '';
+  const customCategory =
+    typeof profile.customCategory === 'string' ? profile.customCategory.trim() : '';
+  const rawBusinessPhone =
+    typeof profile.businessPhone === 'string' ? normalizePhone(profile.businessPhone) : '';
+  const country = typeof profile.country === 'string' ? profile.country.trim() : 'Indonesia';
+  const city = typeof profile.city === 'string' ? profile.city.trim() : '';
+  const postalCode = typeof profile.postalCode === 'string' ? profile.postalCode.trim() : '';
   const businessAddress =
     typeof profile.businessAddress === 'string' ? profile.businessAddress.trim() : '';
-  const description =
-    typeof profile.description === 'string' ? profile.description.trim() : undefined;
-  const legalType =
-    typeof profile.legalType === 'string' ? profile.legalType.trim().toUpperCase() : '';
-  const nibNumber = typeof profile.nibNumber === 'string' ? profile.nibNumber.trim() : '';
-  const npwpNumber = typeof profile.npwpNumber === 'string' ? profile.npwpNumber.trim() : '';
+  const rawWebsite = typeof profile.website === 'string' ? profile.website.trim() : '';
+  const priceRange = typeof profile.priceRange === 'string' ? profile.priceRange.trim() : '';
+  const referralSource =
+    typeof profile.referralSource === 'string' ? profile.referralSource.trim() : '';
+  const referralDetail =
+    typeof profile.referralDetail === 'string' ? profile.referralDetail.trim() : '';
+  const dataCollectionConsent = Boolean(profile.dataCollectionConsent);
+  const marketingOptIn = Boolean(profile.marketingOptIn);
 
+  if (businessCategory.length < 2) {
+    fieldErrors.businessCategory = 'Kategori bisnis wajib dipilih.';
+  } else if (businessCategory === 'Lainnya' && customCategory.length < 2) {
+    fieldErrors.customCategory = 'Mohon tuliskan nama kategori bisnis Anda.';
+  }
   if (businessName.length < 2) {
     fieldErrors.businessName = 'Nama bisnis minimal 2 karakter.';
   }
-  if (businessCategory.length < 2) {
-    fieldErrors.businessCategory = 'Kategori bisnis wajib diisi.';
+  if (rawBusinessPhone && !isValidPhone(rawBusinessPhone)) {
+    fieldErrors.businessPhone = 'Nomor telepon perusahaan harus 8-15 digit.';
   }
-  if (businessAddress.length < 5) {
-    fieldErrors.businessAddress = 'Alamat bisnis minimal 5 karakter.';
+  if (!country) {
+    fieldErrors.country = 'Negara wajib dipilih.';
   }
-  if (!LEGAL_TYPES.includes(legalType as LegalType)) {
-    fieldErrors.legalType = 'Bentuk legalitas tidak valid.';
+  if (city.length < 2) {
+    fieldErrors.city = 'Daerah / kota wajib diisi.';
   }
-  if (!nibNumber && !npwpNumber) {
-    fieldErrors.legalityNumber = 'Isi minimal nomor NIB atau NPWP untuk legalitas.';
+  if (postalCode && !POSTAL_CODE_REGEX.test(postalCode)) {
+    fieldErrors.postalCode = 'Kode pos harus berupa 4-10 digit angka.';
   }
-
-  const rawDocs = Array.isArray(profile.documents) ? profile.documents : [];
-  const documents: BusinessDocumentInput[] = [];
-
-  for (const item of rawDocs) {
-    if (!item || typeof item !== 'object') continue;
-    const doc = item as Record<string, unknown>;
-    const documentType =
-      typeof doc.documentType === 'string' ? doc.documentType.trim().toUpperCase() : 'OTHER';
-    const fileName = typeof doc.fileName === 'string' ? doc.fileName.trim() : '';
-    const fileUrl = typeof doc.fileUrl === 'string' ? doc.fileUrl.trim() : '';
-
-    if (fileName && fileUrl && DOCUMENT_TYPES.includes(documentType as DocumentType)) {
-      documents.push({
-        documentType: documentType as DocumentType,
-        fileName,
-        fileUrl,
-      });
-    }
+  if (rawWebsite && !isValidWebsiteUrl(rawWebsite)) {
+    fieldErrors.website = 'Format URL situs tidak valid (contoh: https://bisnisanda.com).';
   }
-
-  if (documents.length === 0) {
-    fieldErrors.documents = 'Minimal 1 dokumen pendukung wajib dilampirkan.';
+  if (!dataCollectionConsent) {
+    fieldErrors.dataCollectionConsent =
+      'Anda harus menyetujui pengumpulan data akun dan bisnis.';
+  }
+  if (!priceRange) {
+    fieldErrors.priceRange = 'Silakan pilih rentang harga layanan Anda.';
+  }
+  if (!referralSource) {
+    fieldErrors.referralSource = 'Silakan pilih dari mana Anda mengetahui EOHub.';
   }
 
   return {
     businessName,
     businessCategory,
-    businessAddress,
-    description: description || undefined,
-    legalType: legalType as LegalType,
-    nibNumber: nibNumber || undefined,
-    npwpNumber: npwpNumber || undefined,
-    documents,
+    customCategory: businessCategory === 'Lainnya' ? customCategory || undefined : undefined,
+    businessPhone: rawBusinessPhone || undefined,
+    country,
+    city,
+    postalCode: postalCode || undefined,
+    businessAddress: businessAddress || undefined,
+    website: rawWebsite ? normalizeWebsiteUrl(rawWebsite) : undefined,
+    priceRange,
+    referralSource,
+    referralDetail: referralDetail || undefined,
+    dataCollectionConsent,
+    marketingOptIn,
   };
 }
 
@@ -181,24 +203,24 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
   const password = typeof raw.password === 'string' ? raw.password : '';
   const confirmPassword = typeof raw.confirmPassword === 'string' ? raw.confirmPassword : '';
   const role = typeof raw.role === 'string' ? raw.role.trim().toUpperCase() : '';
+  const agreedToTerms = raw.agreedToTerms === undefined ? true : Boolean(raw.agreedToTerms);
 
   if (!username) {
-    fieldErrors.username = 'Username wajib diisi.';
+    fieldErrors.username = 'Nama / Username wajib diisi.';
   } else if (!USERNAME_REGEX.test(username)) {
-    fieldErrors.username =
-      'Username 3-30 karakter (huruf, angka, titik, garis bawah, atau strip).';
+    fieldErrors.username = 'Nama / Username minimal 3 karakter.';
   }
 
   if (!email) {
-    fieldErrors.email = 'Email wajib diisi.';
+    fieldErrors.email = 'Alamat email wajib diisi.';
   } else if (!isValidEmail(email)) {
     fieldErrors.email = 'Format email tidak valid.';
   }
 
   if (!phone) {
-    fieldErrors.phone = 'Nomor telepon wajib diisi.';
+    fieldErrors.phone = 'Nomor ponsel wajib diisi.';
   } else if (!isValidPhone(phone)) {
-    fieldErrors.phone = 'Nomor telepon harus 8-15 digit.';
+    fieldErrors.phone = 'Nomor ponsel harus 8-15 digit.';
   }
 
   if (!password) {
@@ -220,6 +242,9 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
   let businessProfile: BusinessProfileInput | undefined;
   if (role === 'PARTNER' || role === 'VENDOR') {
     businessProfile = validateBusinessProfile(raw.businessProfile, fieldErrors);
+    if (!agreedToTerms) {
+      fieldErrors.agreedToTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -239,7 +264,132 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
       password,
       confirmPassword,
       role: role as RegisterableRole,
+      agreedToTerms,
       businessProfile,
     },
   };
+}
+
+export function validateUpdateProfileInput(
+  payload: unknown
+): ValidationResult<UpdateProfileInput> {
+  if (!payload || typeof payload !== 'object') {
+    return { success: false, error: 'Payload tidak valid.' };
+  }
+
+  const raw = payload as Record<string, unknown>;
+  const fieldErrors: Record<string, string> = {};
+  const result: UpdateProfileInput = {};
+
+  if (typeof raw.username === 'string') {
+    const username = raw.username.trim();
+    if (!USERNAME_REGEX.test(username)) {
+      fieldErrors.username = 'Nama / Username minimal 3 karakter.';
+    } else {
+      result.username = username;
+    }
+  }
+
+  if (typeof raw.email === 'string') {
+    const email = raw.email.trim().toLowerCase();
+    if (!isValidEmail(email)) {
+      fieldErrors.email = 'Format email tidak valid.';
+    } else {
+      result.email = email;
+    }
+  }
+
+  if (typeof raw.phone === 'string') {
+    const phone = normalizePhone(raw.phone);
+    if (!isValidPhone(phone)) {
+      fieldErrors.phone = 'Nomor telepon harus 8-15 digit.';
+    } else {
+      result.phone = phone;
+    }
+  }
+
+  if (raw.businessProfile && typeof raw.businessProfile === 'object') {
+    const bp = raw.businessProfile as Record<string, unknown>;
+    const bpUpdate: NonNullable<UpdateProfileInput['businessProfile']> = {};
+
+    if (typeof bp.businessName === 'string') {
+      const name = bp.businessName.trim();
+      if (name.length < 2) {
+        fieldErrors.businessName = 'Nama bisnis minimal 2 karakter.';
+      } else {
+        bpUpdate.businessName = name;
+      }
+    }
+
+    if (typeof bp.businessCategory === 'string') {
+      const cat = bp.businessCategory.trim();
+      if (cat.length < 2) {
+        fieldErrors.businessCategory = 'Kategori bisnis wajib dipilih.';
+      } else {
+        bpUpdate.businessCategory = cat;
+        if (cat === 'Lainnya' && typeof bp.customCategory === 'string') {
+          const custom = bp.customCategory.trim();
+          if (custom.length < 2) {
+            fieldErrors.customCategory = 'Nama kategori lainnya minimal 2 karakter.';
+          } else {
+            bpUpdate.customCategory = custom;
+          }
+        } else if (cat !== 'Lainnya') {
+          bpUpdate.customCategory = null;
+        }
+      }
+    }
+
+    if (typeof bp.businessPhone === 'string') {
+      const phone = normalizePhone(bp.businessPhone);
+      if (phone && !isValidPhone(phone)) {
+        fieldErrors.businessPhone = 'Nomor telepon bisnis harus 8-15 digit.';
+      } else {
+        bpUpdate.businessPhone = phone || null;
+      }
+    }
+
+    if (typeof bp.city === 'string') {
+      const city = bp.city.trim();
+      if (city && city.length < 2) {
+        fieldErrors.city = 'Kota minimal 2 karakter.';
+      } else {
+        bpUpdate.city = city || null;
+      }
+    }
+
+    if (typeof bp.postalCode === 'string') {
+      const postal = bp.postalCode.trim();
+      if (postal && !POSTAL_CODE_REGEX.test(postal)) {
+        fieldErrors.postalCode = 'Kode pos harus 4-10 digit angka.';
+      } else {
+        bpUpdate.postalCode = postal || null;
+      }
+    }
+
+    if (typeof bp.businessAddress === 'string') {
+      bpUpdate.businessAddress = bp.businessAddress.trim() || null;
+    }
+
+    if (typeof bp.website === 'string') {
+      const site = bp.website.trim();
+      if (site && !isValidWebsiteUrl(site)) {
+        fieldErrors.website = 'Format URL situs tidak valid.';
+      } else {
+        bpUpdate.website = site ? normalizeWebsiteUrl(site) : null;
+      }
+    }
+
+    result.businessProfile = bpUpdate;
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      success: false,
+      error: Object.values(fieldErrors)[0],
+      fieldErrors,
+    };
+  }
+
+  return { success: true, data: result };
 }

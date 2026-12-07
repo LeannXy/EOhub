@@ -33,6 +33,15 @@ enum DocumentType {
   NPWP
   SIUP
   PORTFOLIO
+  DEED
+  COMPANY_AUTHORITY
+  HALAL_CERTIFICATE
+  HYGIENE_CERTIFICATE
+  SAFETY_CERTIFICATE
+  TECHNICAL_CERTIFICATE
+  BUILDING_FUNCTION_CERTIFICATE
+  OPERATING_PERMIT
+  PP23_TAX_LETTER
   OTHER
 }
 
@@ -53,19 +62,31 @@ model User {
 }
 
 model BusinessProfile {
-  id                 String             @id @default(cuid())
-  userId             String             @unique @map("user_id")
-  businessName       String             @map("business_name")
-  businessCategory   String             @map("business_category")
-  businessAddress    String             @map("business_address")
-  description        String?
-  legalType          LegalType          @map("legal_type")
-  nibNumber          String?            @map("nib_number")
-  npwpNumber         String?            @map("npwp_number")
-  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
-  verifiedAt         DateTime?          @map("verified_at")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  updatedAt          DateTime           @updatedAt @map("updated_at")
+  id                    String             @id @default(cuid())
+  userId                String             @unique @map("user_id")
+  businessName          String             @map("business_name")
+  businessCategory      String             @map("business_category")
+  customCategory        String?            @map("custom_category")
+  businessPhone         String?            @map("business_phone")
+  country               String             @default("Indonesia")
+  city                  String?
+  postalCode            String?            @map("postal_code")
+  businessAddress       String?            @map("business_address")
+  website               String?
+  priceRange            String?            @map("price_range")
+  referralSource        String?            @map("referral_source")
+  referralDetail        String?            @map("referral_detail")
+  dataCollectionConsent Boolean            @default(false) @map("data_collection_consent")
+  termsAcceptedAt       DateTime?          @map("terms_accepted_at")
+  marketingOptIn        Boolean            @default(false) @map("marketing_opt_in")
+  description           String?
+  legalType             LegalType?         @map("legal_type")
+  nibNumber             String?            @map("nib_number")
+  npwpNumber            String?            @map("npwp_number")
+  verificationStatus    VerificationStatus @default(PENDING) @map("verification_status")
+  verifiedAt            DateTime?          @map("verified_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
 
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents BusinessDocument[]
