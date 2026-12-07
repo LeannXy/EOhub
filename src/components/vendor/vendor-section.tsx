@@ -279,7 +279,7 @@ export default function VendorSection({
           <aside className="border-b border-line p-3 min-[621px]:border-b-0 min-[621px]:border-r">
             {[
               ["rina", "Rina & Bima", "Konfirmasi dekorasi sebelum Jumat", "12m"],
-              ["nusantara", "PT Nusantara", "Butuh quotation corporate", "1h"],
+              ["nusantara", "PT Nusantara", "Konfirmasi kebutuhan venue dan catering", "1h"],
             ].filter((item) => matches(...item)).map(([id, name, preview, time]) => (
               <button key={id} type="button" onClick={() => setConversation(id)} className={`w-full rounded-[9px] px-3 py-3 text-left ${conversation === id ? "bg-[#edf3ff]" : "hover:bg-canvas"}`}><div className="flex justify-between"><strong className="text-[10px]">{name}</strong><span className="text-[8px] text-muted">{time}</span></div><p className="mt-1 truncate text-[9px] text-muted">{preview}</p></button>
             ))}

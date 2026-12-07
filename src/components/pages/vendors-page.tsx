@@ -134,7 +134,7 @@ export default function VendorsPage() {
             <div className="relative min-h-[280px] overflow-hidden rounded-[24px] shadow-[0_20px_40px_rgb(0_10_36_/_12%)] min-[621px]:min-h-[390px]">
               <Image
                 src="/images/how-it-works/human-consultants.jpg"
-                alt="Diskusi layanan acara antara konsultan dan calon mitra"
+                alt="Diskusi layanan acara antara tim EOHub dan calon mitra"
                 fill
                 priority
                 sizes="(max-width: 900px) 100vw, 48vw"

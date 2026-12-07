@@ -1,7 +1,6 @@
 import Image from "next/image";
 import {
   ArrowRight,
-  Bot,
   Check,
   CheckCircle2,
   LayoutDashboard,
@@ -16,10 +15,10 @@ import { ActionLink, Container, SectionHeading } from "../site/ui";
 
 const steps = [
   {
-    title: "Konsultasi AI",
+    title: "Isi Kebutuhan Acara",
     description:
-      "Sampaikan tipe acara, lokasi, anggaran, dan konsep impian Anda pada asisten pintar kami.",
-    Icon: Bot,
+      "Gunakan Event Planner untuk menyampaikan tipe acara, lokasi, anggaran, dan konsep pilihan Anda.",
+    Icon: SlidersHorizontal,
   },
   {
     title: "Rekomendasi Cerdas",
@@ -218,7 +217,7 @@ export default function HowItWorksPage() {
                     aria-hidden="true"
                   />
                   <h3 className="text-xs font-semibold text-navy">
-                    Konsultan Pribadi
+                    Pendamping Perencanaan
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-muted">
                     Partner diskusi yang membantu memahami visi acara Anda.
@@ -229,13 +228,13 @@ export default function HowItWorksPage() {
             <div className="relative order-1 h-[280px] overflow-hidden rounded-[24px] shadow-[0_20px_40px_rgb(0_10_36_/_12%)] min-[621px]:h-[380px] min-[901px]:order-2">
               <Image
                 src="/images/how-it-works/human-consultants.jpg"
-                alt="Konsultan EOHub mendiskusikan konsep acara bersama klien"
+                alt="Tim EOHub mendiskusikan konsep acara bersama klien"
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"
                 className="object-cover"
               />
               <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent px-5 pb-5 pt-14 text-sm font-semibold italic text-white">
-                “AI as efficient as a machine, service as warm as a friend.”
+                Perencanaan terstruktur, layanan tetap personal.
               </p>
             </div>
           </Container>

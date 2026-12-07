@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   CalendarDays,
@@ -136,6 +137,7 @@ export default function PackageRecommendations({
 }: {
   conceptTitle?: string;
 }) {
+  const router = useRouter();
   const [details, setDetails] = useState(initialDetails);
   const [draftDetails, setDraftDetails] = useState(initialDetails);
   const [editOpen, setEditOpen] = useState(false);
@@ -144,9 +146,12 @@ export default function PackageRecommendations({
 
   function showPackageDetails(id: string) {
     setHighlightedPackage(id);
-    document
-      .getElementById("package-comparison")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const slugById: Record<string, string> = {
+      saver: "wedding-essential-jogja",
+      recommended: "modern-minimal-wedding",
+      premium: "grand-ballroom-premium",
+    };
+    router.push(`/packages/${slugById[id] ?? "modern-minimal-wedding"}`);
   }
 
   function saveDetails(event: FormEvent<HTMLFormElement>) {
@@ -334,12 +339,12 @@ export default function PackageRecommendations({
               Belum menemukan yang cocok?
             </h2>
             <p className="mx-auto mt-3 max-w-[560px] text-xs leading-relaxed text-[#c5cee0]">
-              Tim konsultasi kami siap membantu menyusun paket sesuai kebutuhan
-              spesifik acara Anda.
+              Gunakan ringkasan kebutuhan dan kustomisasi paket untuk menyesuaikan
+              komponen sesuai acara Anda.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <ActionLink href="/#final-cta" variant="blue">
-                Hubungi Konsultan (Gratis)
+              <ActionLink href="/planner" variant="blue">
+                Ubah Kebutuhan Acara
               </ActionLink>
               <ActionLink href="/inspirations" variant="glass">
                 Lihat Inspirasi Acara

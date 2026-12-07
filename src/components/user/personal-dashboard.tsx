@@ -25,7 +25,7 @@ import {
   Send,
   SlidersHorizontal,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import EventPlannerWizard from "../shared/event-planner-wizard";
 import DashboardSection from "./dashboard-section";
 import {
@@ -65,8 +65,10 @@ const payments = [
 
 export default function PersonalDashboard({
   activeSection = "dashboard",
+  children,
 }: {
   activeSection?: "dashboard" | DashboardSectionId;
+  children?: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
@@ -112,7 +114,7 @@ export default function PersonalDashboard({
           className="flex h-10 items-center gap-3 rounded-[8px] px-3 text-[11px] text-[#657080] hover:bg-canvas"
         >
           <Store size={16} aria-hidden="true" />
-          EOHub AI
+          Cara Kerja
         </Link>
         <Link
           href="/dashboard/profil"
@@ -478,9 +480,12 @@ export default function PersonalDashboard({
           </section>
             </>
           ) : (
-            <DashboardSection
-              section={activeSection as DashboardSectionId}
-            />
+            <>
+              <DashboardSection
+                section={activeSection as DashboardSectionId}
+              />
+              {children}
+            </>
           )}
         </div>
       </div>
