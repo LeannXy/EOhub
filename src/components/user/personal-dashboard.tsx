@@ -480,12 +480,11 @@ export default function PersonalDashboard({
           </section>
             </>
           ) : (
-            <>
+            children ?? (
               <DashboardSection
                 section={activeSection as DashboardSectionId}
               />
-              {children}
-            </>
+            )
           )}
         </div>
       </div>

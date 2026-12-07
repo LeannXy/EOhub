@@ -63,7 +63,7 @@ export default function MobileNavigation({
             {accountLink.label}
           </Link>
           <Link
-            href="/packages"
+            href="/planner"
             className="inline-flex min-h-[46px] items-center justify-center rounded-[10px] bg-navy px-[22px] text-[13px] font-semibold text-white"
             onClick={closeMenu}
           >

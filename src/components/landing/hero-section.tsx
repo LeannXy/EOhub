@@ -28,7 +28,7 @@ export default function HeroSection() {
           <div className="flex flex-wrap gap-[10px] min-[621px]:gap-[14px]">
             <Link
               className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-navy px-[15px] text-[11px] font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgb(0_10_36_/_17%)] min-[621px]:min-h-[46px] min-[621px]:px-[22px] min-[621px]:text-[13px]"
-              href="/packages"
+              href="/planner"
             >
               Buat Rencana Acara
             </Link>
