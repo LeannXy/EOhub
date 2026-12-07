@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -22,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { getInitials } from "@/types/auth";
 import {
   initialPackageComponents,
   organizationMembers,
@@ -106,7 +108,8 @@ export default function PartnerWorkspace({
 }: {
   activeSection: ActiveSection;
 }) {
-  const { requests, setRequests, transactions, setTransactions } =
+  const router = useRouter();
+  const { requests, setRequests, transactions, setTransactions, account, setAccount } =
     usePartnerState();
   const [components, setComponents] = useState(initialPackageComponents);
   const [search, setSearch] = useState("");
@@ -128,6 +131,17 @@ export default function PartnerWorkspace({
   const [readNotices, setReadNotices] = useState<string[]>([]);
   const [organizationTab, setOrganizationTab] = useState<"overview" | "anggota" | "kontak" | "pengaturan">("overview");
   const [orgEditing, setOrgEditing] = useState(false);
+  const [orgSaving, setOrgSaving] = useState(false);
+  const [orgError, setOrgError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [orgContact, setOrgContact] = useState({
+    email: account?.email ?? "",
+    phone: account?.businessProfile?.businessPhone ?? account?.phone ?? "",
+    address: account?.businessProfile?.businessAddress ?? "",
+    city: account?.businessProfile?.city ?? "",
+    postalCode: account?.businessProfile?.postalCode ?? "",
+    website: account?.businessProfile?.website ?? "",
+  });
   const [transactionsFilter, setTransactionsFilter] = useState("Semua");
   const [selectedTransaction, setSelectedTransaction] = useState<PartnerTransaction | null>(null);
   const [eventToComplete, setEventToComplete] = useState<PartnerRequest | null>(null);
@@ -137,6 +151,50 @@ export default function PartnerWorkspace({
     setFeedback(text);
     window.setTimeout(() => setFeedback(""), 2800);
   };
+
+  async function saveOrgContact() {
+    setOrgError("");
+    setOrgSaving(true);
+    try {
+      const res = await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: orgContact.email,
+          businessProfile: {
+            businessPhone: orgContact.phone,
+            businessAddress: orgContact.address,
+            city: orgContact.city,
+            postalCode: orgContact.postalCode,
+            website: orgContact.website,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setOrgError(data.error ?? "Gagal menyimpan kontak organisasi.");
+        return;
+      }
+      setAccount?.(data.user);
+      setOrgEditing(false);
+      notify("Informasi organisasi disimpan ke database.");
+    } catch {
+      setOrgError("Gagal terhubung ke server.");
+    } finally {
+      setOrgSaving(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const receivedAmount = transactions
     .filter((transaction) => transaction.status === "Diterima")
@@ -659,32 +717,216 @@ export default function PartnerWorkspace({
               <button key={tab} type="button" onClick={() => setOrganizationTab(tab)} className={`shrink-0 border-b-2 px-2 pb-3 text-[9px] font-semibold ${organizationTab === tab ? "border-electric text-electric" : "border-transparent text-muted"}`}>{title}</button>
             ))}
           </div>
-          {organizationTab === "overview" && (
-            <div className="mt-5 grid gap-4 min-[900px]:grid-cols-[1fr_270px]">
-              <article className="rounded-[12px] border border-line bg-white p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-12 place-items-center rounded-[11px] bg-navy text-[12px] font-bold text-white">SA</span><div><h2 className="text-[15px] font-bold">Svara Event Atelier</h2><p className="mt-1 text-[8px] text-muted">Organisasi Partner · Data demo</p></div></div><Badge value="Terverifikasi" /></div>
-                <div className="mt-5 grid gap-4 border-t border-line pt-5 min-[621px]:grid-cols-2">
-                  <div><p className="text-[8px] font-bold uppercase text-muted">Kategori</p><p className="mt-1 text-[10px]">Wedding & corporate event management</p></div>
-                  <div><p className="text-[8px] font-bold uppercase text-muted">Lokasi</p><p className="mt-1 text-[10px]">Yogyakarta, Indonesia</p></div>
-                  <div className="min-[621px]:col-span-2"><p className="text-[8px] font-bold uppercase text-muted">Tentang organisasi</p><p className="mt-1 max-w-[680px] text-[9px] leading-relaxed text-muted">Mitra pengelola acara untuk kebutuhan sosial dan korporat, berfokus pada koordinasi vendor, produksi acara, dan pengalaman tamu.</p></div>
-                </div>
-                <button type="button" onClick={() => setOrgEditing((current) => !current)} className="mt-5 h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold">{orgEditing ? "Simpan perubahan demo" : "Edit informasi"}</button>
-                {orgEditing && <p role="status" className="mt-2 text-[8px] text-muted">Mode edit hanya mengubah tampilan prototipe dan tidak menyimpan ke server.</p>}
-              </article>
-              <aside className="rounded-[12px] border border-line bg-white p-5"><div className="flex items-center gap-2"><ShieldCheck size={16} className="text-electric" /><h3 className="text-[11px] font-bold">Status verifikasi</h3></div><p className="mt-3 text-[9px] leading-relaxed text-muted">Status contoh dari rancangan. Proses pemeriksaan dokumen dan pengajuan ulang mengikuti sistem verifikasi yang belum terhubung di dashboard ini.</p><div className="mt-4 flex items-center gap-2 rounded-[8px] bg-[#edf7ef] p-3 text-[9px] font-semibold text-[#397247]"><CheckCircle2 size={14} /> Terverifikasi · data contoh</div></aside>
-            </div>
-          )}
+          {organizationTab === "overview" && (() => {
+            const biz = account?.businessProfile;
+            const orgName = biz?.businessName ?? "Organisasi Partner";
+            const orgCategory =
+              biz?.businessCategory === "Lainnya" && biz.customCategory
+                ? `Lainnya (${biz.customCategory})`
+                : (biz?.businessCategory ?? "-");
+            const orgLocation = [biz?.city, biz?.country].filter(Boolean).join(", ") || "-";
+            const statusText =
+              biz?.verificationStatus === "VERIFIED"
+                ? "Terverifikasi"
+                : biz?.verificationStatus === "REJECTED"
+                  ? "Ditolak"
+                  : "Menunggu Verifikasi";
+
+            return (
+              <div className="mt-5 grid gap-4 min-[900px]:grid-cols-[1fr_270px]">
+                <article className="rounded-[12px] border border-line bg-white p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-12 place-items-center rounded-[11px] bg-navy text-[12px] font-bold text-white">
+                        {getInitials(orgName, "PT")}
+                      </span>
+                      <div>
+                        <h2 className="text-[15px] font-bold">{orgName}</h2>
+                        <p className="mt-1 text-[8px] text-muted">
+                          Organisasi Partner · PIC: {account?.username ?? "-"}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge value={statusText} />
+                  </div>
+                  <div className="mt-5 grid gap-4 border-t border-line pt-5 min-[621px]:grid-cols-2">
+                    <div>
+                      <p className="text-[8px] font-bold uppercase text-muted">Kategori</p>
+                      <p className="mt-1 text-[10px]">{orgCategory}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase text-muted">Lokasi</p>
+                      <p className="mt-1 text-[10px]">
+                        {orgLocation}
+                        {biz?.postalCode ? ` (${biz.postalCode})` : ""}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase text-muted">Rentang Harga</p>
+                      <p className="mt-1 text-[10px]">{biz?.priceRange ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase text-muted">Situs</p>
+                      <p className="mt-1 text-[10px]">{biz?.website || "-"}</p>
+                    </div>
+                    <div className="min-[621px]:col-span-2">
+                      <p className="text-[8px] font-bold uppercase text-muted">Alamat kantor</p>
+                      <p className="mt-1 max-w-[680px] text-[9px] leading-relaxed text-muted">
+                        {biz?.businessAddress || "-"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrganizationTab("kontak");
+                      setOrgEditing(true);
+                    }}
+                    className="mt-5 h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
+                  >
+                    Edit informasi kontak
+                  </button>
+                </article>
+                <aside className="rounded-[12px] border border-line bg-white p-5">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck size={16} className="text-electric" />
+                    <h3 className="text-[11px] font-bold">Status verifikasi</h3>
+                  </div>
+                  <p className="mt-3 text-[9px] leading-relaxed text-muted">
+                    Status verifikasi akun Partner Anda diambil langsung dari data pendaftaran pada
+                    database EOHub.
+                  </p>
+                  <div
+                    className={`mt-4 flex items-center gap-2 rounded-[8px] p-3 text-[9px] font-semibold ${
+                      biz?.verificationStatus === "VERIFIED"
+                        ? "bg-[#edf7ef] text-[#397247]"
+                        : biz?.verificationStatus === "REJECTED"
+                          ? "bg-[#fff1ef] text-[#9d3127]"
+                          : "bg-[#fff4df] text-[#9a6500]"
+                    }`}
+                  >
+                    <CheckCircle2 size={14} /> {statusText}
+                  </div>
+                </aside>
+              </div>
+            );
+          })()}
           {organizationTab === "anggota" && (
             <div className="mt-5 overflow-hidden rounded-[12px] border border-line bg-white">
-              <div className="flex items-center justify-between border-b border-line px-5 py-4"><div><h2 className="text-[12px] font-bold">Anggota organisasi</h2><p className="mt-1 text-[8px] text-muted">PIC yang mengelola kegiatan Partner.</p></div><button type="button" onClick={() => notify("Penambahan anggota belum terhubung ke backend.")} className="flex h-9 items-center gap-1 rounded-[8px] bg-navy px-3 text-[8px] font-semibold text-white"><Plus size={12} /> Tambah anggota</button></div>
-              {organizationMembers.map((member, index) => <div key={member.contact} className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-0"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-[#edf3ff] text-[8px] font-bold text-electric">{member.name.split(" ").map((part) => part[0]).slice(0,2).join("")}</span><div><h3 className="text-[9px] font-bold">{member.name}</h3><p className="mt-1 text-[8px] text-muted">{member.title} · {member.contact}</p></div></div><Badge value={index === 0 ? "PIC Utama" : "Anggota"} /></div>)}
+              <div className="flex items-center justify-between border-b border-line px-5 py-4"><div><h2 className="text-[12px] font-bold">Anggota organisasi</h2><p className="mt-1 text-[8px] text-muted">PIC yang mengelola kegiatan Partner.</p></div><button type="button" onClick={() => notify("Penambahan anggota tim segera hadir.")} className="flex h-9 items-center gap-1 rounded-[8px] bg-navy px-3 text-[8px] font-semibold text-white"><Plus size={12} /> Tambah anggota</button></div>
+              {account && (
+                <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-9 place-items-center rounded-full bg-[#edf3ff] text-[8px] font-bold text-electric">
+                      {getInitials(account.username, "PT")}
+                    </span>
+                    <div>
+                      <h3 className="text-[9px] font-bold">{account.username}</h3>
+                      <p className="mt-1 text-[8px] text-muted">
+                        Penanggung Jawab Utama · {account.email} ({account.phone})
+                      </p>
+                    </div>
+                  </div>
+                  <Badge value="PIC Utama" />
+                </div>
+              )}
+              {organizationMembers.slice(1).map((member) => <div key={member.contact} className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-0"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-[#edf3ff] text-[8px] font-bold text-electric">{member.name.split(" ").map((part) => part[0]).slice(0,2).join("")}</span><div><h3 className="text-[9px] font-bold">{member.name}</h3><p className="mt-1 text-[8px] text-muted">{member.title} · {member.contact}</p></div></div><Badge value="Anggota" /></div>)}
             </div>
           )}
           {organizationTab === "kontak" && (
-            <div className="mt-5 grid gap-4 rounded-[12px] border border-line bg-white p-5 min-[621px]:grid-cols-2">
-              <label className="grid gap-2 text-[9px] font-semibold">Email organisasi<input defaultValue="partner@svara.example.test" readOnly className="h-10 rounded-[8px] border border-line bg-canvas px-3 text-[9px] font-normal" /></label>
-              <label className="grid gap-2 text-[9px] font-semibold">Nomor kontak<input defaultValue="+62 274 555 018" readOnly className="h-10 rounded-[8px] border border-line bg-canvas px-3 text-[9px] font-normal" /></label>
-              <label className="grid gap-2 text-[9px] font-semibold min-[621px]:col-span-2">Alamat kantor<textarea defaultValue="Jl. Prawirotaman No. 18, Yogyakarta, Indonesia" readOnly className="min-h-20 rounded-[8px] border border-line bg-canvas p-3 text-[9px] font-normal" /></label>
+            <div className="mt-5 rounded-[12px] border border-line bg-white p-5">
+              <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                <div>
+                  <h2 className="text-[12px] font-bold">Kontak &amp; Lokasi Organisasi</h2>
+                  <p className="mt-0.5 text-[8px] text-muted">Data sesuai input pendaftaran akun Partner.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {orgEditing && (
+                    <button
+                      type="button"
+                      disabled={orgSaving}
+                      onClick={saveOrgContact}
+                      className="h-8 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-50"
+                    >
+                      {orgSaving ? "Menyimpan..." : "Simpan"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrgEditing((curr) => !curr);
+                      setOrgError("");
+                    }}
+                    className="h-8 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
+                  >
+                    {orgEditing ? "Batal" : "Edit"}
+                  </button>
+                </div>
+              </div>
+              {orgError && (
+                <p role="alert" className="mb-3 text-[10px] font-semibold text-red-600">
+                  {orgError}
+                </p>
+              )}
+              <div className="grid gap-4 min-[621px]:grid-cols-2">
+                <label className="grid gap-2 text-[9px] font-semibold">
+                  Email organisasi
+                  <input
+                    type="email"
+                    value={orgContact.email}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, email: e.target.value }))}
+                    readOnly={!orgEditing}
+                    className={`h-10 rounded-[8px] border border-line px-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+                <label className="grid gap-2 text-[9px] font-semibold">
+                  Nomor kontak perusahaan
+                  <input
+                    type="tel"
+                    value={orgContact.phone}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, phone: e.target.value }))}
+                    readOnly={!orgEditing}
+                    className={`h-10 rounded-[8px] border border-line px-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+                <label className="grid gap-2 text-[9px] font-semibold">
+                  Daerah / Kota
+                  <input
+                    value={orgContact.city}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, city: e.target.value }))}
+                    readOnly={!orgEditing}
+                    className={`h-10 rounded-[8px] border border-line px-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+                <label className="grid gap-2 text-[9px] font-semibold">
+                  Kode pos
+                  <input
+                    value={orgContact.postalCode}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
+                    readOnly={!orgEditing}
+                    className={`h-10 rounded-[8px] border border-line px-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+                <label className="grid gap-2 text-[9px] font-semibold min-[621px]:col-span-2">
+                  Situs
+                  <input
+                    type="url"
+                    value={orgContact.website}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, website: e.target.value }))}
+                    readOnly={!orgEditing}
+                    className={`h-10 rounded-[8px] border border-line px-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+                <label className="grid gap-2 text-[9px] font-semibold min-[621px]:col-span-2">
+                  Alamat kantor
+                  <textarea
+                    value={orgContact.address}
+                    onChange={(e) => setOrgContact((p) => ({ ...p, address: e.target.value }))}
+                    readOnly={!orgEditing}
+                    className={`min-h-20 rounded-[8px] border border-line p-3 text-[9px] font-normal ${orgEditing ? "bg-white" : "bg-canvas"}`}
+                  />
+                </label>
+              </div>
             </div>
           )}
           {organizationTab === "pengaturan" && (
@@ -696,7 +938,14 @@ export default function PartnerWorkspace({
               ].map(([key, title, description]) => (
                 <label key={key} className="flex items-center justify-between gap-3 rounded-[10px] border border-line bg-white p-4"><span><strong className="block text-[9px]">{title}</strong><small className="mt-1 block text-[8px] text-muted">{description}</small></span><input type="checkbox" defaultChecked className="size-4 accent-electric" /></label>
               ))}
-              <p className="mt-2 text-[8px] text-muted">Pengaturan disimpan sementara di halaman ini; belum tersambung dengan preferensi akun.</p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="mt-2 h-10 w-fit rounded-[9px] border border-[#efc9c9] bg-[#fffafa] px-4 text-[10px] font-semibold text-[#963f3f] disabled:opacity-50"
+              >
+                {loggingOut ? "Keluar..." : "Keluar akun"}
+              </button>
             </div>
           )}
         </section>

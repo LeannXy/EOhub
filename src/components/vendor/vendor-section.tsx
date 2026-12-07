@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +22,8 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 
 type Section =
   | "ringkasan"
@@ -68,10 +71,15 @@ function formatRupiah(value: number) {
 export default function VendorSection({
   activeSection,
   globalQuery,
+  user,
+  onUserUpdated,
 }: {
   activeSection: Section;
   globalQuery: string;
+  user?: AuthUserWithProfile;
+  onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [orderTab, setOrderTab] = useState("Semua");
   const [orderDetail, setOrderDetail] = useState<(typeof orders)[number] | null>(null);
@@ -100,7 +108,71 @@ export default function VendorSection({
   const [transactionDetail, setTransactionDetail] = useState<(typeof transactions)[number] | null>(null);
   const [reviewReply, setReviewReply] = useState<Record<string, string>>({});
   const [profileEditing, setProfileEditing] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [vendorProfile, setVendorProfile] = useState({
+    businessName: user?.businessProfile?.businessName ?? "Vendor EOHub",
+    businessCategory: user?.businessProfile?.businessCategory ?? "All in One",
+    customCategory: user?.businessProfile?.customCategory ?? "",
+    email: user?.email ?? "",
+    businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
+    city: user?.businessProfile?.city ?? "",
+    postalCode: user?.businessProfile?.postalCode ?? "",
+    businessAddress: user?.businessProfile?.businessAddress ?? "",
+    website: user?.businessProfile?.website ?? "",
+  });
   const [settings, setSettings] = useState({ orders: true, payments: true, messages: true, marketing: false });
+
+  async function saveVendorProfile() {
+    setProfileError("");
+    setProfileSaving(true);
+    try {
+      const res = await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: vendorProfile.email,
+          businessProfile: {
+            businessName: vendorProfile.businessName,
+            businessCategory: vendorProfile.businessCategory,
+            customCategory:
+              vendorProfile.businessCategory === "Lainnya"
+                ? vendorProfile.customCategory
+                : null,
+            businessPhone: vendorProfile.businessPhone,
+            city: vendorProfile.city,
+            postalCode: vendorProfile.postalCode,
+            businessAddress: vendorProfile.businessAddress,
+            website: vendorProfile.website,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setProfileError(data.error ?? "Gagal menyimpan profil vendor.");
+        return;
+      }
+      onUserUpdated?.(data.user);
+      setProfileEditing(false);
+      showToast("Profil vendor tersimpan ke database.");
+    } catch {
+      setProfileError("Gagal terhubung ke server.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const searchText = (query || globalQuery).trim().toLowerCase();
   const matches = (...values: (string | number)[]) =>
@@ -325,10 +397,174 @@ export default function VendorSection({
 
       {activeSection === "profil" && (
         <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[220px_1fr]">
-          <aside className="h-fit rounded-[12px] border border-line bg-white p-5"><span className="grid size-16 place-items-center rounded-[14px] bg-navy text-[16px] font-bold text-white">SA</span><h2 className="mt-4 text-[14px] font-bold">Svara Event Atelier</h2><p className="mt-1 text-[9px] text-muted">Vendor terverifikasi</p><Status value="Paid" /></aside>
+          <aside className="h-fit rounded-[12px] border border-line bg-white p-5">
+            <span className="grid size-16 place-items-center rounded-[14px] bg-navy text-[16px] font-bold text-white">
+              {getInitials(vendorProfile.businessName || user?.username || "", "VN")}
+            </span>
+            <h2 className="mt-4 text-[14px] font-bold">{vendorProfile.businessName}</h2>
+            <p className="mt-1 text-[9px] text-muted">
+              {vendorProfile.businessCategory === "Lainnya" && vendorProfile.customCategory
+                ? `Lainnya (${vendorProfile.customCategory})`
+                : vendorProfile.businessCategory}
+            </p>
+            <Status
+              value={
+                user?.businessProfile?.verificationStatus === "VERIFIED"
+                  ? "Terverifikasi"
+                  : user?.businessProfile?.verificationStatus === "REJECTED"
+                    ? "Ditolak"
+                    : "Pending"
+              }
+            />
+            {user?.businessProfile?.priceRange && (
+              <p className="mt-3 border-t border-line pt-3 text-[9px] text-muted">
+                Rentang harga: <strong className="text-navy">{user.businessProfile.priceRange}</strong>
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="mt-4 h-9 w-full rounded-[8px] border border-[#efc9c9] bg-[#fffafa] text-[10px] font-semibold text-[#963f3f] disabled:opacity-50"
+            >
+              {loggingOut ? "Keluar..." : "Keluar akun"}
+            </button>
+          </aside>
           <div className="rounded-[12px] border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4"><div><h2 className="text-[13px] font-bold">Profil bisnis</h2><p className="mt-1 text-[9px] text-muted">Informasi yang ditampilkan pada profil vendor.</p></div><button type="button" onClick={() => setProfileEditing((current) => !current)} className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold">{profileEditing ? "Selesai" : "Edit profil"}</button></div>
-            <div className="grid gap-4 p-5 min-[621px]:grid-cols-2"><label className="grid gap-2 text-[10px] font-semibold">Nama bisnis<input defaultValue="Svara Event Atelier" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label><label className="grid gap-2 text-[10px] font-semibold">Kategori jasa<select disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"><option>Dekorasi</option><option>Wedding Planner</option><option>Fotografi</option></select></label><label className="grid gap-2 text-[10px] font-semibold">Email bisnis<input defaultValue="hello@svara.co" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label><label className="grid gap-2 text-[10px] font-semibold">Nomor WhatsApp<input defaultValue="0812 8833 4477" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label></div>
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h2 className="text-[13px] font-bold">Profil bisnis</h2>
+                <p className="mt-1 text-[9px] text-muted">Informasi yang ditampilkan pada profil vendor.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {profileEditing && (
+                  <button
+                    type="button"
+                    disabled={profileSaving}
+                    onClick={saveVendorProfile}
+                    className="h-9 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-50"
+                  >
+                    {profileSaving ? "Menyimpan..." : "Simpan"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileEditing((current) => !current);
+                    setProfileError("");
+                  }}
+                  className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
+                >
+                  {profileEditing ? "Batal" : "Edit profil"}
+                </button>
+              </div>
+            </div>
+            {profileError && (
+              <p role="alert" className="border-b border-line px-5 py-3 text-[10px] font-semibold text-red-600">
+                {profileError}
+              </p>
+            )}
+            <div className="grid gap-4 p-5 min-[621px]:grid-cols-2">
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Nama bisnis
+                <input
+                  value={vendorProfile.businessName}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessName: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Kategori jasa
+                <select
+                  value={vendorProfile.businessCategory}
+                  onChange={(e) =>
+                    setVendorProfile((p) => ({
+                      ...p,
+                      businessCategory: e.target.value,
+                      customCategory: e.target.value === "Lainnya" ? p.customCategory : "",
+                    }))
+                  }
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                >
+                  {BUSINESS_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {vendorProfile.businessCategory === "Lainnya" && (
+                <label className="grid gap-2 text-[10px] font-semibold min-[621px]:col-span-2">
+                  Nama kategori lainnya
+                  <input
+                    value={vendorProfile.customCategory}
+                    onChange={(e) => setVendorProfile((p) => ({ ...p, customCategory: e.target.value }))}
+                    disabled={!profileEditing}
+                    className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                  />
+                </label>
+              )}
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Email bisnis
+                <input
+                  type="email"
+                  value={vendorProfile.email}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, email: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Nomor telepon perusahaan
+                <input
+                  type="tel"
+                  value={vendorProfile.businessPhone}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessPhone: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Daerah / Kota
+                <input
+                  value={vendorProfile.city}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, city: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Kode pos
+                <input
+                  value={vendorProfile.postalCode}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Alamat kantor
+                <input
+                  value={vendorProfile.businessAddress}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessAddress: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Situs
+                <input
+                  type="url"
+                  value={vendorProfile.website}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, website: e.target.value }))}
+                  disabled={!profileEditing}
+                  placeholder="https://..."
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+            </div>
             <div className="border-t border-line p-5"><h3 className="text-[11px] font-bold">Preferensi notifikasi</h3><div className="mt-3 grid gap-2">{[
               ["orders","Pesanan baru"],["payments","Pembayaran"],["messages","Pesan pelanggan"],["marketing","Rekomendasi EOHub"]
             ].map(([key,label]) => <label key={key} className="flex items-center justify-between rounded-[9px] border border-line px-3 py-3 text-[9px]"><span>{label}</span><input type="checkbox" checked={settings[key as keyof typeof settings]} onChange={(event) => setSettings((current) => ({ ...current, [key]: event.target.checked }))} className="size-4 accent-electric" /></label>)}</div></div>

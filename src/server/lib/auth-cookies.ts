@@ -1,3 +1,4 @@
+import { io } from 'next/cache';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
 import { SESSION_TTL_SECONDS, verifySessionToken } from '@/server/lib/session-token';
@@ -26,6 +27,7 @@ export function clearSessionCookie(response: NextResponse): void {
 }
 
 export async function getServerSession(): Promise<SessionPayload | null> {
+  await io();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
