@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, ShieldCheck, X } from "lucide-react";
+imssh port { CreditCard, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function AuthConsentDialog({
