@@ -1,6 +1,8 @@
 import { ROLES, type Role, type SessionPayload } from '@/types/auth';
 
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SESSION_TTL_SECONDS = process.env.NODE_ENV === 'production'
+  ? 60 * 60 * 24 * 7
+  : 60 * 60 * 12;
 const DEV_FALLBACK_SECRET = 'eohub-dev-secret-change-in-production-min-32-chars';
 
 function getSecret(): string {

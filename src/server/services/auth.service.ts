@@ -46,7 +46,7 @@ export async function loginWithPortal(input: LoginInput): Promise<{
 }> {
   const userRecord = await authRepository.findByIdentifier(input.identifier);
 
-  if (!userRecord || !verifyPassword(input.password, userRecord.passwordHash)) {
+  if (!userRecord || !(await verifyPassword(input.password, userRecord.passwordHash))) {
     throw new AuthError('Email/nomor atau kata sandi salah.', 401, 'INVALID_CREDENTIALS');
   }
 
@@ -105,7 +105,7 @@ export async function registerUser(input: RegisterInput): Promise<{
     phone: input.phone,
     role: input.role,
     isActive: true,
-    passwordHash: hashPassword(input.password),
+    passwordHash: await hashPassword(input.password),
     businessProfile: input.businessProfile,
   });
 

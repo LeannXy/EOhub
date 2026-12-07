@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,20 +8,18 @@ import {
   CircleDollarSign,
   Clock3,
   Download,
-  Eye,
   MoreVertical,
   Package,
-  Pencil,
-  Plus,
   Search,
   Send,
   Star,
-  Trash2,
   WalletCards,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { logoutAndRedirect } from "@/components/auth/logout";
 import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
+import VendorPackageManager from "@/components/vendor/vendor-package-manager";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 
 type Section =
@@ -79,7 +76,6 @@ export default function VendorSection({
   user?: AuthUserWithProfile;
   onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [orderTab, setOrderTab] = useState("Semua");
   const [orderDetail, setOrderDetail] = useState<(typeof orders)[number] | null>(null);
@@ -88,15 +84,6 @@ export default function VendorSection({
   const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>(
     Object.fromEntries(orders.map((order) => [order.id, order.status]))
   );
-  const [serviceList, setServiceList] = useState([
-    { name: "Dekorasi Wedding", category: "Dekorasi", from: 8000000, packages: 3, status: "Aktif" },
-    { name: "Corporate Event Styling", category: "Dekorasi", from: 12000000, packages: 2, status: "Aktif" },
-    { name: "Backdrop & Photo Booth", category: "Fotografi", from: 3500000, packages: 2, status: "Draf" },
-  ]);
-  const [serviceModal, setServiceModal] = useState(false);
-  const [serviceName, setServiceName] = useState("");
-  const [serviceCategory, setServiceCategory] = useState("Dekorasi");
-  const [serviceError, setServiceError] = useState("");
   const [calendarMonth, setCalendarMonth] = useState("Desember 2026");
   const [selectedDay, setSelectedDay] = useState(20);
   const [blockedDays, setBlockedDays] = useState<number[]>([24, 25]);
@@ -166,9 +153,7 @@ export default function VendorSection({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      await logoutAndRedirect();
     } finally {
       setLoggingOut(false);
     }
@@ -181,21 +166,6 @@ export default function VendorSection({
   function showToast(text: string) {
     setToast(text);
     window.setTimeout(() => setToast(""), 2600);
-  }
-
-  function saveService() {
-    if (!serviceName.trim()) {
-      setServiceError("Nama layanan wajib diisi.");
-      return;
-    }
-    setServiceList((current) => [
-      ...current,
-      { name: serviceName.trim(), category: serviceCategory, from: 5000000, packages: 1, status: "Aktif" },
-    ]);
-    setServiceModal(false);
-    setServiceName("");
-    setServiceError("");
-    showToast("Layanan berhasil ditambahkan pada simulasi.");
   }
 
   const pageHeader = (
@@ -312,18 +282,7 @@ export default function VendorSection({
       )}
 
       {activeSection === "layanan" && (
-        <section className="mt-6">
-          <div className="mb-4 flex justify-end"><button type="button" onClick={() => setServiceModal(true)} className="flex h-10 items-center gap-2 rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white"><Plus size={14} /> Tambah layanan</button></div>
-          <div className="grid gap-3">
-            {serviceList.filter((service) => matches(service.name, service.category, service.status)).map((service) => (
-              <article key={service.name} className="grid gap-4 rounded-[12px] border border-line bg-white p-4 min-[621px]:grid-cols-[80px_1fr_auto] min-[621px]:items-center">
-                <div className="grid size-[72px] place-items-center rounded-[10px] bg-canvas text-navy"><Package size={24} /></div>
-                <div><div className="flex items-center gap-2"><h2 className="text-[12px] font-bold">{service.name}</h2><Status value={service.status === "Aktif" ? "Paid" : "Pending"} /></div><p className="mt-1 text-[9px] text-muted">{service.category} · {service.packages} paket</p><p className="mt-2 text-[11px] font-bold">Mulai {formatRupiah(service.from)}</p></div>
-                <div className="flex gap-2"><button type="button" onClick={() => showToast(`Pratinjau ${service.name}`)} className="grid size-9 place-items-center rounded-[8px] border border-line" aria-label={`Pratinjau ${service.name}`}><Eye size={14} /></button><button type="button" onClick={() => showToast(`Edit ${service.name}`)} className="grid size-9 place-items-center rounded-[8px] border border-line" aria-label={`Edit ${service.name}`}><Pencil size={14} /></button><button type="button" onClick={() => { setServiceList((current) => current.filter((item) => item.name !== service.name)); showToast("Layanan dihapus dari simulasi."); }} className="grid size-9 place-items-center rounded-[8px] border border-line text-[#b54b4b]" aria-label={`Hapus ${service.name}`}><Trash2 size={14} /></button></div>
-              </article>
-            ))}
-          </div>
-        </section>
+        <VendorPackageManager query={query || globalQuery} />
       )}
 
       {activeSection === "kalender" && (
@@ -592,10 +551,6 @@ export default function VendorSection({
 
       {confirmAction && orderDetail && (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-navy/35 p-5"><section className="w-full max-w-[380px] rounded-[14px] bg-white p-5"><h2 className="text-[14px] font-bold">{confirmAction === "accept" ? "Terima pesanan?" : "Tolak pesanan?"}</h2><p className="mt-2 text-[10px] leading-relaxed text-muted">Status pesanan {orderDetail.id} akan diperbarui hanya pada simulasi frontend.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setConfirmAction(null)} className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold">Batal</button><button type="button" onClick={() => { setOrderStatuses((current) => ({ ...current, [orderDetail.id]: confirmAction === "accept" ? "Menunggu Konfirmasi" : "Ditolak" })); setConfirmAction(null); setOrderDetail(null); showToast(confirmAction === "accept" ? "Pesanan diterima pada simulasi." : "Pesanan ditolak pada simulasi."); }} className="h-9 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white">{confirmAction === "accept" ? "Terima" : "Tolak"}</button></div></section></div>
-      )}
-
-      {serviceModal && (
-        <div className="fixed inset-0 z-[90] grid place-items-center bg-navy/35 p-5"><section className="w-full max-w-[430px] rounded-[14px] bg-white p-5"><div className="flex items-center justify-between"><h2 className="text-[14px] font-bold">Tambah layanan</h2><button type="button" onClick={() => setServiceModal(false)} className="grid size-9 place-items-center rounded-full bg-canvas" aria-label="Tutup form layanan"><X size={16} /></button></div><div className="mt-5 grid gap-3"><label className="grid gap-2 text-[10px] font-semibold">Nama layanan<input value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Contoh: Event Styling" className="h-11 rounded-[9px] border border-line px-3 text-[11px]" /></label><label className="grid gap-2 text-[10px] font-semibold">Kategori<select value={serviceCategory} onChange={(event) => setServiceCategory(event.target.value)} className="h-11 rounded-[9px] border border-line px-3 text-[11px]"><option>Dekorasi</option><option>Fotografi</option><option>Katering</option><option>Entertainment</option></select></label>{serviceError && <p className="text-[9px] font-semibold text-[#b54b4b]">{serviceError}</p>}</div><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setServiceModal(false)} className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold">Batal</button><button type="button" onClick={saveService} className="h-9 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white">Simpan layanan</button></div></section></div>
       )}
 
       {transactionDetail && (

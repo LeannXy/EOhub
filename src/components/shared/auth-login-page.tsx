@@ -68,8 +68,7 @@ export default function AuthLoginPage({
         return;
       }
 
-      router.push(data.redirectTo);
-      router.refresh();
+      router.replace(data.redirectTo);
     } catch {
       setError("Gagal terhubung ke server.");
     } finally {
@@ -97,7 +96,7 @@ export default function AuthLoginPage({
             </p>
           </div>
 
-          <form className="grid gap-4" onSubmit={handleSubmit}>
+          <form method="post" className="grid gap-4" onSubmit={handleSubmit}>
             <fieldset>
               <legend className="mb-2 text-[12px] font-semibold text-navy">
                 Masuk sebagai

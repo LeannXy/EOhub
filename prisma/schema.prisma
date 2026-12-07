@@ -90,6 +90,7 @@ model BusinessProfile {
 
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents BusinessDocument[]
+  packages  VendorPackage[]
 
   @@index([verificationStatus])
   @@map("business_profiles")
@@ -107,4 +108,24 @@ model BusinessDocument {
 
   @@index([businessProfileId])
   @@map("business_documents")
+}
+
+model VendorPackage {
+  id                    String   @id @default(cuid())
+  businessProfileId     String   @map("business_profile_id")
+  name                  String
+  category              String
+  contents              String[] @default([])
+  description           String   @default("")
+  price                 Int
+  thumbnailUrl          String?  @map("thumbnail_url")
+  supportingImageUrls   String[] @default([]) @map("supporting_image_urls")
+  isActive              Boolean  @default(true) @map("is_active")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+
+  @@index([businessProfileId, updatedAt])
+  @@map("vendor_packages")
 }
