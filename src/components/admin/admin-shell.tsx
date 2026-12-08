@@ -117,7 +117,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] text-[#191c1e]">
+    <div className="min-h-screen bg-canvas text-[#191c1e]">
       <div className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
         <Suspense fallback={<div className="h-full w-64 bg-[#0e1b35]" />}>
           <div className="h-full w-64">
@@ -131,7 +131,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             aria-label="Tutup menu"
-            className="absolute inset-0 bg-[#000a24]/50"
+            className="absolute inset-0 bg-navy/50"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative h-full w-64">
@@ -214,7 +214,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             </span>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-7 md:px-8 lg:px-10">
+        <main className="mx-auto w-full max-w-360 px-4 py-7 md:px-8 lg:px-10">
           {children}
         </main>
       </div>
