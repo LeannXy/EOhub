@@ -1,19 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { MapPin, ShieldCheck, Star } from "lucide-react";
 import { catalogPackages } from "@/components/pages/packages/catalog-data";
+import PublicVendorProfilePage from "@/components/pages/vendors/public-vendor-profile";
 import SiteLayout from "@/components/site/site-layout";
 import { Container } from "@/components/site/ui";
+import { getPublicVendorProfileByUsername } from "@/server/services/vendor-package.service";
 
 export function generateStaticParams() {
   return catalogPackages.map((item) => ({ slug: item.slug }));
 }
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+async function VendorRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = catalogPackages.find((packageItem) => packageItem.slug === slug);
-  if (!item) notFound();
+  if (!item) {
+    const profile = await getPublicVendorProfileByUsername(slug);
+    if (!profile) notFound();
+
+    return (
+      <SiteLayout activeHref="/vendors">
+        <PublicVendorProfilePage profile={profile} />
+      </SiteLayout>
+    );
+  }
 
   return (
     <SiteLayout activeHref="/vendors">
@@ -45,5 +57,35 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </Container>
       </main>
     </SiteLayout>
+  );
+}
+
+export default function Page({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense
+      fallback={
+        <SiteLayout activeHref="/vendors">
+          <main className="min-h-[65vh] bg-canvas" aria-busy="true">
+            <Container className="py-6 min-[621px]:py-10">
+              <div className="h-4 w-40 animate-pulse rounded bg-[#e6e9ee]" />
+              <div className="mt-6 flex items-center gap-4">
+                <div className="size-[68px] animate-pulse rounded-xl bg-[#e6e9ee]" />
+                <div className="space-y-2">
+                  <div className="h-6 w-56 animate-pulse rounded bg-[#e6e9ee]" />
+                  <div className="h-4 w-40 animate-pulse rounded bg-[#e6e9ee]" />
+                </div>
+              </div>
+              <div className="mt-9 grid gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <div key={index} className="h-64 animate-pulse rounded-md border border-line bg-white" />
+                ))}
+              </div>
+            </Container>
+          </main>
+        </SiteLayout>
+      }
+    >
+      <VendorRoute params={params} />
+    </Suspense>
   );
 }

@@ -186,7 +186,16 @@ export default function PackageDetail({
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-[13px] font-semibold text-navy">
-                      {item.vendor}
+                      {item.vendorUsername ? (
+                        <Link
+                          href={`/vendors/${encodeURIComponent(item.vendorUsername)}`}
+                          className="transition-colors hover:text-electric hover:underline"
+                        >
+                          {item.vendor}
+                        </Link>
+                      ) : (
+                        item.vendor
+                      )}
                     </h3>
                     <ShieldCheck
                       size={15}

@@ -1,7 +1,7 @@
 export const navigation = [
   { label: "Beranda", href: "/#hero" },
   { label: "Cara Kerja", href: "/how-it-works" },
-  { label: "Paket Acara", href: "/packages" },
+  { label: "Paket & Layanan", href: "/packages" },
   { label: "Inspirasi", href: "/inspirasi" },
   { label: "Vendor", href: "/vendors" },
 ] as const;
