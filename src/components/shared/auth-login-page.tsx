@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, LockKeyhole, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { LoginPortal } from "@/types/auth";
 import AuthBranding from "./auth-branding";
@@ -36,14 +36,31 @@ export default function AuthLoginPage({
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ identifier?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
   const [consented, setConsented] = useState(false);
+
+  function clearFieldError(field: "identifier" | "password") {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
+
+    const nextFieldErrors = {
+      identifier: identifier.trim() ? undefined : "Email / Nomor WhatsApp wajib diisi.",
+      password: password ? undefined : "Kata sandi wajib diisi.",
+    };
+    setFieldErrors(nextFieldErrors);
+    if (nextFieldErrors.identifier || nextFieldErrors.password) return;
 
     if (!consented) {
       setConsentOpen(true);
@@ -107,6 +124,7 @@ export default function AuthLoginPage({
           {/* Login Form */}
           <form
             method="post"
+            noValidate
             className="grid gap-[10px]"
             onSubmit={handleSubmit}
           >
@@ -126,6 +144,7 @@ export default function AuthLoginPage({
                       setRole(item);
                       setError("");
                       setMessage("");
+                      setFieldErrors({});
                     }}
                     className={`h-full text-[11px] font-medium transition-colors ${
                       role === item
@@ -140,28 +159,74 @@ export default function AuthLoginPage({
             </fieldset>
 
             {/* Identifier */}
-            <AuthField label="Email / Nomor WhatsApp">
+            <AuthField
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <UserRound size={14} className="text-muted" aria-hidden="true" />
+                  Email / Nomor WhatsApp
+                </span>
+              }
+              htmlFor="login-identifier"
+            >
               <AuthInput
+                id="login-identifier"
                 type="text"
                 name="identifier"
                 value={identifier}
-                onChange={(event) => setIdentifier(event.target.value)}
+                onChange={(event) => {
+                  setIdentifier(event.target.value);
+                  clearFieldError("identifier");
+                }}
                 placeholder="contoh@email.com atau 0812..."
                 autoComplete="username"
                 required
-                className="!h-[39px] !rounded-[4px] !border-[#d4d4d4] !px-3 !text-[12px] focus:!border-[#888] focus:!ring-0"
+                aria-invalid={Boolean(fieldErrors.identifier)}
+                aria-describedby={fieldErrors.identifier ? "login-identifier-error" : undefined}
+                className={`!h-[39px] !rounded-[4px] !px-3 !text-[12px] focus:!ring-0 ${
+                  fieldErrors.identifier
+                    ? "!border-red-400 !bg-red-50/40 focus:!border-red-500 focus:!ring-red-200"
+                    : "!border-[#d4d4d4] focus:!border-[#888]"
+                }`}
               />
+              {fieldErrors.identifier && (
+                <p
+                  id="login-identifier-error"
+                  role="alert"
+                  className="text-[11px] font-medium text-red-600"
+                >
+                  {fieldErrors.identifier}
+                </p>
+              )}
             </AuthField>
 
             {/* Password */}
             <PasswordInput
               label="Password"
+              labelIcon={<LockKeyhole size={14} />}
               value={password}
-              onChange={setPassword}
+              onChange={(value) => {
+                setPassword(value);
+                clearFieldError("password");
+              }}
               placeholder="Masukkan password"
               required
-              className="!h-[39px] !rounded-[4px] !border-[#d4d4d4] !px-3 !text-[12px] focus:!border-[#888] focus:!ring-0"
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+              className={`!h-[39px] !rounded-[4px] !px-3 !text-[12px] focus:!ring-0 ${
+                fieldErrors.password
+                  ? "!border-red-400 !bg-red-50/40 focus:!border-red-500 focus:!ring-red-200"
+                  : "!border-[#d4d4d4] focus:!border-[#888]"
+              }`}
             />
+            {fieldErrors.password && (
+              <p
+                id="login-password-error"
+                role="alert"
+                className="text-[11px] font-medium text-red-600"
+              >
+                {fieldErrors.password}
+              </p>
+            )}
 
             {/* Forgot Password */}
             <div className="-mt-2 flex justify-end">
