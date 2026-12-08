@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
-import { fieldInputClass } from './constants';
+import { fieldInputClass, registerPrimaryButtonClass } from './constants';
 
 export function ClientRegisterForm() {
   const router = useRouter();
@@ -90,28 +90,22 @@ export function ClientRegisterForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-[18px] border border-line bg-white p-5 shadow-[0_12px_36px_rgb(0_10_36_/_5%)] sm:p-6"
+      className="grid gap-[10px]"
     >
-      <div className="border-b border-line/70 pb-3.5">
-        <h2 className="text-[16px] font-bold text-navy">Registrasi Client</h2>
-        <p className="mt-1 text-[12px] text-muted">
-          Lengkapi informasi akun Anda untuk mulai mencari vendor dan mengelola acara.
-        </p>
-      </div>
-
       {formError && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3 py-3 text-[12px] text-red-700"
+          className="flex items-start gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2.5 text-[11px] leading-relaxed text-red-700"
         >
           <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
           {formError}
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AuthField label="Username *">
+      <div className="grid gap-[10px] lg:grid-cols-2">
+        <AuthField label="Username *" htmlFor="register-username">
           <AuthInput
+            id="register-username"
             type="text"
             name="username"
             required
@@ -131,8 +125,9 @@ export function ClientRegisterForm() {
           )}
         </AuthField>
 
-        <AuthField label="Nomor Ponsel / WhatsApp *">
+        <AuthField label="Nomor Ponsel / WhatsApp *" htmlFor="register-phone">
           <AuthInput
+            id="register-phone"
             type="tel"
             name="phone"
             inputMode="tel"
@@ -153,8 +148,9 @@ export function ClientRegisterForm() {
         </AuthField>
       </div>
 
-      <AuthField label="Alamat Email *">
+      <AuthField label="Alamat Email *" htmlFor="register-email">
         <AuthInput
+          id="register-email"
           type="email"
           name="email"
           required
@@ -173,10 +169,11 @@ export function ClientRegisterForm() {
         )}
       </AuthField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-[10px] lg:grid-cols-2">
         <div>
           <PasswordInput
             label="Kata Sandi *"
+            aria-invalid={Boolean(fieldErrors.password)}
             value={password}
             onChange={(val) => {
               setPassword(val);
@@ -185,6 +182,7 @@ export function ClientRegisterForm() {
             placeholder="Minimal 6 karakter"
             autoComplete="new-password"
             required
+            className={fieldInputClass(fieldErrors.password)}
           />
           {fieldErrors.password && (
             <p className="mt-1.5 text-[11px] font-medium text-red-600">{fieldErrors.password}</p>
@@ -194,6 +192,7 @@ export function ClientRegisterForm() {
         <div>
           <PasswordInput
             label="Konfirmasi Kata Sandi *"
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
             value={confirmPassword}
             onChange={(val) => {
               setConfirmPassword(val);
@@ -202,6 +201,7 @@ export function ClientRegisterForm() {
             placeholder="Ulangi kata sandi"
             autoComplete="new-password"
             required
+            className={fieldInputClass(fieldErrors.confirmPassword)}
           />
           {fieldErrors.confirmPassword && (
             <p className="mt-1.5 text-[11px] font-medium text-red-600">
@@ -211,8 +211,8 @@ export function ClientRegisterForm() {
         </div>
       </div>
 
-      <div className="pt-2">
-        <AuthButton type="submit" disabled={loading}>
+      <div className="pt-1">
+        <AuthButton type="submit" disabled={loading} className={registerPrimaryButtonClass}>
           {loading ? 'Memproses...' : 'Daftar sebagai Client'}
           <ArrowRight size={16} aria-hidden="true" />
         </AuthButton>
