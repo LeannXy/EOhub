@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { benefits, categories, packages, steps } from "./data";
 import {
@@ -8,7 +9,18 @@ import {
   sectionSpacing,
 } from "../site/ui";
 
-export function CategoriesSection() {
+export function CategoriesSection({
+  packageCategories,
+}: {
+  packageCategories: string[];
+}) {
+  const availableCategories = categories.filter(
+    ({ packageCategory }) =>
+      packageCategory && packageCategories.includes(packageCategory),
+  );
+
+  if (!availableCategories.length) return null;
+
   return (
     <section className={`${sectionSpacing} bg-[#f2f4f6]`} id="categories">
       <Container>
@@ -19,18 +31,22 @@ export function CategoriesSection() {
             description="Kami menyediakan solusi perencanaan untuk berbagai kebutuhan acara Anda dengan standar kualitas tinggi."
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 min-[621px]:grid-cols-3 min-[621px]:gap-[13px] min-[901px]:grid-cols-5 min-[901px]:gap-[18px]">
-          {categories.map(({ label, Icon }) => (
-            <a
-              className="group flex min-h-[108px] flex-col items-center justify-center gap-[10px] rounded-[13px] border border-navy/5 bg-white px-3 py-[18px] text-center text-[10px] font-semibold text-navy shadow-[0_4px_14px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] min-[621px]:min-h-[126px] min-[621px]:gap-[13px] min-[621px]:rounded-2xl min-[621px]:text-xs"
-              href="#packages"
+        <div className="flex flex-wrap justify-center gap-3 min-[621px]:gap-[13px] min-[901px]:gap-[18px]">
+          {availableCategories.map(({ label, packageCategory, Icon }) => (
+            <Link
+              className="group flex basis-[calc((100%_-_0.75rem)/2)] flex-col items-center justify-center gap-[10px] rounded-[13px] border border-navy/5 bg-white px-3 py-[18px] text-center text-[10px] font-semibold text-navy shadow-[0_4px_14px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] min-[621px]:min-h-[126px] min-[621px]:basis-[calc((100%_-_26px)/3)] min-[621px]:gap-[13px] min-[621px]:rounded-2xl min-[621px]:text-xs min-[901px]:basis-[calc((100%_-_72px)/5)]"
+              href={
+                packageCategory
+                  ? `/packages?category=${encodeURIComponent(packageCategory)}`
+                  : "/packages"
+              }
               key={label}
             >
               <span className="grid size-[38px] place-items-center rounded-full bg-[#e9efff] text-electric transition-transform group-hover:scale-110 min-[621px]:size-11">
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
         </div>
       </Container>

@@ -31,6 +31,7 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
     name: item.name,
     category: item.category,
     vendor: item.vendorName,
+    vendorUsername: item.vendorUsername,
     location: item.city || 'Lokasi belum diatur',
     price: item.price,
     guests: { min: 1, max: item.capacity },

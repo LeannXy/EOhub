@@ -40,3 +40,17 @@ export interface PublicVendorPackage {
   vendorUsername: string;
   city: string | null;
 }
+
+export interface PublicVendorProfile {
+  username: string;
+  accountType: "VENDOR" | "PARTNER";
+  businessName: string;
+  businessCategory: string;
+  customCategory: string | null;
+  city: string | null;
+  country: string;
+  website: string | null;
+  description: string | null;
+  verifiedAt: string | null;
+  packages: PublicVendorPackage[];
+}

@@ -1,5 +1,9 @@
 import { prisma } from '@/server/lib/prisma';
-import type { PublicVendorPackage, VendorPackageInput } from '@/types/vendor-package';
+import type {
+  PublicVendorPackage,
+  PublicVendorProfile,
+  VendorPackageInput,
+} from '@/types/vendor-package';
 
 export class VendorPackageValidationError extends Error {}
 
@@ -134,6 +138,103 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
     vendorUsername: item.businessProfile.user.username,
     city: item.businessProfile.city,
   }));
+}
+
+export async function listPublicVendorPackageCategories(): Promise<string[]> {
+  const categories = await prisma.vendorPackage.findMany({
+    where: {
+      isActive: true,
+      businessProfile: {
+        is: {
+          verificationStatus: 'VERIFIED',
+          user: { is: { role: 'VENDOR', isActive: true } },
+        },
+      },
+    },
+    select: { category: true },
+    distinct: ['category'],
+    orderBy: { category: 'asc' },
+  });
+
+  return categories.map((item) => item.category);
+}
+
+export async function getPublicVendorProfileByUsername(
+  username: string,
+): Promise<PublicVendorProfile | null> {
+  const profile = await prisma.businessProfile.findFirst({
+    where: {
+      verificationStatus: 'VERIFIED',
+      packages: { some: { isActive: true } },
+      user: {
+        is: {
+          username,
+          role: { in: ['VENDOR', 'PARTNER'] },
+          isActive: true,
+        },
+      },
+    },
+    select: {
+      businessName: true,
+      businessCategory: true,
+      customCategory: true,
+      city: true,
+      country: true,
+      website: true,
+      description: true,
+      verifiedAt: true,
+      user: { select: { username: true, role: true } },
+      packages: {
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          description: true,
+          price: true,
+          capacity: true,
+          contents: true,
+          thumbnailUrl: true,
+          supportingImageUrls: true,
+          createdAt: true,
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        take: 100,
+      },
+    },
+  });
+
+  if (!profile || (profile.user.role !== 'VENDOR' && profile.user.role !== 'PARTNER')) {
+    return null;
+  }
+
+  return {
+    username: profile.user.username,
+    accountType: profile.user.role,
+    businessName: profile.businessName,
+    businessCategory: profile.businessCategory,
+    customCategory: profile.customCategory,
+    city: profile.city,
+    country: profile.country,
+    website: profile.website,
+    description: profile.description,
+    verifiedAt: profile.verifiedAt?.toISOString() ?? null,
+    packages: profile.packages.map((item) => ({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      price: item.price,
+      capacity: item.capacity,
+      contents: item.contents,
+      thumbnailUrl: item.thumbnailUrl,
+      supportingImageUrls: item.supportingImageUrls,
+      createdAt: item.createdAt.toISOString(),
+      vendorName: profile.businessName,
+      vendorUsername: profile.user.username,
+      city: profile.city,
+    })),
+  };
 }
 
 export async function getPublicVendorPackageById(id: string): Promise<PublicVendorPackage | null> {
