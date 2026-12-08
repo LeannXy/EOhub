@@ -29,8 +29,8 @@ export default function CorporateClientPage({
       fallback={
         <div className="space-y-4" aria-busy="true" aria-label="Memuat detail perusahaan">
           <div className="h-8 w-64 animate-pulse rounded bg-[#e6e8ea]" />
-          <div className="h-48 animate-pulse rounded-[24px] bg-white" />
-          <div className="h-64 animate-pulse rounded-[24px] bg-white" />
+          <div className="h-48 animate-pulse rounded-3xl bg-white" />
+          <div className="h-64 animate-pulse rounded-3xl bg-white" />
         </div>
       }
     >

@@ -107,7 +107,7 @@ export default function CorporateClientDetail({
     <section className="space-y-6">
       <Link
         href="/admin/customers/corporate"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#0051d5] hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-electric hover:underline"
       >
         <ArrowLeft size={17} aria-hidden="true" />
         Kembali ke partner korporat
@@ -145,7 +145,7 @@ export default function CorporateClientDetail({
           <h1 className="text-3xl font-bold tracking-tight text-[#0e1b35] md:text-5xl">
             {client.company}
           </h1>
-          <p className="mt-3 flex items-center gap-2 text-sm text-[#656b76] md:text-base">
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted md:text-base">
             <Building2 size={18} aria-hidden="true" />
             {client.industry}
           </p>
@@ -155,7 +155,7 @@ export default function CorporateClientDetail({
             type="button"
             disabled
             title="Dokumen kontrak belum tersedia"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#dfe3e9] px-5 py-3 text-sm font-semibold text-[#75777e] disabled:cursor-not-allowed disabled:bg-[#f7f9fb]"
+            className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 text-sm font-semibold text-[#75777e] disabled:cursor-not-allowed disabled:bg-canvas"
           >
             <FileText size={17} aria-hidden="true" />
             Kontrak belum tersedia
@@ -163,7 +163,7 @@ export default function CorporateClientDetail({
           <button
             type="button"
             onClick={() => openDialog("edit")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0051d5] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#003ea7]"
+            className="inline-flex items-center gap-2 rounded-xl bg-electric px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#003ea7]"
           >
             <Pencil size={17} aria-hidden="true" />
             Edit detail
@@ -172,13 +172,13 @@ export default function CorporateClientDetail({
       </header>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.8fr)]">
-        <section className="rounded-[24px] border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-8">
+        <section className="rounded-3xl border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-8">
           <h2 className="border-b border-[#e6e8ea] pb-4 text-2xl font-semibold text-[#0e1b35]">
             Profil perusahaan
           </h2>
           <div className="grid gap-6 py-6 sm:grid-cols-2">
             <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#656b76]">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
                 Kantor pusat
               </h3>
               <p className="whitespace-pre-line text-sm leading-6 text-[#45464d]">
@@ -186,7 +186,7 @@ export default function CorporateClientDetail({
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#656b76]">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
                 Informasi tagihan
               </h3>
               <p className="text-sm leading-6 text-[#45464d]">
@@ -198,20 +198,20 @@ export default function CorporateClientDetail({
             </div>
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#656b76]">
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
               Ringkasan
             </h3>
             <p className="text-sm leading-7 text-[#45464d]">{client.overview}</p>
           </div>
         </section>
 
-        <section className="rounded-[24px] border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-7">
+        <section className="rounded-3xl border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-7">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold text-[#0e1b35]">Tim akun</h2>
             <button
               type="button"
               onClick={() => openDialog("manager")}
-              className="text-sm font-semibold text-[#0051d5] hover:underline"
+              className="text-sm font-semibold text-electric hover:underline"
             >
               Ubah
             </button>
@@ -225,20 +225,20 @@ export default function CorporateClientDetail({
         </section>
       </div>
 
-      <section className="rounded-[24px] border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-8">
+      <section className="rounded-3xl border border-[#e6e8ea] bg-white p-6 shadow-sm md:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e6e8ea] pb-4">
           <div>
             <h2 className="text-2xl font-semibold text-[#0e1b35]">
               Anggota tim (PIC)
             </h2>
-            <p className="mt-1 text-sm text-[#656b76]">
+            <p className="mt-1 text-sm text-muted">
               Kontak utama dan pihak terkait untuk akun ini.
             </p>
           </div>
           <button
             type="button"
             onClick={() => openDialog("member")}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#0051d5] hover:bg-[#f2f4f6]"
+            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-electric hover:bg-[#f2f4f6]"
           >
             <Plus size={17} aria-hidden="true" />
             Tambah anggota
@@ -259,7 +259,7 @@ export default function CorporateClientDetail({
                   .toUpperCase()}
               </span>
               <span className="font-semibold text-[#191c1e]">{member.name}</span>
-              <span className="mt-1 text-xs text-[#656b76]">{member.title}</span>
+              <span className="mt-1 text-xs text-muted">{member.title}</span>
               <span className="mt-3 rounded-full bg-[#dbe1ff] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#003ea7]">
                 {member.role}
               </span>
@@ -270,7 +270,7 @@ export default function CorporateClientDetail({
 
       {dialog && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-[#000a24]/50 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-navy/50 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setDialog(null);
           }}
@@ -296,7 +296,7 @@ export default function CorporateClientDetail({
                       defaultValue={client.headquarters}
                       required
                       rows={3}
-                      className="w-full rounded-xl border border-[#dfe3e9] px-3 py-2 font-normal outline-none focus:border-[#0051d5] focus:ring-2 focus:ring-[#0051d5]/15"
+                      className="w-full rounded-xl border border-line px-3 py-2 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
                     />
                   </label>
                   <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
@@ -306,7 +306,7 @@ export default function CorporateClientDetail({
                       defaultValue={client.overview}
                       required
                       rows={4}
-                      className="w-full rounded-xl border border-[#dfe3e9] px-3 py-2 font-normal outline-none focus:border-[#0051d5] focus:ring-2 focus:ring-[#0051d5]/15"
+                      className="w-full rounded-xl border border-line px-3 py-2 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
                     />
                   </label>
                   <DialogButtons
@@ -382,8 +382,8 @@ function AccountContact({
     .join("")
     .toUpperCase();
   return (
-    <div className="mb-3 rounded-2xl border border-[#e6e8ea] bg-[#f7f9fb] p-4 last:mb-0">
-      <p className="text-xs font-medium text-[#656b76]">{label}</p>
+    <div className="mb-3 rounded-2xl border border-[#e6e8ea] bg-canvas p-4 last:mb-0">
+      <p className="text-xs font-medium text-muted">{label}</p>
       <div className="mt-3 flex items-center gap-3">
         <span
           className={`grid size-9 place-items-center rounded-full text-xs font-bold ${
@@ -418,7 +418,7 @@ function TextField({
         name={name}
         defaultValue={defaultValue}
         required={required}
-        className="h-11 w-full rounded-xl border border-[#dfe3e9] px-3 font-normal outline-none focus:border-[#0051d5] focus:ring-2 focus:ring-[#0051d5]/15"
+        className="h-11 w-full rounded-xl border border-line px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
       />
     </label>
   );
@@ -441,7 +441,7 @@ function SelectField({
       <select
         name={name}
         defaultValue={value}
-        className="h-11 w-full rounded-xl border border-[#dfe3e9] bg-white px-3 font-normal outline-none focus:border-[#0051d5] focus:ring-2 focus:ring-[#0051d5]/15"
+        className="h-11 w-full rounded-xl border border-line bg-white px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
       >
         {options.map((option) => (
           <option key={option} value={option}>{option}</option>
@@ -469,13 +469,13 @@ function DialogButtons({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl border border-[#dfe3e9] px-4 py-2.5 text-sm font-semibold text-[#45464d] hover:bg-[#f7f9fb]"
+          className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-[#45464d] hover:bg-canvas"
         >
           Batal
         </button>
         <button
           type="submit"
-          className="rounded-xl bg-[#0051d5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
+          className="rounded-xl bg-electric px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
         >
           Simpan
         </button>

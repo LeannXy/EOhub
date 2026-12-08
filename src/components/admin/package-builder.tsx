@@ -122,13 +122,13 @@ export default function PackageBuilder() {
 
   return (
     <section className="space-y-5">
-      <header className="flex flex-col justify-between gap-3 border-b border-[#dfe3e9] pb-4 sm:flex-row sm:items-end">
+      <header className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-semibold text-[#0051d5]">Events / Package Builder</p>
+          <p className="text-sm font-semibold text-electric">Events / Package Builder</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0e1b35] md:text-3xl">
             Package Builder: Gala Dinner 2024
           </h1>
-          <p className="mt-1 text-sm text-[#656b76]">
+          <p className="mt-1 text-sm text-muted">
             ID: EVT-2024-089 <span aria-hidden="true">·</span> Draft
           </p>
         </div>
@@ -156,13 +156,13 @@ export default function PackageBuilder() {
       <div className="grid gap-5 2xl:grid-cols-[minmax(245px,0.82fr)_minmax(480px,1.65fr)_minmax(270px,0.9fr)] 2xl:items-stretch">
         <ClientRequirements />
 
-        <section className="overflow-hidden rounded-[24px] border border-[#e6e8ea] bg-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
-          <div className="flex flex-col justify-between gap-3 border-b border-[#e6e8ea] bg-[#f7f9fb] p-5 sm:flex-row sm:items-center md:p-6">
+        <section className="overflow-hidden rounded-3xl border border-[#e6e8ea] bg-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#e6e8ea] bg-canvas p-5 sm:flex-row sm:items-center md:p-6">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#191c1e]">
                 Komponen acara
               </h2>
-              <p className="mt-1 text-xs text-[#656b76]">
+              <p className="mt-1 text-xs text-muted">
                 Pilih vendor dan atur harga setiap layanan.
               </p>
             </div>
@@ -183,7 +183,7 @@ export default function PackageBuilder() {
               >
                 <p className="font-semibold">Saran harga simulasi</p>
                 <p className="mt-1">{recommendation}</p>
-                <p className="mt-2 text-xs text-[#656b76]">
+                <p className="mt-2 text-xs text-muted">
                   Perhitungan lokal berdasarkan angka yang dimasukkan, bukan respons layanan AI.
                 </p>
               </div>
@@ -228,12 +228,12 @@ export default function PackageBuilder() {
 
 function ClientRequirements() {
   return (
-    <aside className="overflow-hidden rounded-[24px] border border-[#e6e8ea] bg-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
-      <div className="border-b border-[#e6e8ea] bg-[#f7f9fb] p-5 md:p-6">
+    <aside className="overflow-hidden rounded-3xl border border-[#e6e8ea] bg-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
+      <div className="border-b border-[#e6e8ea] bg-canvas p-5 md:p-6">
         <h2 className="text-sm font-bold uppercase tracking-wider text-[#191c1e]">
           Kebutuhan klien
         </h2>
-        <p className="mt-1 text-xs text-[#656b76]">TechCorp Annual Gala</p>
+        <p className="mt-1 text-xs text-muted">TechCorp Annual Gala</p>
       </div>
       <div className="space-y-5 p-5 md:p-6">
         <RequirementRow icon={Building2} label="Jenis acara" value="Corporate Gala Dinner" />
@@ -284,10 +284,10 @@ function RequirementRow({
         className="mt-0.5 shrink-0 text-[#75777e]"
       />
       <div>
-        <p className="text-xs text-[#656b76]">{label}</p>
+        <p className="text-xs text-muted">{label}</p>
         <p
           className={`mt-0.5 text-sm font-medium leading-5 ${
-            emphasized ? "font-bold text-[#0051d5]" : "text-[#191c1e]"
+            emphasized ? "font-bold text-electric" : "text-[#191c1e]"
           }`}
         >
           {value}
@@ -310,7 +310,7 @@ function ProposalPreview({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-[#000a24]/55 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-navy/55 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -323,13 +323,13 @@ function ProposalPreview({
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#0051d5]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-electric">
               Pratinjau proposal
             </p>
             <h2 id="proposal-title" className="mt-1 text-xl font-bold text-[#0e1b35]">
               Gala Dinner 2024
             </h2>
-            <p className="mt-1 text-sm text-[#656b76]">
+            <p className="mt-1 text-sm text-muted">
               {mode ? `Opsi ${mode}` : "Opsi standar"} · 15 Desember 2024
             </p>
           </div>
@@ -337,15 +337,15 @@ function ProposalPreview({
             type="button"
             aria-label="Tutup pratinjau"
             onClick={onClose}
-            className="rounded-lg p-2 text-[#656b76] hover:bg-[#f2f4f6]"
+            className="rounded-lg p-2 text-muted hover:bg-[#f2f4f6]"
           >
             <X size={19} aria-hidden="true" />
           </button>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-[#e6e8ea]">
-          <table className="w-full min-w-[420px] text-left text-sm">
-            <thead className="bg-[#f2f4f6] text-xs uppercase tracking-wide text-[#656b76]">
+          <table className="w-full min-w-105 text-left text-sm">
+            <thead className="bg-[#f2f4f6] text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Komponen</th>
                 <th scope="col" className="px-4 py-3">Layanan</th>
@@ -356,7 +356,7 @@ function ProposalPreview({
               {components.map((component) => (
                 <tr key={component.id}>
                   <td className="px-4 py-3 font-semibold">{component.name}</td>
-                  <td className="px-4 py-3 text-[#656b76]">
+                  <td className="px-4 py-3 text-muted">
                     {component.serviceLevel}
                   </td>
                   <td className="px-4 py-3 text-right font-medium">
@@ -365,7 +365,7 @@ function ProposalPreview({
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-[#f7f9fb]">
+            <tfoot className="bg-canvas">
               <tr>
                 <th scope="row" colSpan={2} className="px-4 py-3 text-left">
                   Total harga proposal
@@ -377,14 +377,14 @@ function ProposalPreview({
             </tfoot>
           </table>
         </div>
-        <p className="mt-4 text-xs text-[#656b76]">
+        <p className="mt-4 text-xs text-muted">
           Pratinjau ini belum dikirim atau disimpan ke database.
         </p>
         <div className="mt-5 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#0051d5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
+            className="rounded-xl bg-electric px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
           >
             Selesai
           </button>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { benefits, categories, packages, steps } from "./data";
 import {
@@ -8,7 +9,18 @@ import {
   sectionSpacing,
 } from "../site/ui";
 
-export function CategoriesSection() {
+export function CategoriesSection({
+  packageCategories,
+}: {
+  packageCategories: string[];
+}) {
+  const availableCategories = categories.filter(
+    ({ packageCategory }) =>
+      packageCategory && packageCategories.includes(packageCategory),
+  );
+
+  if (!availableCategories.length) return null;
+
   return (
     <section className={`${sectionSpacing} bg-[#f2f4f6]`} id="categories">
       <Container>
@@ -19,18 +31,22 @@ export function CategoriesSection() {
             description="Kami menyediakan solusi perencanaan untuk berbagai kebutuhan acara Anda dengan standar kualitas tinggi."
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 min-[621px]:grid-cols-3 min-[621px]:gap-[13px] min-[901px]:grid-cols-5 min-[901px]:gap-[18px]">
-          {categories.map(({ label, Icon }) => (
-            <a
-              className="group flex min-h-[108px] flex-col items-center justify-center gap-[10px] rounded-[13px] border border-navy/5 bg-white px-3 py-[18px] text-center text-[10px] font-semibold text-navy shadow-[0_4px_14px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] min-[621px]:min-h-[126px] min-[621px]:gap-[13px] min-[621px]:rounded-2xl min-[621px]:text-xs"
-              href="#packages"
+        <div className="flex flex-wrap justify-center gap-3 min-[621px]:gap-[13px] min-[901px]:gap-[18px]">
+          {availableCategories.map(({ label, packageCategory, Icon }) => (
+            <Link
+              className="group flex basis-[calc((100%_-_0.75rem)/2)] flex-col items-center justify-center gap-[10px] rounded-[13px] border border-navy/5 bg-white px-3 py-[18px] text-center text-[10px] font-semibold text-navy shadow-[0_4px_14px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] min-[621px]:min-h-[126px] min-[621px]:basis-[calc((100%_-_26px)/3)] min-[621px]:gap-[13px] min-[621px]:rounded-2xl min-[621px]:text-xs min-[901px]:basis-[calc((100%_-_72px)/5)]"
+              href={
+                packageCategory
+                  ? `/packages?category=${encodeURIComponent(packageCategory)}`
+                  : "/packages"
+              }
               key={label}
             >
               <span className="grid size-[38px] place-items-center rounded-full bg-[#e9efff] text-electric transition-transform group-hover:scale-110 min-[621px]:size-11">
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
         </div>
       </Container>
@@ -107,22 +123,28 @@ export function BenefitsSection() {
 
 export function PackagesSection() {
   return (
-    <section className={`${sectionSpacing} bg-canvas`} id="packages">
+    <section className={`${sectionSpacing} bg-[#eef1f5]`} id="packages">
       <Container>
-        <div className="mb-[34px] text-center min-[621px]:mb-[54px]">
+        <div className="mb-8 flex flex-col gap-5 min-[621px]:mb-10 min-[621px]:flex-row min-[621px]:items-end min-[621px]:justify-between">
           <SectionHeading
-            centered
             title="Paket Populer"
-            description="Pilih paket yang paling sesuai untuk kebutuhan acara Anda yang tak terlupakan."
+            description="Pilihan paket untuk membantu Anda memulai perencanaan acara."
           />
+          <ActionLink
+            href="/packages"
+            variant="outline"
+            className="w-fit"
+          >
+            Lihat semua paket
+          </ActionLink>
         </div>
-        <div className="grid grid-cols-1 gap-[18px] px-1 min-[621px]:grid-cols-3 min-[621px]:gap-4 min-[621px]:px-0 min-[901px]:gap-6 min-[901px]:py-2">
+        <div className="grid grid-cols-1 gap-5 min-[621px]:grid-cols-3 min-[901px]:gap-6">
           {packages.map((eventPackage) => (
             <article
-              className={`flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_8px_24px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgb(0_10_36_/_12%)] ${eventPackage.featured ? "relative z-[1] border-2 border-electric shadow-[0_16px_34px_rgb(0_10_36_/_14%)]" : "border border-line"}`}
+              className={`flex min-w-0 flex-col overflow-hidden rounded-[6px] border bg-white transition-colors hover:border-[#9daabd] ${eventPackage.featured ? "border-2 border-electric" : "border-[#d5dbe5]"}`}
               key={eventPackage.name}
             >
-              <div className="relative h-[190px] overflow-hidden bg-[#dfe3e9] min-[621px]:h-[150px] min-[901px]:h-[190px]">
+              <div className="relative h-[190px] overflow-hidden bg-[#dfe3e9]">
                 <Image
                   src={eventPackage.image}
                   alt={eventPackage.imageAlt}
@@ -131,22 +153,22 @@ export function PackagesSection() {
                   className="object-cover"
                 />
                 <span
-                  className={`absolute left-[14px] top-[14px] rounded-full bg-white/95 px-[10px] py-[6px] text-[10px] font-semibold text-navy ${eventPackage.featured ? "left-0 right-0 top-0 rounded-none bg-electric py-2 text-center uppercase text-white" : ""}`}
+                  className={`absolute left-3 top-3 border px-3 py-1.5 text-[10px] font-semibold ${eventPackage.featured ? "border-electric bg-electric text-white" : "border-white/80 bg-white text-navy"}`}
                 >
                   {eventPackage.type}
                 </span>
               </div>
-              <div className="flex flex-1 flex-col p-[21px] min-[621px]:p-[18px] min-[901px]:p-6">
-                <h3 className="mb-[7px] mt-0 text-[17px] font-semibold text-navy">
+              <div className="flex flex-1 flex-col p-5 min-[901px]:p-6">
+                <h3 className="mb-2 mt-0 text-[16px] font-semibold text-navy">
                   {eventPackage.name}
                 </h3>
-                <p className="mb-[18px] mt-0 text-[21px] font-bold text-electric">
+                <p className="mb-5 mt-0 text-[21px] font-bold tracking-[-.03em] text-navy">
                   {eventPackage.price}{" "}
-                  <span className="text-[11px] font-normal text-muted">
-                    / paket
+                  <span className="text-[11px] font-medium tracking-normal text-muted">
+                    / mulai
                   </span>
                 </p>
-                <ul className="mb-[22px] mt-0 grid list-none gap-[11px] p-0 text-[11px] text-[#5d6571]">
+                <ul className="mb-6 mt-0 grid list-none gap-3 border-t border-[#e5e8ed] py-5 pl-0 text-[11px] leading-relaxed text-[#505967]">
                   {eventPackage.features.map((feature) => (
                     <li className="flex items-start gap-[9px]" key={feature}>
                       <Check
@@ -164,7 +186,7 @@ export function PackagesSection() {
                   variant={eventPackage.featured ? "blue" : "package"}
                   className="mt-auto min-h-11 w-full"
                 >
-                  Pilih Paket
+                  Lihat paket
                 </ActionLink>
               </div>
             </article>

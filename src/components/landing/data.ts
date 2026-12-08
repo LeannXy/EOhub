@@ -4,26 +4,48 @@ import {
   BriefcaseBusiness,
   Building2,
   Cake,
+  Camera,
   Check,
   CircleHelp,
   Eye,
+  Flower2,
   GraduationCap,
   Headphones,
   Heart,
   Mic,
   Rocket,
   Sparkles,
+  Utensils,
   Users,
   WalletCards,
   type LucideIcon,
 } from "lucide-react";
 
-export const categories: { label: string; Icon: LucideIcon }[] = [
-  { label: "Wedding", Icon: Heart },
-  { label: "Seminar", Icon: Users },
-  { label: "Corporate Gathering", Icon: Building2 },
+export const categories: {
+  label: string;
+  packageCategory?: string;
+  Icon: LucideIcon;
+}[] = [
+  { label: "Wedding", packageCategory: "Wedding", Icon: Heart },
+  { label: "Seminar", packageCategory: "Seminar", Icon: Users },
+  {
+    label: "Corporate Gathering",
+    packageCategory: "Corporate Gathering",
+    Icon: Building2,
+  },
+  { label: "Catering", packageCategory: "Catering", Icon: Utensils },
+  {
+    label: "Photobooth 360",
+    packageCategory: "Photobooth 360",
+    Icon: Camera,
+  },
+  { label: "Dekorasi", packageCategory: "Dekorasi", Icon: Flower2 },
   { label: "Rapat Resmi", Icon: BriefcaseBusiness },
-  { label: "Peluncuran Produk", Icon: Rocket },
+  {
+    label: "Peluncuran Produk",
+    packageCategory: "Product Launch",
+    Icon: Rocket,
+  },
   { label: "Ulang Tahun", Icon: Cake },
   { label: "Wisuda", Icon: GraduationCap },
   { label: "Pengajian", Icon: BookOpen },

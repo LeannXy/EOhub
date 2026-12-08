@@ -354,7 +354,7 @@ function VerticalBarCard({
               />
             </div>
             <span
-              className="mt-2 w-full break-words text-center text-[11px] leading-4 text-muted"
+              className="mt-2 w-full wrap-break-word text-center text-[11px] leading-4 text-muted"
               title={item.label}
             >
               {item.label}
