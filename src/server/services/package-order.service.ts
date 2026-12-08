@@ -133,14 +133,103 @@ export async function respondToVendorPackageOrder(
   orderId: string,
   status: VendorPackageOrderStatus,
 ) {
-  const result = await prisma.packageOrder.updateMany({
-    where: { id: orderId, vendorProfileId, status: 'PENDING' },
-    data: { status },
-  });
-  if (!result.count) return null;
+  return prisma.$transaction(async (transaction) => {
+    const result = await transaction.packageOrder.updateMany({
+      where: { id: orderId, vendorProfileId, status: 'PENDING' },
+      data: { status },
+    });
+    if (!result.count) return null;
 
-  return prisma.packageOrder.findFirst({
-    where: { id: orderId, vendorProfileId },
-    select: { id: true, status: true, updatedAt: true },
+    await transaction.packageOrderMessage.create({
+      data: {
+        orderId,
+        kind: 'SYSTEM',
+        body: status === 'ACCEPTED'
+          ? 'Pesanan Anda telah dikonfirmasi oleh vendor.'
+          : 'Pesanan Anda telah ditolak oleh vendor.',
+      },
+    });
+
+    return transaction.packageOrder.findFirst({
+      where: { id: orderId, vendorProfileId },
+      select: { id: true, status: true, updatedAt: true },
+    });
   });
+}
+
+async function findAccessibleOrder(orderId: string, userId: string) {
+  return prisma.packageOrder.findFirst({
+    where: {
+      id: orderId,
+      OR: [
+        { userId },
+        { vendorProfile: { is: { userId } } },
+      ],
+    },
+    include: {
+      user: { select: { id: true, username: true } },
+      vendorProfile: {
+        select: {
+          businessName: true,
+          user: { select: { id: true, username: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function listPackageOrderMessages(orderId: string, userId: string) {
+  const order = await findAccessibleOrder(orderId, userId);
+  if (!order) return null;
+
+  const messages = await prisma.packageOrderMessage.findMany({
+    where: { orderId },
+    include: { sender: { select: { id: true, username: true } } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: 200,
+  });
+
+  return {
+    order: {
+      id: order.id,
+      eventName: order.eventName,
+      packageName: order.packageName,
+      status: order.status,
+      clientId: order.user.id,
+      clientName: order.user.username,
+      vendorName: order.vendorProfile.businessName,
+      vendorId: order.vendorProfile.user.id,
+      viewerId: userId,
+      otherPartyName: userId === order.user.id
+        ? order.vendorProfile.businessName
+        : order.user.username,
+    },
+    messages: messages.map((message) => ({
+      id: message.id,
+      body: message.body,
+      kind: message.kind,
+      createdAt: message.createdAt.toISOString(),
+      senderId: message.senderId,
+      senderName: message.sender?.username ?? null,
+    })),
+  };
+}
+
+export async function createPackageOrderMessage(orderId: string, userId: string, body: string) {
+  const order = await findAccessibleOrder(orderId, userId);
+  if (!order) return null;
+
+  const message = await prisma.packageOrderMessage.create({
+    data: { orderId, senderId: userId, body, kind: 'USER' },
+    include: { sender: { select: { id: true, username: true } } },
+  });
+
+  return {
+    id: message.id,
+    body: message.body,
+    kind: message.kind,
+    createdAt: message.createdAt.toISOString(),
+    senderId: message.senderId,
+    senderName: message.sender?.username ?? null,
+  };
 }

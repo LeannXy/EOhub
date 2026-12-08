@@ -33,6 +33,11 @@ enum PackageOrderStatus {
   REJECTED
 }
 
+enum PackageOrderMessageKind {
+  USER
+  SYSTEM
+}
+
 enum DocumentType {
   KTP
   NIB
@@ -64,6 +69,7 @@ model User {
 
   businessProfile BusinessProfile?
   packageOrders   PackageOrder[]
+  packageOrderMessages PackageOrderMessage[]
 
   @@map("users")
 }
@@ -74,6 +80,7 @@ model BusinessProfile {
   businessName          String             @map("business_name")
   businessCategory      String             @map("business_category")
   customCategory        String?            @map("custom_category")
+  includedServices      String[]           @default([]) @map("included_services")
   businessPhone         String?            @map("business_phone")
   country               String             @default("Indonesia")
   city                  String?
@@ -164,9 +171,25 @@ model PackageOrder {
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   vendorProfile BusinessProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
   vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
+  messages      PackageOrderMessage[]
 
   @@index([userId, createdAt])
   @@index([vendorProfileId, status, createdAt])
   @@index([vendorPackageId])
   @@map("package_orders")
+}
+
+model PackageOrderMessage {
+  id        String                  @id @default(cuid())
+  orderId   String                  @map("order_id")
+  senderId  String?                 @map("sender_id")
+  body      String
+  kind      PackageOrderMessageKind @default(USER)
+  createdAt DateTime                @default(now()) @map("created_at")
+
+  order  PackageOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sender User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("package_order_messages")
 }

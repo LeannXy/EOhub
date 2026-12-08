@@ -85,7 +85,6 @@ export async function listVendorPackages(businessProfileId: string) {
   return prisma.vendorPackage.findMany({
     where: { businessProfileId },
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-    take: 100,
   });
 }
 
@@ -120,7 +119,6 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
       },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-    take: 100,
   });
 
   return packages.map((item) => ({

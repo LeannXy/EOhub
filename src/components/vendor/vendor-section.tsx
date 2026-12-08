@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,16 +13,17 @@ import {
   MapPin,
   Package,
   Search,
-  Send,
   Star,
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
 import VendorPackageManager from "@/components/vendor/vendor-package-manager";
+import PackageOrderChat from "@/components/shared/package-order-chat";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
+import { VENDOR_SERVICE_OPTIONS } from "@/types/vendor-services";
 
 type Section =
   | "ringkasan"
@@ -103,13 +105,6 @@ const vendorPayouts = [
   { id: "PO-1208", partner: "Cahaya Rental", project: "Annual Gathering", amount: 7200000, ready: false },
 ];
 
-const calendarEvents = [
-  { id: "EO-2026-104", date: "2026-12-20", name: "Wedding Yogyakarta", customer: "Rina & Bima", time: "09.00–16.00", place: "The Westlake", status: "Terkonfirmasi" },
-  { id: "EO-2026-084", date: "2026-12-20", name: "Birthday Dinner", customer: "Dimas Prasetyo", time: "14.00–19.00", place: "Casa Grande", status: "Tentatif" },
-  { id: "EO-2026-098", date: "2027-02-12", name: "Annual Gathering", customer: "PT Nusantara", time: "10.00–18.00", place: "Jakarta Convention Hall", status: "Tentatif" },
-  { id: "EO-2026-073", date: "2026-11-18", name: "Engagement", customer: "Alya Rahma", time: "15.00–21.00", place: "Taman Heritage", status: "Selesai" },
-];
-
 function getDateKey(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
@@ -158,6 +153,37 @@ function orderStatusLabel(status: VendorPackageOrder["status"]) {
   return status === "PENDING" ? "Menunggu" : status === "ACCEPTED" ? "Diterima" : "Ditolak";
 }
 
+function VendorOrderInbox({ orders }: { orders: VendorPackageOrder[] }) {
+  const searchParams = useSearchParams();
+  const requestedId = searchParams.get("orderId");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedOrderId = orders.some((order) => order.id === selectedId)
+    ? selectedId
+    : orders.some((order) => order.id === requestedId)
+      ? requestedId
+      : orders[0]?.id ?? null;
+
+  return (
+    <section className="grid overflow-hidden rounded-xl border border-line bg-white min-[621px]:grid-cols-[220px_1fr]">
+      <aside className="border-b border-line p-3 min-[621px]:border-b-0 min-[621px]:border-r">
+        <p className="px-3 py-2 text-[8px] font-bold uppercase tracking-[.12em] text-muted">Percakapan pesanan</p>
+        {orders.map((order) => (
+          <button key={order.id} type="button" onClick={() => setSelectedId(order.id)} className={`w-full rounded-[9px] px-3 py-3 text-left ${selectedOrderId === order.id ? "bg-[#edf3ff]" : "hover:bg-canvas"}`}>
+            <div className="flex items-center justify-between gap-2"><strong className="truncate text-[10px]">{order.customerName}</strong><Status value={orderStatusLabel(order.status)} /></div>
+            <p className="mt-1 truncate text-[9px] text-muted">{order.eventName} · {order.packageName}</p>
+          </button>
+        ))}
+        {orders.length === 0 && <p className="px-3 py-4 text-[9px] text-muted">Belum ada client dari pesanan paket.</p>}
+      </aside>
+      <div className="p-4 min-[621px]:p-5">
+        {selectedOrderId
+          ? <PackageOrderChat orderId={selectedOrderId} />
+          : <div className="grid min-h-100 place-items-center text-center text-[10px] text-muted">Percakapan client akan tampil saat ada pesanan masuk.</div>}
+      </div>
+    </section>
+  );
+}
+
 export default function VendorSection({
   activeSection,
   globalQuery,
@@ -179,12 +205,12 @@ export default function VendorSection({
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [orderLoadError, setOrderLoadError] = useState("");
   const [orderResponseSaving, setOrderResponseSaving] = useState(false);
-  const [calendarDate, setCalendarDate] = useState(new Date(2026, 11, 1));
-  const [selectedDay, setSelectedDay] = useState(20);
+  const [calendarDate, setCalendarDate] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
+  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [blockedDates, setBlockedDates] = useState<string[]>(["2026-12-24", "2026-12-25"]);
-  const [conversation, setConversation] = useState("rina");
-  const [message, setMessage] = useState("");
-  const [sentMessages, setSentMessages] = useState<string[]>([]);
   const [financeTab, setFinanceTab] = useState("Semua");
   const [financeStatus, setFinanceStatus] = useState("Semua");
   const [vendorPayoutStatuses, setVendorPayoutStatuses] = useState<Record<string, string>>(
@@ -205,6 +231,7 @@ export default function VendorSection({
     businessName: user?.businessProfile?.businessName ?? "Vendor EOHub",
     businessCategory: user?.businessProfile?.businessCategory ?? "All in One",
     customCategory: user?.businessProfile?.customCategory ?? "",
+    includedServices: user?.businessProfile?.includedServices ?? [],
     email: user?.email ?? "",
     businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
     city: user?.businessProfile?.city ?? "",
@@ -294,6 +321,7 @@ export default function VendorSection({
           businessProfile: {
             businessName: vendorProfile.businessName,
             businessCategory: vendorProfile.businessCategory,
+            includedServices: vendorProfile.includedServices,
             customCategory:
               vendorProfile.businessCategory === "Lainnya"
                 ? vendorProfile.customCategory
@@ -351,7 +379,9 @@ export default function VendorSection({
     ...Array.from({ length: calendarDayCount }, (_, index) => index + 1),
   ];
   const selectedDateKey = getDateKey(calendarYear, calendarMonthIndex, selectedDay);
-  const selectedEvents = calendarEvents.filter((event) => event.date === selectedDateKey);
+  const selectedEvents = packageOrders.filter((order) =>
+    order.status === "ACCEPTED" && order.eventDate === selectedDateKey,
+  );
   const selectedDateBlocked = blockedDates.includes(selectedDateKey);
   const totalSellingPrice = budgetLines.reduce((total, line) => total + line.sellingPrice, 0);
   const totalCost = budgetLines.reduce((total, line) => total + line.cost, 0);
@@ -673,7 +703,7 @@ export default function VendorSection({
               {calendarCells.map((day, index) => {
                 if (day === null) return <span key={`empty-${index}`} aria-hidden="true" />;
                 const dateKey = getDateKey(calendarYear, calendarMonthIndex, day);
-                const events = calendarEvents.filter((event) => event.date === dateKey);
+                const events = packageOrders.filter((order) => order.status === "ACCEPTED" && order.eventDate === dateKey);
                 const blocked = blockedDates.includes(dateKey);
                 const selected = selectedDay === day;
                 return (
@@ -722,17 +752,26 @@ export default function VendorSection({
                   {selectedEvents.map((event) => (
                     <div key={event.id} className="rounded-lg bg-canvas p-3">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[10px] font-bold">{event.name}</p>
-                        <Status value={event.status} />
+                        <p className="text-[10px] font-bold">{event.eventName}</p>
+                        <Status value={orderStatusLabel(event.status)} />
                       </div>
-                      <p className="mt-1 text-[8px] text-muted">{event.customer} · {event.id}</p>
-                      <p className="mt-1 text-[8px] text-muted">{event.time} · {event.place}</p>
+                      <p className="mt-1 text-[8px] text-muted">{event.customerName} · {event.packageName}</p>
+                      <p className="mt-1 text-[8px] text-muted">{event.location} · {event.guestCount} tamu</p>
+                      <div className="mt-3 border-t border-line pt-3">
+                        <p className="text-[8px] font-bold uppercase tracking-[.1em] text-muted">Kegiatan & layanan</p>
+                        <ul className="mt-2 grid gap-1.5 text-[8px] text-navy">
+                          <li>• Persiapan layanan {event.packageName}</li>
+                          <li>• Pelaksanaan {event.eventType}: {event.eventName}</li>
+                          <li>• Koordinasi vendor di lokasi acara</li>
+                        </ul>
+                      </div>
+                      <Link href={`/vendor/dashboard/pelanggan?orderId=${encodeURIComponent(event.id)}`} className="mt-3 inline-flex text-[8px] font-semibold text-electric">Buka percakapan client</Link>
                     </div>
                   ))}
                 </div>
               ) : (
                 <p className="mt-3 text-[9px] text-muted">
-                  {selectedDateBlocked ? "Tanggal ini ditandai tidak tersedia." : "Belum ada acara pada tanggal ini."}
+                  {selectedDateBlocked ? "Tanggal ini ditandai tidak tersedia." : "Belum ada pesanan yang diterima pada tanggal ini."}
                 </p>
               )}
             </article>
@@ -744,24 +783,11 @@ export default function VendorSection({
       )}
 
       {activeSection === "pelanggan" && (
-        <section className="mt-6 grid overflow-hidden rounded-xl border border-line bg-white min-[621px]:grid-cols-[220px_1fr]">
-          <aside className="border-b border-line p-3 min-[621px]:border-b-0 min-[621px]:border-r">
-            {[
-              ["rina", "Rina & Bima", "Konfirmasi dekorasi sebelum Jumat", "12m"],
-              ["nusantara", "PT Nusantara", "Konfirmasi kebutuhan venue dan catering", "1h"],
-            ].filter((item) => matches(...item)).map(([id, name, preview, time]) => (
-              <button key={id} type="button" onClick={() => setConversation(id)} className={`w-full rounded-[9px] px-3 py-3 text-left ${conversation === id ? "bg-[#edf3ff]" : "hover:bg-canvas"}`}><div className="flex justify-between"><strong className="text-[10px]">{name}</strong><span className="text-[8px] text-muted">{time}</span></div><p className="mt-1 truncate text-[9px] text-muted">{preview}</p></button>
-            ))}
-          </aside>
-          <div className="min-h-100 p-4 min-[621px]:p-5">
-            <div className="flex items-center justify-between border-b border-line pb-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-navy text-[9px] font-bold text-white">{conversation === "rina" ? "RB" : "PN"}</span><div><h2 className="text-[11px] font-bold">{conversation === "rina" ? "Rina & Bima" : "PT Nusantara"}</h2><p className="mt-0.5 text-[8px] text-muted">{conversation === "rina" ? "Wedding Yogyakarta" : "Annual Gathering"}</p></div></div><button type="button" onClick={() => showToast("Pesanan terkait dibuka.")} className="text-[8px] font-semibold text-electric">Lihat pesanan</button></div>
-            <div className="mt-5 grid gap-3">
-              <p className="max-w-82.5 rounded-xl rounded-tl-none bg-canvas p-3 text-[10px] leading-relaxed">{conversation === "rina" ? "Apakah palet sage dan putih masih tersedia untuk tanggal acara?" : "Bisakah kirim rincian layanan untuk acara perusahaan?"}</p>
-              {sentMessages.map((text, index) => <p key={index} className="ml-auto max-w-82.5 rounded-xl rounded-tr-none bg-navy p-3 text-[10px] leading-relaxed text-white">{text}</p>)}
-            </div>
-            <div className="mt-8 flex gap-2"><input value={message} onChange={(event) => setMessage(event.target.value)} aria-label="Tulis pesan" placeholder="Tulis pesan..." className="h-10 min-w-0 flex-1 rounded-[9px] border border-line px-3 text-[10px] outline-none focus:border-electric" /><button type="button" aria-label="Kirim pesan" onClick={() => { if (!message.trim()) return; setSentMessages((current) => [...current, message.trim()]); setMessage(""); showToast("Pesan ditambahkan pada simulasi."); }} className="grid size-10 place-items-center rounded-[9px] bg-navy text-white"><Send size={14} /></button></div>
-          </div>
-        </section>
+        <div className="mt-6">
+          {ordersLoading
+            ? <p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar client…</p>
+            : <Suspense fallback={<p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><VendorOrderInbox orders={packageOrders.filter((order) => matches(order.customerName, order.eventName, order.packageName))} /></Suspense>}
+        </div>
       )}
 
       {activeSection === "keuangan" && (
@@ -844,6 +870,12 @@ export default function VendorSection({
                 ? `Lainnya (${vendorProfile.customCategory})`
                 : vendorProfile.businessCategory}
             </p>
+            {vendorProfile.includedServices.length > 0 && (
+              <div className="mt-3 border-t border-line pt-3">
+                <p className="text-[8px] font-semibold uppercase tracking-[.08em] text-muted">Cakupan usaha</p>
+                <p className="mt-1 text-[9px] leading-relaxed text-navy">{vendorProfile.includedServices.join(", ")}</p>
+              </div>
+            )}
             <Status
               value={
                 user?.businessProfile?.verificationStatus === "VERIFIED"
@@ -912,7 +944,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Kategori jasa
+                Kategori utama
                 <select
                   value={vendorProfile.businessCategory}
                   onChange={(e) =>
@@ -932,6 +964,30 @@ export default function VendorSection({
                   ))}
                 </select>
               </label>
+              <fieldset disabled={!profileEditing} className="grid gap-2 rounded-[9px] border border-line p-3 text-[10px] min-[621px]:col-span-2">
+                <legend className="px-1 font-semibold">Cakupan usaha</legend>
+                <p className="text-[9px] font-normal text-muted">Pilih semua layanan yang tersedia dalam usaha Anda.</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {VENDOR_SERVICE_OPTIONS.map((service) => (
+                    <label key={service} className="flex items-center gap-2 font-normal">
+                      <input
+                        type="checkbox"
+                        checked={vendorProfile.includedServices.includes(service)}
+                        onChange={(event) =>
+                          setVendorProfile((profile) => ({
+                            ...profile,
+                            includedServices: event.target.checked
+                              ? [...profile.includedServices, service]
+                              : profile.includedServices.filter((item) => item !== service),
+                          }))
+                        }
+                        className="size-3.5 accent-electric"
+                      />
+                      {service}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {vendorProfile.businessCategory === "Lainnya" && (
                 <label className="grid gap-2 text-[10px] font-semibold min-[621px]:col-span-2">
                   Nama kategori lainnya
