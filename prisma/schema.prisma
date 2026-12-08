@@ -118,6 +118,7 @@ model VendorPackage {
   contents              String[] @default([])
   description           String   @default("")
   price                 Int
+  capacity              Int      @default(0)
   thumbnailUrl          String?  @map("thumbnail_url")
   supportingImageUrls   String[] @default([]) @map("supporting_image_urls")
   isActive              Boolean  @default(true) @map("is_active")

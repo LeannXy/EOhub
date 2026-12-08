@@ -5,6 +5,7 @@ export interface VendorPackageRecord {
   contents: string[];
   description: string;
   price: number;
+  capacity: number;
   thumbnailUrl: string | null;
   supportingImageUrls: string[];
   isActive: boolean;
@@ -18,7 +19,24 @@ export interface VendorPackageInput {
   contents: string[];
   description: string;
   price: number;
+  capacity: number;
   thumbnailUrl: string | null;
   supportingImageUrls: string[];
   isActive?: boolean;
+}
+
+export interface PublicVendorPackage {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  price: number;
+  capacity: number;
+  contents: string[];
+  thumbnailUrl: string | null;
+  supportingImageUrls: string[];
+  createdAt: string;
+  vendorName: string;
+  vendorUsername: string;
+  city: string | null;
 }
