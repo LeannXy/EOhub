@@ -11,10 +11,6 @@ export default function HeroSection() {
     >
       <Container className="grid grid-cols-1 items-center gap-[42px] min-[901px]:grid-cols-[minmax(0,.94fr)_minmax(0,1.06fr)] min-[901px]:gap-[clamp(44px,6vw,82px)]">
         <div className="relative z-10">
-          <p className="mb-[18px] flex items-center gap-[9px] text-[10px] font-semibold tracking-[.025em] text-[#68707d] min-[621px]:mb-6 min-[621px]:text-xs">
-            <span className="size-[7px] rounded-full bg-electric shadow-[0_0_0_4px_rgb(0_81_213_/_10%)]" />
-            Platform event organizer & manajemen vendor
-          </p>
           <h1 className="m-0 text-[clamp(39px,11vw,52px)] font-bold leading-[1.12] tracking-[-.055em] text-navy min-[621px]:text-[clamp(44px,5vw,64px)]">
             Rencanakan Acara
             <br />
