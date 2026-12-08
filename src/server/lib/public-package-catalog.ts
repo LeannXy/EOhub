@@ -28,6 +28,7 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
 
   return {
     slug: item.id,
+    isOrderable: true,
     name: item.name,
     category: item.category,
     vendor: item.vendorName,

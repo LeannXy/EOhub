@@ -1,21 +1,15 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
-import CheckoutPageClient from '@/components/pages/packages/checkout-page-client';
-import SiteLayout from '@/components/site/site-layout';
-import { getCatalogPackage } from '@/server/lib/public-package-catalog';
+import { redirect } from 'next/navigation';
 
-async function CheckoutContent({ params }: { params: Promise<{ slug: string }> }) {
+async function CheckoutRedirect({ params }: { params: Promise<{ slug: string }> }): Promise<never> {
   const { slug } = await params;
-  const item = await getCatalogPackage(slug);
-  if (!item) notFound();
-
-  return <CheckoutPageClient item={item} />;
+  redirect(`/packages/${encodeURIComponent(slug)}/booking`);
 }
 
 export default function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<SiteLayout activeHref="/packages"><main /></SiteLayout>}>
-      <CheckoutContent params={params} />
+    <Suspense fallback={null}>
+      <CheckoutRedirect params={params} />
     </Suspense>
   );
 }
