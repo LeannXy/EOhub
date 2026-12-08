@@ -1,12 +1,20 @@
 'use client';
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { AuthButton, AuthField, AuthInput } from '@/components/ui/auth-controls';
-import { BUSINESS_CATEGORIES, fieldInputClass, selectInputClass } from '../constants';
+import { AuthButton, AuthField, AuthInput, AuthSelect } from '@/components/ui/auth-controls';
+import {
+  BUSINESS_CATEGORIES,
+  fieldInputClass,
+  registerPrimaryButtonClass,
+  registerButtonClass,
+  selectInputClass,
+} from '../constants';
+import { VENDOR_SERVICE_OPTIONS } from '@/types/vendor-services';
 
 export interface BusinessStepValues {
   businessCategory: string;
   customCategory: string;
+  includedServices: string[];
   businessName: string;
   country: string;
   city: string;
@@ -22,6 +30,7 @@ interface BusinessStepProps {
   onChange: <K extends keyof BusinessStepValues>(key: K, value: BusinessStepValues[K]) => void;
   onBack: () => void;
   onNext: () => void;
+  showVendorServices: boolean;
 }
 
 export function BusinessStep({
@@ -30,18 +39,20 @@ export function BusinessStep({
   onChange,
   onBack,
   onNext,
+  showVendorServices,
 }: BusinessStepProps) {
   return (
     <div className="space-y-4">
-      <div className="rounded-[12px] border border-line bg-canvas px-4 py-3 text-center text-[12px] text-muted">
-        <p className="font-semibold text-navy">Profil &amp; Lokasi Bisnis</p>
-        <p className="mt-0.5">
+      <div>
+        <h2 className="text-[13px] font-semibold text-navy">Profil bisnis</h2>
+        <p className="mt-0.5 text-[11px] leading-[1.5] text-[#4c4c4c]">
           Lengkapi informasi usaha Anda agar klien dapat menemukan layanan Anda dengan tepat.
         </p>
       </div>
 
-      <AuthField label="Kategori Bisnis *">
-        <select
+      <AuthField label="Kategori Utama *" htmlFor="register-business-category">
+        <AuthSelect
+          id="register-business-category"
           name="businessCategory"
           value={values.businessCategory}
           onChange={(e) => {
@@ -54,21 +65,56 @@ export function BusinessStep({
           aria-invalid={Boolean(fieldErrors.businessCategory)}
           className={selectInputClass(fieldErrors.businessCategory)}
         >
-          <option value="">Silakan pilih kategori</option>
+          <option value="">Pilih kategori utama</option>
           {BUSINESS_CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {category}
             </option>
           ))}
-        </select>
+        </AuthSelect>
         {fieldErrors.businessCategory && (
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.businessCategory}</p>
         )}
       </AuthField>
 
+      {showVendorServices && (
+        <fieldset className="space-y-2 rounded-[10px] border border-line bg-white p-3">
+          <legend className="px-1 text-[11px] font-semibold text-navy">
+            Cakupan usaha *
+          </legend>
+          <p className="text-[10px] leading-relaxed text-muted">
+            Centang semua layanan yang tersedia dalam usaha Anda.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {VENDOR_SERVICE_OPTIONS.map((service) => (
+              <label key={service} className="flex cursor-pointer items-start gap-2 rounded-md bg-canvas/70 px-2.5 py-2 text-[10px] text-navy">
+                <input
+                  type="checkbox"
+                  checked={values.includedServices.includes(service)}
+                  onChange={(event) => {
+                    const next = event.target.checked
+                      ? [...values.includedServices, service]
+                      : values.includedServices.filter((item) => item !== service);
+                    onChange('includedServices', next);
+                  }}
+                  className="mt-0.5 size-3.5 shrink-0 accent-electric"
+                />
+                {service}
+              </label>
+            ))}
+          </div>
+          {fieldErrors.includedServices && (
+            <p role="alert" className="text-[11px] font-medium text-red-600">
+              {fieldErrors.includedServices}
+            </p>
+          )}
+        </fieldset>
+      )}
+
       {values.businessCategory === 'Lainnya' && (
-        <AuthField label="Nama Kategori Lainnya *">
+        <AuthField label="Nama Kategori Lainnya *" htmlFor="register-custom-category">
           <AuthInput
+            id="register-custom-category"
             type="text"
             name="customCategory"
             required
@@ -88,8 +134,9 @@ export function BusinessStep({
         </AuthField>
       )}
 
-      <AuthField label="Nama Bisnis *">
+      <AuthField label="Nama Bisnis *" htmlFor="register-business-name">
         <AuthInput
+          id="register-business-name"
           type="text"
           name="businessName"
           required
@@ -105,9 +152,10 @@ export function BusinessStep({
         )}
       </AuthField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AuthField label="Negara *">
-          <select
+      <div className="grid gap-[10px] lg:grid-cols-2">
+        <AuthField label="Negara *" htmlFor="register-country">
+          <AuthSelect
+            id="register-country"
             name="country"
             value={values.country}
             onChange={(e) => onChange('country', e.target.value)}
@@ -116,11 +164,12 @@ export function BusinessStep({
             <option value="Indonesia">Indonesia</option>
             <option value="Singapura">Singapura</option>
             <option value="Malaysia">Malaysia</option>
-          </select>
+          </AuthSelect>
         </AuthField>
 
-        <AuthField label="Daerah / Kota *">
+        <AuthField label="Daerah / Kota *" htmlFor="register-city">
           <AuthInput
+            id="register-city"
             type="text"
             name="city"
             required
@@ -137,9 +186,10 @@ export function BusinessStep({
         </AuthField>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AuthField label="Kode Pos">
+      <div className="grid gap-[10px] lg:grid-cols-2">
+        <AuthField label="Kode Pos" htmlFor="register-postal-code">
           <AuthInput
+            id="register-postal-code"
             type="text"
             name="postalCode"
             inputMode="numeric"
@@ -156,8 +206,9 @@ export function BusinessStep({
           )}
         </AuthField>
 
-        <AuthField label="Situs (Opsional)">
+        <AuthField label="Situs (Opsional)" htmlFor="register-website">
           <AuthInput
+            id="register-website"
             type="url"
             name="website"
             autoComplete="url"
@@ -173,15 +224,16 @@ export function BusinessStep({
         </AuthField>
       </div>
 
-      <AuthField label="Alamat Kantor">
+      <AuthField label="Alamat Kantor" htmlFor="register-business-address">
         <textarea
+          id="register-business-address"
           name="businessAddress"
           rows={2}
           autoComplete="street-address"
           value={values.businessAddress}
           onChange={(e) => onChange('businessAddress', e.target.value)}
           placeholder="Contoh: Jl. Jenderal Sudirman Kav. 10, Jakarta"
-          className="w-full resize-y rounded-[12px] border border-[#cfd5df] bg-white px-4 py-3 text-[13px] text-navy outline-none transition placeholder:text-[#9aa1ad] focus:border-electric focus:ring-2 focus:ring-electric/15"
+          className="w-full resize-y rounded-[4px] border border-[#d4d4d4] bg-white px-3 py-2.5 text-[12px] text-navy outline-none transition placeholder:text-[#9aa1ad] focus:border-[#888] focus:ring-0"
         />
       </AuthField>
 
@@ -206,11 +258,16 @@ export function BusinessStep({
       </div>
 
       <div className="grid grid-cols-2 gap-3 pt-2">
-        <AuthButton type="button" variant="outline" onClick={onBack}>
+        <AuthButton
+          type="button"
+          variant="outline"
+          onClick={onBack}
+          className={registerButtonClass}
+        >
           <ArrowLeft size={16} aria-hidden="true" />
           Sebelumnya
         </AuthButton>
-        <AuthButton type="button" onClick={onNext}>
+        <AuthButton type="button" onClick={onNext} className={registerPrimaryButtonClass}>
           Lanjut ke Rentang Harga
           <ArrowRight size={16} aria-hidden="true" />
         </AuthButton>

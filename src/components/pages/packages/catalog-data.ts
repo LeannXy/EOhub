@@ -1,11 +1,14 @@
 export type CatalogPackage = {
   slug: string;
+  isOrderable?: boolean;
   name: string;
   category: string;
   vendor: string;
+  vendorUsername?: string;
   location: string;
   price: number;
   guests: { min: number; max: number };
+  guestCapacityLabel?: string;
   duration: string;
   rating: number;
   reviewCount: number;
@@ -16,6 +19,7 @@ export type CatalogPackage = {
   services: string[];
   vendorDescription: string;
   vendorInitials: string;
+  vendorVerified?: boolean;
   reviews: {
     name: string;
     rating: number;

@@ -27,6 +27,17 @@ enum VerificationStatus {
   REJECTED
 }
 
+enum PackageOrderStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PackageOrderMessageKind {
+  USER
+  SYSTEM
+}
+
 enum DocumentType {
   KTP
   NIB
@@ -57,6 +68,8 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   businessProfile BusinessProfile?
+  packageOrders   PackageOrder[]
+  packageOrderMessages PackageOrderMessage[]
 
   @@map("users")
 }
@@ -67,6 +80,7 @@ model BusinessProfile {
   businessName          String             @map("business_name")
   businessCategory      String             @map("business_category")
   customCategory        String?            @map("custom_category")
+  includedServices      String[]           @default([]) @map("included_services")
   businessPhone         String?            @map("business_phone")
   country               String             @default("Indonesia")
   city                  String?
@@ -90,6 +104,8 @@ model BusinessProfile {
 
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents BusinessDocument[]
+  packages  VendorPackage[]
+  receivedPackageOrders PackageOrder[]
 
   @@index([verificationStatus])
   @@map("business_profiles")
@@ -107,4 +123,69 @@ model BusinessDocument {
 
   @@index([businessProfileId])
   @@map("business_documents")
+}
+
+model VendorPackage {
+  id                    String   @id @default(cuid())
+  businessProfileId     String   @map("business_profile_id")
+  name                  String
+  category              String
+  contents              String[] @default([])
+  description           String   @default("")
+  price                 Int
+  capacity              Int      @default(0)
+  thumbnailUrl          String?  @map("thumbnail_url")
+  supportingImageUrls   String[] @default([]) @map("supporting_image_urls")
+  isActive              Boolean  @default(true) @map("is_active")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+  orders           PackageOrder[]
+
+  @@index([businessProfileId, updatedAt])
+  @@map("vendor_packages")
+}
+
+model PackageOrder {
+  id                String             @id @default(cuid())
+  userId            String             @map("client_id")
+  vendorProfileId   String             @map("vendor_profile_id")
+  vendorPackageId   String?            @map("vendor_package_id")
+  packageName       String             @map("package_name")
+  packagePrice      Int                @map("package_price")
+  eventName         String             @map("event_name")
+  eventType         String             @map("event_type")
+  eventDate         String             @map("event_date")
+  location          String
+  guestCount        Int                @map("guest_count")
+  note              String             @default("")
+  status            PackageOrderStatus @default(PENDING)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorProfile BusinessProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
+  vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
+  messages      PackageOrderMessage[]
+
+  @@index([userId, createdAt])
+  @@index([vendorProfileId, status, createdAt])
+  @@index([vendorPackageId])
+  @@map("package_orders")
+}
+
+model PackageOrderMessage {
+  id        String                  @id @default(cuid())
+  orderId   String                  @map("order_id")
+  senderId  String?                 @map("sender_id")
+  body      String
+  kind      PackageOrderMessageKind @default(USER)
+  createdAt DateTime                @default(now()) @map("created_at")
+
+  order  PackageOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sender User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("package_order_messages")
 }

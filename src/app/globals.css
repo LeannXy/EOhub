@@ -27,6 +27,41 @@ body {
   font-family: var(--font-plus-jakarta-sans), sans-serif;
 }
 
+.auth-page [class*="rounded-"]:not([class*="rounded-full"]),
+.site-page [class*="rounded-"]:not([class*="rounded-full"]),
+.auth-page [class*="rounded-full"]:not([class*="size-"]),
+.site-page [class*="rounded-full"]:not([class*="size-"]) {
+  border-radius: 4px;
+}
+
+.auth-page [class*="rounded-[8px]"],
+.site-page [class*="rounded-[8px]"],
+.auth-page [class*="rounded-[9px]"],
+.site-page [class*="rounded-[9px]"] {
+  border-radius: 3px;
+}
+
+.auth-page [class*="rounded-[16px]"],
+.site-page [class*="rounded-[16px]"],
+.auth-page [class*="rounded-[18px]"],
+.site-page [class*="rounded-[18px]"],
+.auth-page [class*="rounded-[20px]"],
+.site-page [class*="rounded-[20px]"],
+.auth-page [class*="rounded-[25px]"],
+.site-page [class*="rounded-[25px]"],
+.auth-page [class*="rounded-[28px]"],
+.site-page [class*="rounded-[28px]"],
+.auth-page [class*="rounded-[34px]"],
+.site-page [class*="rounded-[34px]"],
+.auth-page [class*="rounded-2xl"],
+.site-page [class*="rounded-2xl"] {
+  border-radius: 6px;
+}
+
+.landing-page [class*="shadow-"] {
+  box-shadow: none !important;
+}
+
 button:not(:disabled) {
   cursor: pointer;
 }

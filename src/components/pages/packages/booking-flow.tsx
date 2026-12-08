@@ -9,13 +9,29 @@ import type { CatalogPackage } from "./catalog-data";
 
 type BookingStep = "details" | "summary" | "confirmation";
 
+function getJakartaDate() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export default function BookingFlow({ item }: { item: CatalogPackage }) {
   const [step, setStep] = useState<BookingStep>("details");
+  const [submitting, setSubmitting] = useState(false);
+  const [orderCreated, setOrderCreated] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [orderError, setOrderError] = useState("");
   const [eventName, setEventName] = useState("");
   const [eventType, setEventType] = useState(item.category);
   const [date, setDate] = useState("");
+  const [minimumDate] = useState(getJakartaDate);
   const [location, setLocation] = useState(item.location);
-  const [guests, setGuests] = useState(String(item.guests.min));
+  const [guests, setGuests] = useState(
+    String(item.guestCapacityLabel ? Math.min(100, item.guests.max) : item.guests.min),
+  );
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
 
@@ -25,8 +41,44 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
       setError("Lengkapi nama acara, tanggal, dan lokasi.");
       return;
     }
+    if (date < minimumDate) {
+      setError("Tanggal acara tidak boleh lebih awal dari hari ini.");
+      return;
+    }
     setError("");
     setStep("summary");
+  }
+
+  async function submitOrder() {
+    setSubmitting(true);
+    setOrderError("");
+    setNeedsLogin(false);
+    try {
+      const response = await fetch("/api/package-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageId: item.slug,
+          eventName,
+          eventType,
+          eventDate: date,
+          location,
+          guestCount: Number(guests),
+          note,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setNeedsLogin(response.status === 401);
+        setOrderError(result.error ?? "Permintaan pesanan belum berhasil dikirim.");
+        return;
+      }
+      setOrderCreated(true);
+    } catch {
+      setOrderError("Gagal terhubung ke server. Silakan coba kembali.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -107,6 +159,9 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
                     onChange={(event) => setEventType(event.target.value)}
                     className="h-12 rounded-[10px] border border-[#cfd5df] px-4 text-[12px] font-normal outline-none focus:border-electric"
                   >
+                    {!['Wedding', 'Seminar', 'Corporate Gathering', 'Meeting', 'Product Launch', 'Birthday', 'Other'].includes(item.category) && (
+                      <option value={item.category}>{item.category} / layanan</option>
+                    )}
                     {[
                       "Wedding",
                       "Seminar",
@@ -125,7 +180,11 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
                   <input
                     type="date"
                     value={date}
-                    onChange={(event) => setDate(event.target.value)}
+                    min={minimumDate}
+                    onChange={(event) => {
+                      setDate(event.target.value);
+                      if (event.target.value >= minimumDate) setError("");
+                    }}
                     className="h-12 rounded-[10px] border border-[#cfd5df] px-4 text-[12px] font-normal outline-none focus:border-electric"
                   />
                 </label>
@@ -252,9 +311,8 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
                     className="mt-0.5 shrink-0 text-gold"
                     aria-hidden="true"
                   />
-                  Ini adalah ringkasan frontend. Belum ada pemesanan,
-                  pembayaran, atau pemeriksaan ketersediaan yang benar-benar
-                  dilakukan.
+                  Permintaan akan dikirim ke vendor untuk ditinjau. Belum ada
+                  pembayaran atau konfirmasi ketersediaan.
                 </p>
               </div>
 
@@ -284,29 +342,35 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
               <Check size={22} aria-hidden="true" />
             </span>
             <p className="mt-5 text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Langkah 3 dari 3
+              {orderCreated ? "Permintaan terkirim" : "Langkah 3 dari 3"}
             </p>
             <h1 className="mt-2 text-[26px] font-bold tracking-[-.04em] text-navy">
-              Ringkasan siap ditinjau
+              {orderCreated ? "Menunggu respons vendor" : "Kirim permintaan paket"}
             </h1>
             <p className="mx-auto mt-3 max-w-[470px] text-[12px] leading-[1.7] text-muted">
-              Untuk melanjutkan dengan akun nyata, pengguna perlu masuk atau
-              membuat akun. Proses ini belum membuat pesanan atau transaksi.
+              {orderCreated
+                ? "Pesanan Anda sudah tersimpan. Vendor akan meninjau detail acara dan memperbarui statusnya di dashboard Anda. Tidak ada pembayaran yang dilakukan."
+                : item.isOrderable
+                  ? "Kirim detail acara kepada vendor. Pesanan akan berstatus menunggu sampai vendor merespons; pembayaran belum tersedia pada tahap ini."
+                  : "Paket ini merupakan contoh katalog dan belum terhubung ke vendor aktif, sehingga belum dapat dipesan."}
             </p>
 
+            {orderError && <p role="alert" className="mx-auto mt-4 max-w-[470px] text-[11px] text-[#9d3127]">{orderError}</p>}
+            {needsLogin && (
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <Link href={`/login?portal=user&next=${encodeURIComponent(`/packages/${item.slug}/booking`)}`} className="inline-flex h-10 items-center rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white">Masuk sebagai client</Link>
+                <Link href={`/register/user?next=${encodeURIComponent(`/packages/${item.slug}/booking`)}`} className="inline-flex h-10 items-center rounded-[9px] border border-line px-4 text-[10px] font-semibold text-navy">Daftar client</Link>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link
-                href={`/checkout/${item.slug}`}
-                className="h-11 inline-flex items-center justify-center rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white"
-              >
-                Lanjut ke pembayaran
-              </Link>
-              <Link
-                href={`/register/user?next=/packages/${item.slug}/booking`}
-                className="h-11 inline-flex items-center justify-center rounded-[10px] border border-line px-5 text-[11px] font-semibold text-navy"
-              >
-                Daftar sebagai User
-              </Link>
+              {!orderCreated && item.isOrderable && (
+                <button type="button" onClick={submitOrder} disabled={submitting} className="inline-flex h-11 items-center justify-center rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
+                  {submitting ? "Mengirim permintaan…" : "Kirim permintaan"}
+                </button>
+              )}
+              {orderCreated && <Link href="/dashboard/acara-saya" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white">Lihat pesanan saya</Link>}
+              {!item.isOrderable && <Link href="/packages" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white">Jelajahi paket vendor</Link>}
+              {!orderCreated && <button type="button" onClick={() => setStep("summary")} className="inline-flex h-11 items-center justify-center rounded-[10px] border border-line px-5 text-[11px] font-semibold text-navy">Kembali ke ringkasan</button>}
             </div>
             <Link
               href={`/packages/${item.slug}`}

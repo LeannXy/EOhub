@@ -184,11 +184,12 @@ export async function POST(request: Request) {
         ok: true,
         user: result.user,
         redirectTo: result.redirectTo,
+        requiresApproval: result.requiresApproval,
       },
       { status: 201 }
     );
 
-    attachSessionCookie(response, result.token);
+    if (result.token) attachSessionCookie(response, result.token);
     return response;
   } catch (error) {
     if (storage && uploadedKeys.length > 0) {

@@ -5,6 +5,7 @@ import type {
   BusinessProfileInput,
   RegisterableRole,
   UpdateProfileInput,
+  VerificationStatus,
 } from '@/types/auth';
 
 export interface CreateAuthUserInput {
@@ -32,6 +33,10 @@ export interface IAuthRepository {
   create(input: CreateAuthUserInput): Promise<AuthUserRecord>;
   updateProfile(id: string, input: UpdateProfileInput): Promise<AuthUserWithProfile>;
   listAllProfiles(): Promise<AuthUserWithProfile[]>;
+  updateBusinessVerification(
+    userId: string,
+    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
+  ): Promise<boolean>;
 }
 
 function mapUserWithProfile(
@@ -55,6 +60,7 @@ function mapUserWithProfile(
           businessName: row.businessProfile.businessName,
           businessCategory: row.businessProfile.businessCategory,
           customCategory: row.businessProfile.customCategory,
+          includedServices: row.businessProfile.includedServices,
           businessPhone: row.businessProfile.businessPhone,
           country: row.businessProfile.country,
           city: row.businessProfile.city,
@@ -77,11 +83,15 @@ class PrismaAuthRepository implements IAuthRepository {
 
     return prisma.user.findFirst({
       where: isEmail ? { email: trimmed.toLowerCase() } : { phone: trimmed },
+      include: { businessProfile: { select: { verificationStatus: true } } },
     });
   }
 
   async findById(id: string): Promise<AuthUserRecord | null> {
-    return prisma.user.findUnique({ where: { id } });
+    return prisma.user.findUnique({
+      where: { id },
+      include: { businessProfile: { select: { verificationStatus: true } } },
+    });
   }
 
   async findProfileById(id: string): Promise<AuthUserWithProfile | null> {
@@ -143,6 +153,7 @@ class PrismaAuthRepository implements IAuthRepository {
                   businessName: input.businessProfile.businessName,
                   businessCategory: input.businessProfile.businessCategory,
                   customCategory: input.businessProfile.customCategory,
+                  includedServices: input.businessProfile.includedServices ?? [],
                   businessPhone: input.businessProfile.businessPhone,
                   country: input.businessProfile.country,
                   city: input.businessProfile.city,
@@ -194,6 +205,9 @@ class PrismaAuthRepository implements IAuthRepository {
                   ...(input.businessProfile.customCategory !== undefined
                     ? { customCategory: input.businessProfile.customCategory }
                     : {}),
+                  ...(input.businessProfile.includedServices !== undefined
+                    ? { includedServices: input.businessProfile.includedServices }
+                    : {}),
                   ...(input.businessProfile.businessPhone !== undefined
                     ? { businessPhone: input.businessProfile.businessPhone }
                     : {}),
@@ -228,6 +242,38 @@ class PrismaAuthRepository implements IAuthRepository {
     return rows
       .map((row) => mapUserWithProfile(row))
       .filter((item): item is AuthUserWithProfile => item !== null);
+  }
+
+  async updateBusinessVerification(
+    userId: string,
+    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
+  ): Promise<boolean> {
+    return prisma.$transaction(async (transaction) => {
+      const profile = await transaction.businessProfile.findFirst({
+        where: {
+          userId,
+          verificationStatus: 'PENDING',
+          user: { is: { role: { in: ['VENDOR', 'PARTNER'] } } },
+        },
+        select: { id: true },
+      });
+      if (!profile) return false;
+
+      const updated = await transaction.businessProfile.updateMany({
+        where: { id: profile.id, verificationStatus: 'PENDING' },
+        data: {
+          verificationStatus: status,
+          verifiedAt: status === 'VERIFIED' ? new Date() : null,
+        },
+      });
+      if (updated.count !== 1) return false;
+
+      await transaction.user.update({
+        where: { id: userId },
+        data: { isActive: status === 'VERIFIED' },
+      });
+      return true;
+    });
   }
 }
 

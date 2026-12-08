@@ -4,7 +4,6 @@ import type { RegisterableRole } from '@/types/auth';
 export interface RoleCardOption {
   role: RegisterableRole;
   label: string;
-  subtitle: string;
   description: string;
   Icon: typeof UserRound;
 }
@@ -13,22 +12,19 @@ export const ROLE_CARDS: readonly RoleCardOption[] = [
   {
     role: 'USER',
     label: 'Client',
-    subtitle: 'Pengguna & Penyelenggara Acara',
-    description: 'Cari vendor terpercaya, atur kebutuhan acara, dan pantau anggaran Anda.',
+    description: 'Cari vendor dan kelola kebutuhan acara Anda.',
     Icon: UserRound,
   },
   {
     role: 'PARTNER',
     label: 'Partner',
-    subtitle: 'Mitra Kolaborasi Ekosistem',
-    description: 'Berkolaborasi bersama EOHub dalam pengelolaan dan dukungan operasional acara.',
+    description: 'Berkolaborasi dalam pengelolaan dan dukungan acara.',
     Icon: BadgeCheck,
   },
   {
     role: 'VENDOR',
     label: 'Vendor',
-    subtitle: 'Penyedia Jasa & Layanan Acara',
-    description: 'Tawarkan layanan Anda dan jangkau klien korporat maupun personal di EOHub.',
+    description: 'Tawarkan layanan acara kepada klien EOHub.',
     Icon: Building2,
   },
 ];
@@ -78,10 +74,16 @@ export const AD_OPTIONS = [
 ] as const;
 
 export const BUSINESS_STEP_LABELS = [
-  'Tentang Akun',
-  'Tentang Bisnis',
-  'Rentang Harga',
+  'Akun',
+  'Bisnis',
+  'Harga',
+  'Ringkasan',
 ] as const;
+
+export const registerButtonClass =
+  '!h-[39px] !rounded-[4px] !px-4 !text-[11px] !font-medium';
+export const registerPrimaryButtonClass =
+  `${registerButtonClass} !bg-[#0754d6] hover:!bg-[#0648b9]`;
 
 export function formatPhoneWith62(raw: string): string {
   const digits = raw.replace(/\D/g, '');
@@ -93,14 +95,14 @@ export function formatPhoneWith62(raw: string): string {
 
 export function fieldInputClass(hasError?: string): string {
   return hasError
-    ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200'
-    : '';
+    ? '!h-[39px] !rounded-[4px] !border-red-400 !bg-red-50/40 !px-3 !text-[12px] focus:!border-red-500 focus:!ring-red-200'
+    : '!h-[39px] !rounded-[4px] !border-[#d4d4d4] !px-3 !text-[12px] focus:!border-[#888] focus:!ring-0';
 }
 
 export function selectInputClass(hasError?: string): string {
-  return `h-12 w-full rounded-[12px] border px-4 text-[13px] text-navy outline-none transition focus:ring-2 ${
+  return `!h-[39px] w-full !appearance-none !rounded-[4px] border !px-3 !pr-9 text-[12px] text-navy outline-none transition focus:ring-2 ${
     hasError
-      ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200'
-      : 'border-[#cfd5df] bg-white focus:border-electric focus:ring-electric/15'
+      ? '!border-red-400 !bg-red-50/40 focus:!border-red-500 focus:!ring-red-200'
+      : '!border-[#d4d4d4] bg-white focus:!border-electric focus:!ring-electric/15'
   }`;
 }
