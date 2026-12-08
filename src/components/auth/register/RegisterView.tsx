@@ -21,19 +21,23 @@ export function RegisterView({ initialRole = null, lockedRoute = false }: Regist
   const activeCard = ROLE_CARDS.find((card) => card.role === selectedRole) ?? null;
 
   return (
-    <main className="auth-page min-h-screen bg-canvas font-eohub text-navy lg:flex">
-      <AuthBranding />
-      <section className="relative flex min-h-screen w-full items-center justify-center px-5 py-10 lg:w-1/2 lg:px-10 xl:px-14">
-        <div className="w-full max-w-[560px]">
+    <main className="auth-page min-h-screen bg-white font-eohub text-navy lg:grid lg:grid-cols-2">
+      <div className="relative hidden h-screen min-h-screen overflow-hidden lg:sticky lg:top-0 lg:block">
+        <AuthBranding />
+      </div>
+      <section className="relative flex min-h-screen w-full items-center justify-center px-6 py-10 lg:px-12 lg:py-12">
+        <div className="w-full max-w-[420px]">
           <div className="mb-6">
-            <AuthLogo />
+            <div className="mb-7 lg:hidden">
+              <AuthLogo />
+            </div>
 
             {selectedRole && (
-              <div className="mt-4">
+              <div className="mb-4">
                 {lockedRoute ? (
                   <Link
                     href="/register"
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-electric hover:text-navy"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-electric hover:underline"
                   >
                     <ArrowLeft size={14} aria-hidden="true" />
                     Pilih jenis akun lain
@@ -42,7 +46,7 @@ export function RegisterView({ initialRole = null, lockedRoute = false }: Regist
                   <button
                     type="button"
                     onClick={() => setSelectedRole(null)}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-electric hover:text-navy"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-electric hover:underline"
                   >
                     <ArrowLeft size={14} aria-hidden="true" />
                     Ganti jenis akun
@@ -51,13 +55,13 @@ export function RegisterView({ initialRole = null, lockedRoute = false }: Regist
               </div>
             )}
 
-            <h1 className="mt-4 text-[30px] font-bold leading-[1.12] tracking-[-.04em] lg:text-[34px]">
-              {activeCard ? `Daftar sebagai ${activeCard.label}` : 'Buat Akun EOHub'}
+            <h1 className="flex items-center gap-2 text-[24px] font-semibold leading-tight tracking-[-.03em]">
+              {activeCard ? `Buat akun ${activeCard.label}` : 'Buat akun'}
             </h1>
-            <p className="mt-2 text-sm leading-[1.55] text-muted">
+            <p className="mt-1 text-[12px] leading-[1.6] text-[#4c4c4c]">
               {activeCard
                 ? activeCard.description
-                : 'Pilih jenis akun Anda terlebih dahulu agar formulir tampil rapi sesuai kebutuhan.'}
+                : 'Pilih jenis akun yang sesuai untuk melanjutkan.'}
             </p>
           </div>
 

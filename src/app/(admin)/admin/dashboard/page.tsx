@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { LogoutButton } from '@/components/auth/LogoutButton';
@@ -48,6 +49,16 @@ async function AdminDashboardContent() {
       </header>
 
       <div className="mx-auto max-w-[1180px] space-y-6 px-4 py-6 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[12px] text-muted">Kelola akun dan proses pendaftaran bisnis.</p>
+          <Link
+            href="/admin/verifications"
+            className="rounded-[10px] bg-electric px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-navy"
+          >
+            Verifikasi Vendor / Partner
+          </Link>
+        </div>
+
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {countsByRole.map((item) => (
             <div

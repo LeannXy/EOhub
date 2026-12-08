@@ -1,5 +1,5 @@
 import { prisma } from '@/server/lib/prisma';
-import type { VendorPackageInput } from '@/types/vendor-package';
+import type { PublicVendorPackage, VendorPackageInput } from '@/types/vendor-package';
 
 export class VendorPackageValidationError extends Error {}
 
@@ -8,9 +8,17 @@ const MAX_CATEGORY_LENGTH = 80;
 const MAX_DESCRIPTION_LENGTH = 2000;
 const MAX_CONTENT_ITEMS = 30;
 const MAX_SUPPORTING_IMAGES = 8;
+const SEED_PACKAGE_IMAGES = new Set([
+  '/images/packages/ai-catering.svg',
+  '/images/packages/ai-photobooth-360.svg',
+  '/images/packages/ai-decoration.svg',
+]);
 
 function isPackageImageUrl(value: string) {
-  return value.length <= 2048 && value.startsWith('/api/vendor/package-media/vendor-packages/');
+  return value.length <= 2048 && (
+    value.startsWith('/api/vendor/package-media/vendor-packages/') ||
+    SEED_PACKAGE_IMAGES.has(value)
+  );
 }
 
 export function validateVendorPackageInput(value: unknown): VendorPackageInput {
@@ -23,6 +31,7 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
   const category = typeof input.category === 'string' ? input.category.trim() : '';
   const description = typeof input.description === 'string' ? input.description.trim() : '';
   const price = typeof input.price === 'number' ? input.price : Number(input.price);
+  const capacity = typeof input.capacity === 'number' ? input.capacity : Number(input.capacity);
   const contents = Array.isArray(input.contents)
     ? input.contents.filter((item): item is string => typeof item === 'string').map((item) => item.trim()).filter(Boolean)
     : [];
@@ -42,6 +51,9 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
   if (!Number.isSafeInteger(price) || price < 0 || price > 2_147_483_647) {
     throw new VendorPackageValidationError('Harga paket harus berupa angka rupiah yang valid.');
   }
+  if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 2_147_483_647) {
+    throw new VendorPackageValidationError('Kapasitas tamu harus berupa bilangan bulat minimal 1.');
+  }
   if (contents.length > MAX_CONTENT_ITEMS || contents.some((item) => item.length > 120)) {
     throw new VendorPackageValidationError(`Isi paket maksimal ${MAX_CONTENT_ITEMS} item, masing-masing maksimal 120 karakter.`);
   }
@@ -58,6 +70,7 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
     contents,
     description,
     price,
+    capacity,
     thumbnailUrl,
     supportingImageUrls,
     ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),
@@ -70,6 +83,108 @@ export async function listVendorPackages(businessProfileId: string) {
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
     take: 100,
   });
+}
+
+export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]> {
+  const packages = await prisma.vendorPackage.findMany({
+    where: {
+      isActive: true,
+      businessProfile: {
+        is: {
+          verificationStatus: 'VERIFIED',
+          user: { is: { role: 'VENDOR', isActive: true } },
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      description: true,
+      price: true,
+      capacity: true,
+      contents: true,
+      thumbnailUrl: true,
+      supportingImageUrls: true,
+      createdAt: true,
+      businessProfile: {
+        select: {
+          businessName: true,
+          city: true,
+          user: { select: { username: true } },
+        },
+      },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    take: 100,
+  });
+
+  return packages.map((item) => ({
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    description: item.description,
+    price: item.price,
+    capacity: item.capacity,
+    contents: item.contents,
+    thumbnailUrl: item.thumbnailUrl,
+    supportingImageUrls: item.supportingImageUrls,
+    createdAt: item.createdAt.toISOString(),
+    vendorName: item.businessProfile.businessName,
+    vendorUsername: item.businessProfile.user.username,
+    city: item.businessProfile.city,
+  }));
+}
+
+export async function getPublicVendorPackageById(id: string): Promise<PublicVendorPackage | null> {
+  const item = await prisma.vendorPackage.findFirst({
+    where: {
+      id,
+      isActive: true,
+      businessProfile: {
+        is: {
+          verificationStatus: 'VERIFIED',
+          user: { is: { role: 'VENDOR', isActive: true } },
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      description: true,
+      price: true,
+      capacity: true,
+      contents: true,
+      thumbnailUrl: true,
+      supportingImageUrls: true,
+      createdAt: true,
+      businessProfile: {
+        select: {
+          businessName: true,
+          city: true,
+          user: { select: { username: true } },
+        },
+      },
+    },
+  });
+
+  if (!item) return null;
+  return {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    description: item.description,
+    price: item.price,
+    capacity: item.capacity,
+    contents: item.contents,
+    thumbnailUrl: item.thumbnailUrl,
+    supportingImageUrls: item.supportingImageUrls,
+    createdAt: item.createdAt.toISOString(),
+    vendorName: item.businessProfile.businessName,
+    vendorUsername: item.businessProfile.user.username,
+    city: item.businessProfile.city,
+  };
 }
 
 export async function getVendorPackage(businessProfileId: string, id: string) {
@@ -85,6 +200,7 @@ export async function createVendorPackage(businessProfileId: string, input: Vend
       contents: input.contents,
       description: input.description,
       price: input.price,
+      capacity: input.capacity,
       thumbnailUrl: input.thumbnailUrl,
       supportingImageUrls: input.supportingImageUrls,
       ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),
@@ -105,6 +221,7 @@ export async function updateVendorPackage(
       contents: input.contents,
       description: input.description,
       price: input.price,
+      capacity: input.capacity,
       thumbnailUrl: input.thumbnailUrl,
       supportingImageUrls: input.supportingImageUrls,
       ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),

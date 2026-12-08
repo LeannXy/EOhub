@@ -42,7 +42,7 @@ export default function AuthBranding() {
           alt="Create Your Moment."
           width={279}
           height={81}
-          className="absolute left-[7%] top-[30%] h-auto w-[clamp(150px,17vw,235px)]"
+          className="absolute left-[7%] top-[24%] h-auto w-[clamp(150px,17vw,235px)]"
         />
 
         {/* Plan Book Celebrate */}
@@ -51,7 +51,7 @@ export default function AuthBranding() {
           alt="Plan. Book. Celebrate."
           width={267}
           height={73}
-          className="absolute left-[7%] bottom-[10%] h-auto w-[clamp(145px,16vw,225px)]"
+          className="absolute left-[7%] bottom-[15%] h-auto w-[clamp(145px,16vw,225px)]"
         />
 
         {/* Main Heading */}

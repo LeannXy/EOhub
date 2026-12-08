@@ -6,6 +6,7 @@ export type CatalogPackage = {
   location: string;
   price: number;
   guests: { min: number; max: number };
+  guestCapacityLabel?: string;
   duration: string;
   rating: number;
   reviewCount: number;
@@ -16,6 +17,7 @@ export type CatalogPackage = {
   services: string[];
   vendorDescription: string;
   vendorInitials: string;
+  vendorVerified?: boolean;
   reviews: {
     name: string;
     rating: number;
