@@ -9,6 +9,15 @@ import type { CatalogPackage } from "./catalog-data";
 
 type BookingStep = "details" | "summary" | "confirmation";
 
+function getJakartaDate() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export default function BookingFlow({ item }: { item: CatalogPackage }) {
   const [step, setStep] = useState<BookingStep>("details");
   const [submitting, setSubmitting] = useState(false);
@@ -18,6 +27,7 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
   const [eventName, setEventName] = useState("");
   const [eventType, setEventType] = useState(item.category);
   const [date, setDate] = useState("");
+  const [minimumDate] = useState(getJakartaDate);
   const [location, setLocation] = useState(item.location);
   const [guests, setGuests] = useState(
     String(item.guestCapacityLabel ? Math.min(100, item.guests.max) : item.guests.min),
@@ -29,6 +39,10 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
     event.preventDefault();
     if (!eventName.trim() || !date || !location.trim()) {
       setError("Lengkapi nama acara, tanggal, dan lokasi.");
+      return;
+    }
+    if (date < minimumDate) {
+      setError("Tanggal acara tidak boleh lebih awal dari hari ini.");
       return;
     }
     setError("");
@@ -166,7 +180,11 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
                   <input
                     type="date"
                     value={date}
-                    onChange={(event) => setDate(event.target.value)}
+                    min={minimumDate}
+                    onChange={(event) => {
+                      setDate(event.target.value);
+                      if (event.target.value >= minimumDate) setError("");
+                    }}
                     className="h-12 rounded-[10px] border border-[#cfd5df] px-4 text-[12px] font-normal outline-none focus:border-electric"
                   />
                 </label>

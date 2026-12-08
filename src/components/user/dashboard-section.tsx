@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -18,7 +20,7 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import PackageOrderInbox from "@/components/user/package-order-inbox";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
@@ -123,7 +125,7 @@ export default function DashboardSection({
   const matches = (...values: string[]) => values.join(" ").toLowerCase().includes(normalizedQuery);
 
   useEffect(() => {
-    if (section !== "acara-saya") return;
+    if (section !== "acara-saya" && section !== "pesan") return;
     let active = true;
     fetch("/api/package-orders")
       .then(async (response) => {
@@ -355,7 +357,8 @@ export default function DashboardSection({
                 <article key={order.id} className="rounded-[12px] border border-line bg-white p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3"><div><Status label={status} /><h3 className="mt-3 text-[14px] font-bold text-navy">{order.eventName}</h3><p className="mt-1 text-[9px] text-muted">{order.packageName} · {order.eventType}</p></div><strong className="text-[12px] text-navy">Rp{order.packagePrice.toLocaleString("id-ID")}</strong></div>
                   <div className="mt-4 grid gap-2 text-[9px] text-muted sm:grid-cols-2"><p>Vendor: <strong className="text-navy">{order.vendorProfile.businessName}</strong></p><p>Tanggal: <strong className="text-navy">{eventDate}</strong></p><p>Lokasi: <strong className="text-navy">{order.location}</strong></p><p>Tamu: <strong className="text-navy">{order.guestCount} orang</strong></p></div>
-                  <p className="mt-4 border-t border-line pt-3 text-[9px] text-muted">{order.status === "PENDING" ? "Menunggu vendor meninjau permintaan. Belum ada pembayaran." : order.status === "ACCEPTED" ? "Vendor menerima permintaan. Rincian pembayaran dapat dibahas langsung." : "Vendor menolak permintaan ini. Belum ada pembayaran."}</p>
+                  <p className="mt-4 border-t border-line pt-3 text-[9px] text-muted">{order.status === "PENDING" ? "Menunggu vendor meninjau permintaan. Belum ada pembayaran." : order.status === "ACCEPTED" ? "Pesanan Anda telah dikonfirmasi oleh vendor. Tidak ada pembayaran yang diproses." : "Pesanan Anda telah ditolak oleh vendor. Tidak ada pembayaran yang diproses."}</p>
+                  <Link href={`/dashboard/pesan?orderId=${encodeURIComponent(order.id)}`} className="mt-3 inline-flex h-9 items-center rounded-[8px] border border-electric px-3 text-[9px] font-semibold text-electric">Chat {order.vendorProfile.businessName}</Link>
                 </article>
               );
             })}
@@ -519,21 +522,11 @@ export default function DashboardSection({
       )}
 
       {section === "pesan" && (
-        <section className="mt-6 grid overflow-hidden rounded-[14px] border border-line bg-white min-[621px]:grid-cols-[260px_1fr]">
-          <aside className="border-b border-line p-3 min-[621px]:border-b-0 min-[621px]:border-r">
-            {[
-              ["Bima", "Saya sudah meninjau menu katering.", "12m"],
-              ["Svara Atelier", "Draft dekorasi sudah kami unggah.", "1h"],
-            ].filter((item) => matches(...item)).map(([name, preview, time], index) => (
-              <button key={name} type="button" className={`w-full rounded-[10px] px-3 py-3 text-left ${index === 0 ? "bg-[#edf3ff]" : "hover:bg-canvas"}`}><div className="flex justify-between"><strong className="text-[10px]">{name}</strong><span className="text-[8px] text-muted">{time}</span></div><p className="mt-1 truncate text-[9px] text-muted">{preview}</p></button>
-            ))}
-          </aside>
-          <div className="min-h-[360px] p-5">
-            <div className="flex items-center gap-3 border-b border-line pb-4"><span className="grid size-9 place-items-center rounded-full bg-navy text-[9px] font-bold text-white">BL</span><div><h2 className="text-[11px] font-bold">Bima - Lead Planner</h2><p className="mt-0.5 text-[8px] text-muted">Aktif sekarang</p></div></div>
-            <div className="mt-5 max-w-[320px] rounded-[12px] rounded-tl-none bg-canvas p-4 text-[10px] leading-relaxed">Saya sudah meninjau menu katering. Ada dua opsi yang bisa disesuaikan dengan budget.</div>
-            <div className="mt-6 flex gap-2"><input aria-label="Tulis pesan" placeholder="Tulis pesan..." className="h-10 min-w-0 flex-1 rounded-[9px] border border-line px-3 text-[10px] outline-none focus:border-electric" /><button type="button" aria-label="Kirim pesan" className="grid size-10 place-items-center rounded-[9px] bg-navy text-white"><Send size={14} /></button></div>
-          </div>
-        </section>
+        <div className="mt-6">
+          {packageOrdersLoading
+            ? <p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar vendor…</p>
+            : <Suspense fallback={<p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><PackageOrderInbox orders={packageOrders.filter((order) => matches(order.vendorProfile.businessName, order.eventName, order.packageName))} /></Suspense>}
+        </div>
       )}
 
     </div>

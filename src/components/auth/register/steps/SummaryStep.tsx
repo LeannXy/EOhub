@@ -15,6 +15,7 @@ interface SummaryStepProps {
   roleLabel: string;
   account: AccountStepValues;
   business: BusinessStepValues;
+  showVendorServices: boolean;
   pricing: PricingStepValues;
   agreedToTerms: boolean;
   hasOpenedTerms: boolean;
@@ -32,6 +33,7 @@ export function SummaryStep({
   roleLabel,
   account,
   business,
+  showVendorServices,
   pricing,
   agreedToTerms,
   hasOpenedTerms,
@@ -106,8 +108,14 @@ export function SummaryStep({
             </button>
           </div>
           <p>
-            <span className="text-muted">Kategori Bisnis:</span> {displayCategory}
+            <span className="text-muted">Kategori Utama:</span> {displayCategory}
           </p>
+          {showVendorServices && (
+            <p>
+              <span className="text-muted">Cakupan usaha:</span>{' '}
+              {business.includedServices.length ? business.includedServices.join(', ') : '-'}
+            </p>
+          )}
           <p>
             <span className="text-muted">Nama Bisnis:</span> {business.businessName}
           </p>
