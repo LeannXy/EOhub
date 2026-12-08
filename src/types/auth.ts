@@ -84,6 +84,7 @@ export interface BusinessProfileSummary {
   businessName: string;
   businessCategory: string;
   customCategory: string | null;
+  includedServices: string[];
   businessPhone: string | null;
   country: string;
   city: string | null;
@@ -109,6 +110,7 @@ export interface UpdateProfileInput {
     businessName?: string;
     businessCategory?: string;
     customCategory?: string | null;
+    includedServices?: string[];
     businessPhone?: string | null;
     city?: string | null;
     postalCode?: string | null;
@@ -158,6 +160,7 @@ export interface BusinessProfileInput {
   businessName: string;
   businessCategory: string;
   customCategory?: string;
+  includedServices?: string[];
   businessPhone?: string;
   country: string;
   city: string;

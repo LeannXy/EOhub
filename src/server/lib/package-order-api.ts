@@ -27,6 +27,13 @@ function validateOrderInput(value: unknown) {
   if (eventName.length < 2 || eventName.length > 120) throw new PackageOrderError('Nama acara wajib diisi (2–120 karakter).');
   if (eventType.length < 2 || eventType.length > 80) throw new PackageOrderError('Jenis acara wajib diisi (2–80 karakter).');
   if (!parsedEventDate || Number.isNaN(parsedEventDate.getTime()) || parsedEventDate.toISOString().slice(0, 10) !== dateValue) throw new PackageOrderError('Tanggal acara tidak valid.');
+  const todayInJakarta = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  if (dateValue < todayInJakarta) throw new PackageOrderError('Tanggal acara tidak boleh lebih awal dari hari ini.');
   if (location.length < 2 || location.length > 250) throw new PackageOrderError('Lokasi wajib diisi (2–250 karakter).');
   if (!Number.isSafeInteger(guestCount) || guestCount < 1 || guestCount > 100_000) throw new PackageOrderError('Jumlah tamu harus berupa bilangan bulat yang valid.');
   if (note.length > 1000) throw new PackageOrderError('Catatan tambahan maksimal 1.000 karakter.');

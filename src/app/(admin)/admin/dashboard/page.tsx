@@ -76,7 +76,7 @@ async function AdminDashboardContent() {
                 <tr>
                   <th className="px-5 py-3">Akun</th>
                   <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Bisnis / Kategori</th>
+                  <th className="px-5 py-3">Bisnis / Kategori utama</th>
                   <th className="px-5 py-3">Kota &amp; Harga</th>
                   <th className="px-5 py-3">Referral</th>
                   <th className="px-5 py-3">Status</th>
