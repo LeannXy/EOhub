@@ -27,10 +27,10 @@ function CatalogCard({ item }: { item: PublicVendorPackage }) {
   const image = item.thumbnailUrl || "/images/packages/package-recommended.jpg";
 
   return (
-    <article className="overflow-hidden rounded-[16px] border border-line bg-white transition-shadow hover:shadow-[0_12px_30px_rgb(0_10_36_/_9%)]">
+    <article className="flex min-h-full flex-col overflow-hidden rounded-[6px] border border-[#d4dbe5] bg-white transition-colors hover:border-[#9daabd]">
       <Link
         href={`/packages/${encodeURIComponent(item.id)}`}
-        className="relative block h-[190px] overflow-hidden bg-canvas"
+        className="relative block h-[200px] shrink-0 overflow-hidden bg-[#e6e9ee]"
         aria-label={`Lihat detail ${item.name}`}
       >
         <div
@@ -39,14 +39,14 @@ function CatalogCard({ item }: { item: PublicVendorPackage }) {
           className="absolute inset-0 bg-cover bg-center transition-transform duration-300 hover:scale-[1.02]"
           style={{ backgroundImage: `url("${image.replace(/[\"\\]/g, "\\$&")}")` }}
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-semibold text-navy">
+        <span className="absolute left-3 top-3 border border-white/80 bg-white px-3 py-1.5 text-[10px] font-semibold text-navy">
           {item.category}
         </span>
       </Link>
-      <div className="p-5">
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-navy">{item.name}</h2>
+            <h2 className="min-h-10 text-[15px] font-semibold leading-[1.4] text-navy">{item.name}</h2>
             <p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted">
               <BriefcaseBusiness size={13} aria-hidden="true" />
               {item.vendorName}
@@ -56,10 +56,10 @@ function CatalogCard({ item }: { item: PublicVendorPackage }) {
             Vendor terverifikasi
           </span>
         </div>
-        <p className="mt-3 line-clamp-2 text-[11px] leading-[1.65] text-muted">
+        <p className="mt-3 min-h-[37px] line-clamp-2 text-[11px] leading-[1.65] text-muted">
           {item.description}
         </p>
-        <div className="mt-4 flex items-center gap-4 text-[10px] text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-muted">
           <span className="flex items-center gap-1.5">
             <MapPin size={13} aria-hidden="true" />
             {item.city || "Lokasi belum diatur"}
@@ -69,7 +69,7 @@ function CatalogCard({ item }: { item: PublicVendorPackage }) {
             Hingga {item.capacity.toLocaleString("id-ID")}
           </span>
         </div>
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-4">
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#e1e5eb] pt-4">
           <div>
             <p className="text-[9px] text-muted">Harga paket</p>
             <p className="mt-1 text-[17px] font-bold tracking-[-.03em] text-navy">
@@ -78,7 +78,7 @@ function CatalogCard({ item }: { item: PublicVendorPackage }) {
           </div>
           <Link
             href={`/packages/${encodeURIComponent(item.id)}`}
-            className="inline-flex min-h-10 items-center rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white transition hover:bg-electric"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-[4px] bg-navy px-4 text-[10px] font-semibold text-white transition-colors hover:bg-electric"
           >
             Lihat paket
           </Link>
@@ -224,7 +224,7 @@ export default function CatalogBrowser({
 
   return (
     <>
-      <section className="bg-canvas pb-6 pt-9 min-[621px]:pt-12">
+      <section className="border-b border-[#e1e5eb] bg-white pb-8 pt-8 min-[621px]:pb-10 min-[621px]:pt-12">
         <Container>
           <nav aria-label="Breadcrumb" className="mb-4 text-[10px] text-muted">
             <Link href="/" className="hover:text-electric">
@@ -235,35 +235,37 @@ export default function CatalogBrowser({
           <h1 className="max-w-[700px] text-[clamp(32px,5vw,48px)] font-bold leading-[1.12] tracking-[-.05em] text-navy">
             Temukan Paket Acara yang Tepat
           </h1>
-          <p className="mt-3 max-w-[680px] text-[13px] leading-[1.75] text-muted">
+          <p className="mt-3 max-w-[640px] text-[13px] leading-[1.75] text-muted">
             Jelajahi berbagai pilihan layanan dan paket acara yang dirancang
             sesuai kebutuhan, konsep, dan anggaran Anda.
           </p>
           {conceptTitle && (
-            <p className="mt-3 inline-flex rounded-full bg-[#eaf0ff] px-3 py-1.5 text-[10px] font-semibold text-electric">
+            <p className="mt-3 inline-flex border border-[#d5e0f5] bg-[#f3f6fc] px-3 py-1.5 text-[10px] font-semibold text-electric">
               Konsep pilihan: {conceptTitle}
             </p>
           )}
 
-          <div className="mt-7 grid gap-3 rounded-[14px] border border-line bg-white p-3 shadow-[0_8px_24px_rgb(0_10_36_/_5%)] min-[901px]:grid-cols-[1fr_auto]">
-            <label className="relative">
-              <span className="sr-only">Cari paket acara</span>
-              <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                aria-hidden="true"
-              />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari paket, layanan, atau vendor"
-                className="h-11 w-full rounded-[10px] border border-line bg-canvas pl-10 pr-4 text-[12px] text-navy outline-none placeholder:text-[#989faa] focus:border-electric"
-              />
+          <div className="mt-7 grid gap-4 border border-[#d4dbe5] bg-[#f5f6f8] p-4 min-[901px]:grid-cols-[minmax(220px,.8fr)_minmax(0,2fr)] min-[901px]:items-center">
+            <label className="grid gap-1.5 text-[10px] font-semibold text-navy">
+              Cari paket
+              <span className="relative">
+                <Search
+                  size={17}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Cari paket, layanan, atau vendor"
+                  className="h-11 w-full rounded-[10px] border border-line bg-white pl-10 pr-3 text-[11px] font-normal text-navy outline-none placeholder:text-[#989faa] focus:border-electric"
+                />
+              </span>
             </label>
             <button
               type="button"
               onClick={() => setFilterOpen(true)}
-              className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-line px-4 text-[11px] font-semibold text-navy min-[901px]:hidden"
+              className="flex h-11 items-center justify-center gap-2 border border-[#cbd3df] bg-white px-4 text-[11px] font-semibold text-navy min-[901px]:hidden"
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
               Filter
@@ -275,9 +277,9 @@ export default function CatalogBrowser({
         </Container>
       </section>
 
-      <section className="bg-canvas pb-14 pt-5">
+      <section className="bg-[#f0f2f5] pb-16 pt-7 min-[621px]:pt-8">
         <Container>
-          <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+          <div className="mb-6 flex gap-2 overflow-x-auto border-b border-[#d8dde5] pb-4">
             {categories.map((item) => (
               <button
                 type="button"
@@ -287,7 +289,7 @@ export default function CatalogBrowser({
                 className={`h-10 shrink-0 rounded-full border px-4 text-[11px] font-semibold transition ${
                   category === item
                     ? "border-navy bg-navy text-white"
-                    : "border-line bg-white text-navy hover:border-navy"
+                    : "border-[#cfd6e0] bg-white text-navy hover:border-navy"
                 }`}
               >
                 {item}
@@ -296,16 +298,15 @@ export default function CatalogBrowser({
           </div>
 
           <div className="mb-5 flex items-center justify-between gap-3">
-            <p className="text-[11px] text-muted">
-              <strong className="text-navy">{filtered.length}</strong> paket
-              ditemukan
+            <p className="text-[12px] text-muted">
+              Menampilkan <strong className="text-navy">{filtered.length}</strong> paket
             </p>
             <label className="relative">
               <span className="sr-only">Urutkan paket</span>
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
-                className="h-10 appearance-none rounded-[9px] border border-line bg-white pl-3 pr-8 text-[10px] font-semibold text-navy outline-none"
+                className="h-10 appearance-none border border-[#cfd6e0] bg-white pl-3 pr-8 text-[10px] font-semibold text-navy outline-none"
               >
                 <option value="recommended">Rekomendasi</option>
                 <option value="low">Harga terendah</option>
@@ -320,10 +321,10 @@ export default function CatalogBrowser({
           </div>
 
           {loading ? (
-            <div className="grid gap-5 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
+            <div className="grid items-stretch gap-5 min-[621px]:grid-cols-2 min-[901px]:gap-6 min-[901px]:grid-cols-3">
               {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="overflow-hidden rounded-[16px] border border-line bg-white">
-                  <div className="h-[190px] animate-pulse bg-[#e8ebf0]" />
+                <div key={index} className="overflow-hidden rounded-[6px] border border-[#d4dbe5] bg-white">
+                  <div className="h-[200px] animate-pulse bg-[#e8ebf0]" />
                   <div className="space-y-3 p-5">
                     <div className="h-4 w-2/3 animate-pulse rounded bg-[#e8ebf0]" />
                     <div className="h-3 w-1/2 animate-pulse rounded bg-[#e8ebf0]" />
@@ -333,7 +334,7 @@ export default function CatalogBrowser({
               ))}
             </div>
           ) : filtered.length ? (
-            <div className="grid gap-5 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
+            <div className="grid items-stretch gap-5 min-[621px]:grid-cols-2 min-[901px]:gap-6 min-[901px]:grid-cols-3">
               {filtered.slice(0, visibleCount).map((item) => (
                 <CatalogCard item={item} key={item.id} />
               ))}

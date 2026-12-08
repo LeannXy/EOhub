@@ -162,7 +162,6 @@ export default function AuthLoginPage({
             <AuthField
               label={
                 <span className="inline-flex items-center gap-1.5">
-                  <UserRound size={14} className="text-muted" aria-hidden="true" />
                   Email / Nomor WhatsApp
                 </span>
               }
@@ -202,7 +201,6 @@ export default function AuthLoginPage({
             {/* Password */}
             <PasswordInput
               label="Password"
-              labelIcon={<LockKeyhole size={14} />}
               value={password}
               onChange={(value) => {
                 setPassword(value);
