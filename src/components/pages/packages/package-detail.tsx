@@ -258,12 +258,18 @@ export default function PackageDetail({
                   ? "Harga sesuai informasi paket dari vendor. Ketersediaan dan rincian akhir perlu dikonfirmasi sebelum pemesanan."
                   : "Harga demonstrasi. Ketersediaan dan rincian harga dapat berubah setelah dikonfirmasi oleh penyedia."}
               </p>
-              <Link
-                href={`/packages/${item.slug}/booking`}
-                className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-navy text-[12px] font-semibold text-white transition hover:bg-electric"
-              >
-                Mulai pemesanan
-              </Link>
+              {item.vendorVerified ? (
+                <Link
+                  href={`/packages/${item.slug}/booking`}
+                  className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-navy text-[12px] font-semibold text-white transition hover:bg-electric"
+                >
+                  Ajukan ke vendor
+                </Link>
+              ) : (
+                <p className="mt-5 rounded-[10px] bg-canvas px-4 py-3 text-center text-[10px] font-semibold text-muted">
+                  Paket demo tidak dapat dipesan
+                </p>
+              )}
               <Link
                 href={`/packages/${item.slug}/customize`}
                 className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-[10px] border border-electric text-[11px] font-semibold text-electric"
