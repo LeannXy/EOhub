@@ -34,7 +34,7 @@ export default function EventComponentCard({
     <article
       className={`overflow-hidden rounded-2xl border bg-white transition-colors ${
         component.expanded
-          ? "border-[#9db8f5] ring-2 ring-[#0051d5]/10"
+          ? "border-[#9db8f5] ring-2 ring-electric/10"
           : "border-[#c5c6ce] hover:border-[#75777e]"
       }`}
     >
@@ -43,13 +43,13 @@ export default function EventComponentCard({
         aria-expanded={component.expanded}
         aria-controls={`component-details-${component.id}`}
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 bg-[#f7f9fb] p-4 text-left"
+        className="flex w-full items-center justify-between gap-4 bg-canvas p-4 text-left"
       >
         <span className="flex min-w-0 items-center gap-3">
           <span
             className={`grid size-10 shrink-0 place-items-center rounded-full ${
               component.expanded
-                ? "bg-[#dbe1ff] text-[#0051d5]"
+                ? "bg-[#dbe1ff] text-electric"
                 : "bg-[#eceef0] text-[#45464d]"
             }`}
           >
@@ -61,7 +61,7 @@ export default function EventComponentCard({
             </span>
             <span
               className={`block truncate text-xs ${
-                component.vendor ? "text-[#656b76]" : "font-medium text-[#ba1a1a]"
+                component.vendor ? "text-muted" : "font-medium text-[#ba1a1a]"
               }`}
             >
               {component.vendor || "Vendor belum dipilih"}
@@ -70,7 +70,7 @@ export default function EventComponentCard({
         </span>
         <span className="flex shrink-0 items-center gap-3 sm:gap-6">
           <span className="text-right">
-            <span className="block text-[11px] text-[#656b76]">Harga jual</span>
+            <span className="block text-[11px] text-muted">Harga jual</span>
             <span className="block text-sm font-semibold text-[#191c1e]">
               {formatRupiah(component.sellingPrice)}
             </span>
@@ -88,9 +88,9 @@ export default function EventComponentCard({
       {component.expanded && (
         <div
           id={`component-details-${component.id}`}
-          className="space-y-4 border-t border-[#dfe3e9] p-4"
+          className="space-y-4 border-t border-line p-4"
         >
-          <label className="block space-y-1.5 text-xs font-medium text-[#656b76]">
+          <label className="block space-y-1.5 text-xs font-medium text-muted">
             Vendor
             <span className="relative block">
               <Search
@@ -103,7 +103,7 @@ export default function EventComponentCard({
                 value={component.vendor}
                 onChange={(event) => onUpdate("vendor", event.target.value)}
                 placeholder="Cari atau masukkan vendor..."
-                className="h-11 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-10 pr-3 text-sm text-[#191c1e] outline-none focus:border-[#0051d5] focus:bg-white focus:ring-2 focus:ring-[#0051d5]/15"
+                className="h-11 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-10 pr-3 text-sm text-[#191c1e] outline-none focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15"
               />
               <datalist id={vendorListId}>
                 {component.vendorOptions.map((vendor) => (
@@ -119,12 +119,12 @@ export default function EventComponentCard({
             </p>
           )}
 
-          <label className="block space-y-1.5 text-xs font-medium text-[#656b76]">
+          <label className="block space-y-1.5 text-xs font-medium text-muted">
             Tingkat layanan
             <select
               value={component.serviceLevel}
               onChange={(event) => onUpdate("serviceLevel", event.target.value)}
-              className="h-11 w-full rounded-xl border-0 bg-[#f2f4f6] px-3 text-sm text-[#191c1e] outline-none focus:ring-2 focus:ring-[#0051d5]/20"
+              className="h-11 w-full rounded-xl border-0 bg-[#f2f4f6] px-3 text-sm text-[#191c1e] outline-none focus:ring-2 focus:ring-electric/20"
             >
               {component.serviceLevels.map((level) => (
                 <option key={level} value={level}>{level}</option>
@@ -149,14 +149,14 @@ export default function EventComponentCard({
               onChange={(value) => onUpdate("sellingPrice", value)}
             />
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[#656b76]">
+              <span className="block text-xs font-medium text-muted">
                 Margin
               </span>
               <div
                 className={`flex h-11 items-center justify-end rounded-xl border px-3 text-sm font-bold ${
                   grossMargin < 0
                     ? "border-[#e8b3ad] bg-[#fff4f2] text-[#ba1a1a]"
-                    : "border-[#c5c6ce] bg-[#f7f9fb] text-[#0051d5]"
+                    : "border-[#c5c6ce] bg-canvas text-electric"
                 }`}
               >
                 {margin === null ? "—" : `${margin.toFixed(1)}%`}
@@ -179,7 +179,7 @@ function MoneyField({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="min-w-0 space-y-1.5 text-xs font-medium text-[#656b76]">
+    <label className="min-w-0 space-y-1.5 text-xs font-medium text-muted">
       <span className="block truncate">{label}</span>
       <input
         type="text"
@@ -189,7 +189,7 @@ function MoneyField({
           const digits = event.target.value.replace(/\D/g, "");
           onChange(digits ? Number(digits) : 0);
         }}
-        className="h-11 w-full min-w-0 rounded-xl border border-transparent bg-[#f2f4f6] px-2 text-right text-xs text-[#191c1e] outline-none focus:border-[#0051d5] focus:bg-white focus:ring-2 focus:ring-[#0051d5]/15 sm:px-3 sm:text-sm"
+        className="h-11 w-full min-w-0 rounded-xl border border-transparent bg-[#f2f4f6] px-2 text-right text-xs text-[#191c1e] outline-none focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15 sm:px-3 sm:text-sm"
       />
     </label>
   );

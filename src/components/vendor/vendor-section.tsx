@@ -429,7 +429,7 @@ export default function VendorSection({
 
             <article className="flex items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-5 min-[621px]:p-6">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-full bg-[#f8bd45]/20 text-[#ab7b00]">
+                <span className="grid size-10 place-items-center rounded-full bg-gold/20 text-[#ab7b00]">
                   <Star size={18} fill="currentColor" aria-hidden="true" />
                 </span>
                 <h2 className="text-[12px] font-semibold text-[#45464d]">Rating vendor</h2>
@@ -494,7 +494,7 @@ export default function VendorSection({
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <Link href="/vendor/packages" className="flex min-h-10 items-center justify-center rounded-lg bg-[#e6e8ea] px-2 py-2 text-center text-[10px] font-medium text-[#191c1e] transition-colors hover:bg-[#dfe3e9]">
+                      <Link href="/vendor/packages" className="flex min-h-10 items-center justify-center rounded-lg bg-[#e6e8ea] px-2 py-2 text-center text-[10px] font-medium text-[#191c1e] transition-colors hover:bg-line">
                         Kirim penawaran
                       </Link>
                       <Link href="/vendor/dashboard/pelanggan" className="flex min-h-10 items-center justify-center rounded-lg border border-[#c5c6ce] px-2 py-2 text-[10px] font-medium text-[#191c1e] transition-colors hover:bg-[#f2f4f6]">
@@ -730,7 +730,7 @@ export default function VendorSection({
 
       {activeSection === "profil" && (
         <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[220px_1fr]">
-          <aside className="h-fit rounded-[12px] border border-line bg-white p-5">
+          <aside className="h-fit rounded-xl border border-line bg-white p-5">
             <span className="grid size-16 place-items-center rounded-[14px] bg-navy text-[16px] font-bold text-white">
               {getInitials(vendorProfile.businessName || user?.username || "", "VN")}
             </span>
@@ -758,12 +758,12 @@ export default function VendorSection({
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="mt-4 h-9 w-full rounded-[8px] border border-[#efc9c9] bg-[#fffafa] text-[10px] font-semibold text-[#963f3f] disabled:opacity-50"
+              className="mt-4 h-9 w-full rounded-lg border border-[#efc9c9] bg-[#fffafa] text-[10px] font-semibold text-[#963f3f] disabled:opacity-50"
             >
               {loggingOut ? "Keluar..." : "Keluar akun"}
             </button>
           </aside>
-          <div className="rounded-[12px] border border-line bg-white">
+          <div className="rounded-xl border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
                 <h2 className="text-[13px] font-bold">Profil bisnis</h2>
@@ -775,7 +775,7 @@ export default function VendorSection({
                     type="button"
                     disabled={profileSaving}
                     onClick={saveVendorProfile}
-                    className="h-9 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-50"
+                    className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-50"
                   >
                     {profileSaving ? "Menyimpan..." : "Simpan"}
                   </button>
@@ -786,7 +786,7 @@ export default function VendorSection({
                     setProfileEditing((current) => !current);
                     setProfileError("");
                   }}
-                  className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
+                  className="h-9 rounded-lg border border-line px-3 text-[9px] font-semibold"
                 >
                   {profileEditing ? "Batal" : "Edit profil"}
                 </button>
