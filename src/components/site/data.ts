@@ -15,30 +15,26 @@ export function navigationPath(href: string) {
 
 export const footerGroups = [
   {
-    heading: "Services",
+    heading: "Rencanakan",
     links: [
-      { label: "Wedding Planning", href: "/packages" },
-      { label: "Corporate Events", href: "/packages" },
-      { label: "Private Parties", href: "/inspirasi" },
-      { label: "Vendor Directory", href: "/vendors" },
+      { label: "Buat rencana acara", href: "/planner" },
+      { label: "Paket acara", href: "/packages" },
+      { label: "Cari vendor", href: "/vendors" },
     ],
   },
   {
-    heading: "Categories",
+    heading: "Jelajahi",
     links: [
-      { label: "Inspirasi", href: "/inspirasi" },
       { label: "Cara Kerja", href: "/how-it-works" },
-      { label: "Paket Acara", href: "/packages" },
-      { label: "Jadi Vendor", href: "/vendors/join" },
+      { label: "Inspirasi acara", href: "/inspirasi" },
+      { label: "Daftar sebagai vendor", href: "/vendors/join" },
     ],
   },
   {
-    heading: "Support",
+    heading: "Akun",
     links: [
-      { label: "Terms of Service", href: "/#footer" },
-      { label: "Privacy Policy", href: "/#footer" },
-      { label: "Help Center", href: "/#final-cta" },
-      { label: "Contact Us", href: "/#final-cta" },
+      { label: "Masuk", href: "/login" },
+      { label: "Daftar akun", href: "/register" },
     ],
   },
 ];
