@@ -23,9 +23,16 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-export default function PackageDetail({ item }: { item: CatalogPackage }) {
+export default function PackageDetail({
+  item,
+  relatedPackages,
+}: {
+  item: CatalogPackage;
+  relatedPackages?: CatalogPackage[];
+}) {
   const [activeImage, setActiveImage] = useState(0);
-  const related = catalogPackages
+  const packageSource = relatedPackages ?? catalogPackages;
+  const related = packageSource
     .filter(
       (packageItem) =>
         packageItem.slug !== item.slug &&
@@ -34,7 +41,7 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
     .slice(0, 3);
   const fallbackRelated = related.length
     ? related
-    : catalogPackages.filter((packageItem) => packageItem.slug !== item.slug).slice(0, 3);
+    : packageSource.filter((packageItem) => packageItem.slug !== item.slug).slice(0, 3);
 
   return (
     <main className="bg-canvas">
@@ -104,17 +111,19 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Users size={14} aria-hidden="true" />
-                  {item.guests.min}-{item.guests.max} tamu
+                  {item.guestCapacityLabel ?? `${item.guests.min}-${item.guests.max} tamu`}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Star
-                    size={14}
-                    fill="#f8bd45"
-                    className="text-gold"
-                    aria-hidden="true"
-                  />
-                  {item.rating.toFixed(1)} demonstrasi · {item.reviewCount} ulasan
-                </span>
+                {item.rating > 0 && (
+                  <span className="flex items-center gap-1.5">
+                    <Star
+                      size={14}
+                      fill="#f8bd45"
+                      className="text-gold"
+                      aria-hidden="true"
+                    />
+                    {item.rating.toFixed(1)} demonstrasi · {item.reviewCount} ulasan
+                  </span>
+                )}
               </div>
               <p className="mt-5 text-[13px] leading-[1.8] text-muted">
                 {item.description}
@@ -182,20 +191,24 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
                     <ShieldCheck
                       size={15}
                       className="text-electric"
-                      aria-label="Status demonstrasi"
+                      aria-label={item.vendorVerified ? "Vendor terverifikasi" : "Status demonstrasi"}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] leading-[1.7] text-muted">
-                    {item.vendorDescription}
-                  </p>
+                  {item.vendorDescription && (
+                    <p className="mt-1 text-[11px] leading-[1.7] text-muted">
+                      {item.vendorDescription}
+                    </p>
+                  )}
                   <p className="mt-2 text-[10px] text-muted">
-                    Status verifikasi pada data ini hanya demonstrasi.
+                    {item.vendorVerified
+                      ? "Vendor telah melalui proses verifikasi EOHub."
+                      : "Status verifikasi pada data ini hanya demonstrasi."}
                   </p>
                 </div>
               </div>
             </section>
 
-            <section className="mt-5 rounded-[16px] border border-line bg-white p-5">
+            {item.reviews.length > 0 && <section className="mt-5 rounded-[16px] border border-line bg-white p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-semibold text-navy">
                   Ulasan paket
@@ -220,7 +233,7 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
                   </article>
                 ))}
               </div>
-            </section>
+            </section>}
           </div>
 
           <aside className="h-fit lg:sticky lg:top-24">
@@ -232,8 +245,9 @@ export default function PackageDetail({ item }: { item: CatalogPackage }) {
                 {formatPrice(item.price)}
               </p>
               <p className="mt-2 text-[10px] leading-relaxed text-muted">
-                Harga demonstrasi. Ketersediaan dan rincian harga dapat berubah
-                setelah dikonfirmasi oleh penyedia.
+                {item.vendorVerified
+                  ? "Harga sesuai informasi paket dari vendor. Ketersediaan dan rincian akhir perlu dikonfirmasi sebelum pemesanan."
+                  : "Harga demonstrasi. Ketersediaan dan rincian harga dapat berubah setelah dikonfirmasi oleh penyedia."}
               </p>
               <Link
                 href={`/packages/${item.slug}/booking`}

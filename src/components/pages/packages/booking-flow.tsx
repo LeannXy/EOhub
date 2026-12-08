@@ -15,7 +15,9 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
   const [eventType, setEventType] = useState(item.category);
   const [date, setDate] = useState("");
   const [location, setLocation] = useState(item.location);
-  const [guests, setGuests] = useState(String(item.guests.min));
+  const [guests, setGuests] = useState(
+    String(item.guestCapacityLabel ? Math.min(100, item.guests.max) : item.guests.min),
+  );
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
 
@@ -107,6 +109,9 @@ export default function BookingFlow({ item }: { item: CatalogPackage }) {
                     onChange={(event) => setEventType(event.target.value)}
                     className="h-12 rounded-[10px] border border-[#cfd5df] px-4 text-[12px] font-normal outline-none focus:border-electric"
                   >
+                    {!['Wedding', 'Seminar', 'Corporate Gathering', 'Meeting', 'Product Launch', 'Birthday', 'Other'].includes(item.category) && (
+                      <option value={item.category}>{item.category} / layanan</option>
+                    )}
                     {[
                       "Wedding",
                       "Seminar",
