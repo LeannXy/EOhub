@@ -80,6 +80,10 @@ model BusinessProfile {
   postalCode            String?            @map("postal_code")
   businessAddress       String?            @map("business_address")
   website               String?
+  instagramUrl          String?            @map("instagram_url")
+  facebookUrl           String?            @map("facebook_url")
+  tiktokUrl             String?            @map("tiktok_url")
+  youtubeUrl            String?            @map("youtube_url")
   priceRange            String?            @map("price_range")
   referralSource        String?            @map("referral_source")
   referralDetail        String?            @map("referral_detail")
