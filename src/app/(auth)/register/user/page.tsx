@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import AuthRegisterPage from "@/components/shared/auth-register-page";
+import type { Metadata } from 'next';
+import { RegisterView } from '@/components/auth/register/RegisterView';
 
 export const metadata: Metadata = {
-  title: "Registrasi User - EOHub",
+  title: 'Registrasi Client - EOHub',
 };
 
-export default function Page() {
-  return <AuthRegisterPage initialRole="User" />;
+export default function RegisterUserPage() {
+  return <RegisterView initialRole="USER" lockedRoute />;
 }

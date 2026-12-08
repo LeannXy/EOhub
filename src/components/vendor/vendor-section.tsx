@@ -9,20 +9,20 @@ import {
   ChevronDown,
   CircleDollarSign,
   Download,
-  Eye,
   MapPin,
   MoreVertical,
   Package,
-  Pencil,
-  Plus,
   Search,
   Send,
   Star,
-  Trash2,
   Users,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { logoutAndRedirect } from "@/components/auth/logout";
+import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
+import VendorPackageManager from "@/components/vendor/vendor-package-manager";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 
 type Section =
   | "ringkasan"
@@ -133,9 +133,13 @@ function formatRupiah(value: number) {
 export default function VendorSection({
   activeSection,
   globalQuery,
+  user,
+  onUserUpdated,
 }: {
   activeSection: Section;
   globalQuery: string;
+  user?: AuthUserWithProfile;
+  onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
   const [query, setQuery] = useState("");
   const [orderTab, setOrderTab] = useState("Semua");
@@ -145,19 +149,6 @@ export default function VendorSection({
   const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>(
     Object.fromEntries(orders.map((order) => [order.id, order.status]))
   );
-  const [serviceList, setServiceList] = useState([
-    { name: "Dekorasi Wedding", category: "Dekorasi", sellingPrice: 18000000, cost: 12000000, components: ["Dekorasi pelaminan", "Meja tamu", "Photo corner"], status: "Aktif" },
-    { name: "Corporate Event Styling", category: "Dekorasi", sellingPrice: 24000000, cost: 16500000, components: ["Stage styling", "Lighting", "Signage"], status: "Aktif" },
-    { name: "Backdrop & Photo Booth", category: "Fotografi", sellingPrice: 6500000, cost: 4200000, components: ["Backdrop", "Photo booth", "Operator"], status: "Draf" },
-  ]);
-  const [serviceModal, setServiceModal] = useState(false);
-  const [serviceName, setServiceName] = useState("");
-  const [serviceCategory, setServiceCategory] = useState("Dekorasi");
-  const [servicePrice, setServicePrice] = useState("");
-  const [serviceCost, setServiceCost] = useState("");
-  const [serviceComponents, setServiceComponents] = useState("");
-  const [editingServiceName, setEditingServiceName] = useState<string | null>(null);
-  const [serviceError, setServiceError] = useState("");
   const [calendarDate, setCalendarDate] = useState(new Date(2026, 11, 1));
   const [selectedDay, setSelectedDay] = useState(20);
   const [blockedDates, setBlockedDates] = useState<string[]>(["2026-12-24", "2026-12-25"]);
@@ -177,7 +168,69 @@ export default function VendorSection({
   const [transactionDetail, setTransactionDetail] = useState<(typeof transactions)[number] | null>(null);
   const [reviewReply, setReviewReply] = useState<Record<string, string>>({});
   const [profileEditing, setProfileEditing] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [vendorProfile, setVendorProfile] = useState({
+    businessName: user?.businessProfile?.businessName ?? "Vendor EOHub",
+    businessCategory: user?.businessProfile?.businessCategory ?? "All in One",
+    customCategory: user?.businessProfile?.customCategory ?? "",
+    email: user?.email ?? "",
+    businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
+    city: user?.businessProfile?.city ?? "",
+    postalCode: user?.businessProfile?.postalCode ?? "",
+    businessAddress: user?.businessProfile?.businessAddress ?? "",
+    website: user?.businessProfile?.website ?? "",
+  });
   const [settings, setSettings] = useState({ orders: true, payments: true, messages: true, marketing: false });
+
+  async function saveVendorProfile() {
+    setProfileError("");
+    setProfileSaving(true);
+    try {
+      const res = await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: vendorProfile.email,
+          businessProfile: {
+            businessName: vendorProfile.businessName,
+            businessCategory: vendorProfile.businessCategory,
+            customCategory:
+              vendorProfile.businessCategory === "Lainnya"
+                ? vendorProfile.customCategory
+                : null,
+            businessPhone: vendorProfile.businessPhone,
+            city: vendorProfile.city,
+            postalCode: vendorProfile.postalCode,
+            businessAddress: vendorProfile.businessAddress,
+            website: vendorProfile.website,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setProfileError(data.error ?? "Gagal menyimpan profil vendor.");
+        return;
+      }
+      onUserUpdated?.(data.user);
+      setProfileEditing(false);
+      showToast("Profil vendor tersimpan ke database.");
+    } catch {
+      setProfileError("Gagal terhubung ke server.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logoutAndRedirect();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const searchText = (query || globalQuery).trim().toLowerCase();
   const matches = (...values: (string | number)[]) =>
@@ -289,75 +342,6 @@ export default function VendorSection({
   function showToast(text: string) {
     setToast(text);
     window.setTimeout(() => setToast(""), 2600);
-  }
-
-  function saveService() {
-    const sellingPrice = Number(servicePrice);
-    const cost = Number(serviceCost);
-    const components = serviceComponents
-      .split(",")
-      .map((component) => component.trim())
-      .filter(Boolean);
-
-    if (
-      !serviceName.trim() ||
-      !Number.isFinite(sellingPrice) ||
-      sellingPrice <= 0 ||
-      !Number.isFinite(cost) ||
-      cost < 0 ||
-      components.length === 0
-    ) {
-      setServiceError("Isi nama, komponen paket, harga jual, dan biaya dengan benar.");
-      return;
-    }
-
-    const nextService = {
-      name: serviceName.trim(),
-      category: serviceCategory,
-      sellingPrice,
-      cost,
-      components,
-      status: "Aktif",
-    };
-    if (editingServiceName) {
-      setServiceList((current) =>
-        current.map((service) =>
-          service.name === editingServiceName ? { ...nextService, status: service.status } : service,
-        ),
-      );
-    } else {
-      setServiceList((current) => [...current, nextService]);
-    }
-    setServiceModal(false);
-    setServiceName("");
-    setServicePrice("");
-    setServiceCost("");
-    setServiceComponents("");
-    setEditingServiceName(null);
-    setServiceError("");
-    showToast(editingServiceName ? "Paket diperbarui pada simulasi." : "Paket ditambahkan pada simulasi.");
-  }
-
-  function openNewServiceForm() {
-    setEditingServiceName(null);
-    setServiceName("");
-    setServiceCategory("Dekorasi");
-    setServicePrice("");
-    setServiceCost("");
-    setServiceComponents("");
-    setServiceError("");
-    setServiceModal(true);
-  }
-
-  function openEditServiceForm(service: (typeof serviceList)[number]) {
-    setEditingServiceName(service.name);
-    setServiceName(service.name);
-    setServiceCategory(service.category);
-    setServicePrice(String(service.sellingPrice));
-    setServiceCost(String(service.cost));
-    setServiceComponents(service.components.join(", "));
-    setServiceError("");
-    setServiceModal(true);
   }
 
   const pageHeader = (
@@ -569,40 +553,7 @@ export default function VendorSection({
       )}
 
       {activeSection === "layanan" && (
-        <section className="mt-6">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <p className="max-w-130 text-[9px] leading-relaxed text-muted">
-              Susun paket dari komponen internal dan sub-vendor. Harga jual, biaya modal,
-              dan margin ditampilkan agar setiap penawaran terukur.
-            </p>
-            <button type="button" onClick={openNewServiceForm} className="flex h-10 items-center gap-2 rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white"><Plus size={14} /> Tambah paket</button>
-          </div>
-          <div className="grid gap-3">
-            {serviceList.filter((service) => matches(service.name, service.category, service.status)).map((service) => (
-              <article key={service.name} className="grid gap-4 rounded-xl border border-line bg-white p-4 min-[621px]:grid-cols-[64px_1fr_auto] min-[621px]:items-start">
-                <div className="grid size-14 place-items-center rounded-[10px] bg-canvas text-navy"><Package size={22} /></div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2"><h2 className="text-[12px] font-bold">{service.name}</h2><Status value={service.status} /><span className="rounded-full bg-canvas px-2 py-1 text-[8px] text-muted">{service.category}</span></div>
-                  <p className="mt-2 text-[9px] text-muted">Komponen paket</p>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {service.components.map((component) => <span key={component} className="rounded-full border border-line px-2 py-1 text-[8px] text-muted">{component}</span>)}
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg bg-canvas p-2"><p className="text-[7px] text-muted">Harga jual</p><p className="mt-1 text-[9px] font-bold">{formatRupiah(service.sellingPrice)}</p></div>
-                    <div className="rounded-lg bg-canvas p-2"><p className="text-[7px] text-muted">Biaya modal</p><p className="mt-1 text-[9px] font-bold">{formatRupiah(service.cost)}</p></div>
-                    <div className={`rounded-lg p-2 ${service.sellingPrice - service.cost >= 0 ? "bg-[#edf7ef] text-[#397247]" : "bg-[#fff0f0] text-[#b54b4b]"}`}><p className="text-[7px] opacity-80">Margin</p><p className="mt-1 text-[9px] font-bold">{formatRupiah(service.sellingPrice - service.cost)}</p></div>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 min-[621px]:justify-end">
-                  <button type="button" onClick={() => showToast(`Pratinjau ${service.name}`)} className="grid size-9 place-items-center rounded-lg border border-line" aria-label={`Pratinjau ${service.name}`}><Eye size={14} /></button>
-                  <button type="button" onClick={() => openEditServiceForm(service)} className="grid size-9 place-items-center rounded-lg border border-line" aria-label={`Edit ${service.name}`}><Pencil size={14} /></button>
-                  <button type="button" onClick={() => { setServiceList((current) => current.map((item) => item.name === service.name ? { ...item, status: item.status === "Aktif" ? "Draf" : "Aktif" } : item)); showToast(service.status === "Aktif" ? "Paket disimpan sebagai draf." : "Paket diterbitkan pada simulasi."); }} className="h-9 rounded-lg border border-line px-3 text-[8px] font-semibold">{service.status === "Aktif" ? "Jadikan draf" : "Terbitkan"}</button>
-                  <button type="button" onClick={() => { setServiceList((current) => current.filter((item) => item.name !== service.name)); showToast("Paket dihapus dari simulasi."); }} className="grid size-9 place-items-center rounded-lg border border-line text-[#b54b4b]" aria-label={`Hapus ${service.name}`}><Trash2 size={14} /></button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        <VendorPackageManager query={query || globalQuery} />
       )}
 
       {activeSection === "kalender" && (
@@ -779,10 +730,174 @@ export default function VendorSection({
 
       {activeSection === "profil" && (
         <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[220px_1fr]">
-          <aside className="h-fit rounded-xl border border-line bg-white p-5"><span className="grid size-16 place-items-center rounded-[14px] bg-navy text-[16px] font-bold text-white">SA</span><h2 className="mt-4 text-[14px] font-bold">Svara Event Atelier</h2><p className="mt-1 text-[9px] text-muted">Vendor terverifikasi</p><Status value="Terverifikasi" /></aside>
-          <div className="rounded-xl border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4"><div><h2 className="text-[13px] font-bold">Profil bisnis</h2><p className="mt-1 text-[9px] text-muted">Informasi yang ditampilkan pada profil vendor.</p></div><button type="button" onClick={() => setProfileEditing((current) => !current)} className="h-9 rounded-lg border border-line px-3 text-[9px] font-semibold">{profileEditing ? "Selesai" : "Edit profil"}</button></div>
-            <div className="grid gap-4 p-5 min-[621px]:grid-cols-2"><label className="grid gap-2 text-[10px] font-semibold">Nama bisnis<input defaultValue="Svara Event Atelier" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label><label className="grid gap-2 text-[10px] font-semibold">Kategori jasa<select disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"><option>Dekorasi</option><option>Wedding Planner</option><option>Fotografi</option></select></label><label className="grid gap-2 text-[10px] font-semibold">Email bisnis<input defaultValue="hello@svara.co" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label><label className="grid gap-2 text-[10px] font-semibold">Nomor WhatsApp<input defaultValue="0812 8833 4477" disabled={!profileEditing} className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas" /></label></div>
+          <aside className="h-fit rounded-[12px] border border-line bg-white p-5">
+            <span className="grid size-16 place-items-center rounded-[14px] bg-navy text-[16px] font-bold text-white">
+              {getInitials(vendorProfile.businessName || user?.username || "", "VN")}
+            </span>
+            <h2 className="mt-4 text-[14px] font-bold">{vendorProfile.businessName}</h2>
+            <p className="mt-1 text-[9px] text-muted">
+              {vendorProfile.businessCategory === "Lainnya" && vendorProfile.customCategory
+                ? `Lainnya (${vendorProfile.customCategory})`
+                : vendorProfile.businessCategory}
+            </p>
+            <Status
+              value={
+                user?.businessProfile?.verificationStatus === "VERIFIED"
+                  ? "Terverifikasi"
+                  : user?.businessProfile?.verificationStatus === "REJECTED"
+                    ? "Ditolak"
+                    : "Pending"
+              }
+            />
+            {user?.businessProfile?.priceRange && (
+              <p className="mt-3 border-t border-line pt-3 text-[9px] text-muted">
+                Rentang harga: <strong className="text-navy">{user.businessProfile.priceRange}</strong>
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="mt-4 h-9 w-full rounded-[8px] border border-[#efc9c9] bg-[#fffafa] text-[10px] font-semibold text-[#963f3f] disabled:opacity-50"
+            >
+              {loggingOut ? "Keluar..." : "Keluar akun"}
+            </button>
+          </aside>
+          <div className="rounded-[12px] border border-line bg-white">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h2 className="text-[13px] font-bold">Profil bisnis</h2>
+                <p className="mt-1 text-[9px] text-muted">Informasi yang ditampilkan pada profil vendor.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {profileEditing && (
+                  <button
+                    type="button"
+                    disabled={profileSaving}
+                    onClick={saveVendorProfile}
+                    className="h-9 rounded-[8px] bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-50"
+                  >
+                    {profileSaving ? "Menyimpan..." : "Simpan"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileEditing((current) => !current);
+                    setProfileError("");
+                  }}
+                  className="h-9 rounded-[8px] border border-line px-3 text-[9px] font-semibold"
+                >
+                  {profileEditing ? "Batal" : "Edit profil"}
+                </button>
+              </div>
+            </div>
+            {profileError && (
+              <p role="alert" className="border-b border-line px-5 py-3 text-[10px] font-semibold text-red-600">
+                {profileError}
+              </p>
+            )}
+            <div className="grid gap-4 p-5 min-[621px]:grid-cols-2">
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Nama bisnis
+                <input
+                  value={vendorProfile.businessName}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessName: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Kategori jasa
+                <select
+                  value={vendorProfile.businessCategory}
+                  onChange={(e) =>
+                    setVendorProfile((p) => ({
+                      ...p,
+                      businessCategory: e.target.value,
+                      customCategory: e.target.value === "Lainnya" ? p.customCategory : "",
+                    }))
+                  }
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                >
+                  {BUSINESS_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {vendorProfile.businessCategory === "Lainnya" && (
+                <label className="grid gap-2 text-[10px] font-semibold min-[621px]:col-span-2">
+                  Nama kategori lainnya
+                  <input
+                    value={vendorProfile.customCategory}
+                    onChange={(e) => setVendorProfile((p) => ({ ...p, customCategory: e.target.value }))}
+                    disabled={!profileEditing}
+                    className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                  />
+                </label>
+              )}
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Email bisnis
+                <input
+                  type="email"
+                  value={vendorProfile.email}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, email: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Nomor telepon perusahaan
+                <input
+                  type="tel"
+                  value={vendorProfile.businessPhone}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessPhone: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Daerah / Kota
+                <input
+                  value={vendorProfile.city}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, city: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Kode pos
+                <input
+                  value={vendorProfile.postalCode}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Alamat kantor
+                <input
+                  value={vendorProfile.businessAddress}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, businessAddress: e.target.value }))}
+                  disabled={!profileEditing}
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+              <label className="grid gap-2 text-[10px] font-semibold">
+                Situs
+                <input
+                  type="url"
+                  value={vendorProfile.website}
+                  onChange={(e) => setVendorProfile((p) => ({ ...p, website: e.target.value }))}
+                  disabled={!profileEditing}
+                  placeholder="https://..."
+                  className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                />
+              </label>
+            </div>
             <div className="border-t border-line p-5"><h3 className="text-[11px] font-bold">Preferensi notifikasi</h3><div className="mt-3 grid gap-2">{[
               ["orders","Pesanan baru"],["payments","Pembayaran"],["messages","Pesan pelanggan"],["marketing","Rekomendasi EOHub"]
             ].map(([key,label]) => <label key={key} className="flex items-center justify-between rounded-[9px] border border-line px-3 py-3 text-[9px]"><span>{label}</span><input type="checkbox" checked={settings[key as keyof typeof settings]} onChange={(event) => setSettings((current) => ({ ...current, [key]: event.target.checked }))} className="size-4 accent-electric" /></label>)}</div></div>
@@ -874,26 +989,6 @@ export default function VendorSection({
                 {orderActionDetails[confirmAction].label}
               </button>
             </div>
-          </section>
-        </div>
-      )}
-
-      {serviceModal && (
-        <div className="fixed inset-0 z-90 grid place-items-center bg-navy/35 p-4">
-          <section role="dialog" aria-modal="true" aria-labelledby="service-dialog-title" className="max-h-[90vh] w-full max-w-120 overflow-y-auto rounded-[14px] bg-white p-5">
-            <div className="flex items-center justify-between"><h2 id="service-dialog-title" className="text-[14px] font-bold">{editingServiceName ? "Edit paket" : "Tambah paket layanan"}</h2><button type="button" onClick={() => setServiceModal(false)} className="grid size-9 place-items-center rounded-full bg-canvas" aria-label="Tutup form layanan"><X size={16} /></button></div>
-            <div className="mt-5 grid gap-3">
-              <label className="grid gap-2 text-[10px] font-semibold">Nama paket<input value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Contoh: Wedding Essential" className="h-11 rounded-[9px] border border-line px-3 text-[11px] font-normal" /></label>
-              <label className="grid gap-2 text-[10px] font-semibold">Kategori<select value={serviceCategory} onChange={(event) => setServiceCategory(event.target.value)} className="h-11 rounded-[9px] border border-line bg-white px-3 text-[11px] font-normal"><option>Dekorasi</option><option>Fotografi</option><option>Katering</option><option>Entertainment</option></select></label>
-              <label className="grid gap-2 text-[10px] font-semibold">Komponen layanan (pisahkan dengan koma)<textarea value={serviceComponents} onChange={(event) => setServiceComponents(event.target.value)} rows={2} placeholder="Pelaminan, florist, lighting" className="rounded-[9px] border border-line px-3 py-2 text-[11px] font-normal" /></label>
-              <div className="grid gap-3 min-[621px]:grid-cols-2">
-                <label className="grid gap-2 text-[10px] font-semibold">Harga jual (Rp)<input type="number" min="1" value={servicePrice} onChange={(event) => setServicePrice(event.target.value)} placeholder="18000000" className="h-11 rounded-[9px] border border-line px-3 text-[11px] font-normal" /></label>
-                <label className="grid gap-2 text-[10px] font-semibold">Total biaya modal (Rp)<input type="number" min="0" value={serviceCost} onChange={(event) => setServiceCost(event.target.value)} placeholder="12000000" className="h-11 rounded-[9px] border border-line px-3 text-[11px] font-normal" /></label>
-              </div>
-              {serviceError && <p role="alert" className="text-[9px] font-semibold text-[#b54b4b]">{serviceError}</p>}
-              <p className="text-[8px] leading-relaxed text-muted">Biaya modal dapat mencakup tenaga internal dan rate card sub-vendor.</p>
-            </div>
-            <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setServiceModal(false)} className="h-9 rounded-lg border border-line px-3 text-[9px] font-semibold">Batal</button><button type="button" onClick={saveService} className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white">{editingServiceName ? "Simpan perubahan" : "Simpan paket"}</button></div>
           </section>
         </div>
       )}

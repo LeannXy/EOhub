@@ -19,6 +19,7 @@
 
 # production
 /build
+/.data/
 
 # misc
 .DS_Store
@@ -39,5 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local progress notes
+progress.md
+progress_step.md
 
 /src/generated/prisma

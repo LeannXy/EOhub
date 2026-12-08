@@ -26,6 +26,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import EventPlannerWizard from "../shared/event-planner-wizard";
 import DashboardSection from "./dashboard-section";
 import {
@@ -65,13 +66,16 @@ const payments = [
 
 export default function PersonalDashboard({
   activeSection = "dashboard",
+  user,
   children,
 }: {
   activeSection?: "dashboard" | DashboardSectionId;
+  user?: AuthUserWithProfile;
   children?: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(user);
 
   const sidebar = (
     <aside className="flex h-full flex-col">
@@ -217,7 +221,7 @@ export default function PersonalDashboard({
               className="grid size-9 place-items-center rounded-full bg-[#dce7ff] text-[10px] font-bold text-electric"
               aria-label="Profil pengguna"
             >
-              YY
+              {getInitials(currentUser?.username ?? "", "CL")}
             </Link>
           </div>
         </header>
@@ -483,6 +487,8 @@ export default function PersonalDashboard({
             children ?? (
               <DashboardSection
                 section={activeSection as DashboardSectionId}
+                user={currentUser}
+                onUserUpdated={setCurrentUser}
               />
             )
           )}

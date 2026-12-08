@@ -1,12 +1,34 @@
-import type { Metadata } from "next";
-import AuthLoginPage from "@/components/shared/auth-login-page";
+'use client';
 
-export const metadata: Metadata = {
-  title: "Masuk - EOHub",
-  description:
-    "Masuk ke EOHub sebagai User, Vendor, atau Partner.",
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import AuthLoginPage, { type LoginRole } from '@/components/shared/auth-login-page';
+
+const PORTAL_TO_ROLE: Record<string, LoginRole> = {
+  user: 'User',
+  partner: 'Partner',
+  vendor: 'Vendor',
+  vendor_admin: 'Vendor',
 };
 
-export default function Page() {
-  return <AuthLoginPage />;
+function LoginWithPortal() {
+  const searchParams = useSearchParams();
+  const portal = searchParams.get('portal')?.toLowerCase() ?? '';
+  const initialRole: LoginRole = PORTAL_TO_ROLE[portal] ?? 'User';
+
+  return <AuthLoginPage initialRole={initialRole} />;
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-canvas font-eohub text-sm text-muted">
+          Memuat...
+        </main>
+      }
+    >
+      <LoginWithPortal />
+    </Suspense>
+  );
 }

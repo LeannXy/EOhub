@@ -1,9 +1,13 @@
+
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import type { LoginPortal } from "@/types/auth";
 import AuthBranding from "./auth-branding";
+import AuthConsentDialog from "./auth-consent-dialog";
 import {
   AuthButton,
   AuthField,
@@ -11,56 +15,108 @@ import {
   AuthLogo,
   PasswordInput,
 } from "../ui/auth-controls";
-import AuthConsentDialog from "./auth-consent-dialog";
 
-type LoginRole = "User" | "Vendor" | "Partner";
+export type LoginRole = "User" | "Vendor" | "Partner";
 
-export default function LoginPage() {
-  const [role, setRole] = useState<LoginRole>("User");
+const ROLE_TO_PORTAL: Record<LoginRole, LoginPortal> = {
+  User: "user",
+  Partner: "partner",
+  Vendor: "vendor_admin",
+};
+
+export default function AuthLoginPage({
+  initialRole = "User",
+}: {
+  initialRole?: LoginRole;
+}) {
+  const router = useRouter();
+  const [role, setRole] = useState<LoginRole>(initialRole);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
   const [consented, setConsented] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+    setMessage("");
+
     if (!consented) {
       setConsentOpen(true);
       return;
     }
-    setMessage(
-      `Pratinjau login ${role} selesai. Ini hanya tampilan frontend dan belum melakukan autentikasi.`,
-    );
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier,
+          password,
+          portal: ROLE_TO_PORTAL[role],
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? "Login gagal. Periksa kembali data Anda.");
+        return;
+      }
+
+      router.replace(data.redirectTo);
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <main className="auth-page min-h-screen bg-canvas font-eohub text-navy lg:flex">
-      <AuthBranding />
-      <section className="relative flex min-h-screen w-full items-center justify-center px-5 py-10 lg:w-1/2 lg:px-12 xl:px-20">
-        <div className="w-full max-w-[440px]">
-          <div className="mb-5 lg:mb-6">
-            <div className="mb-5 lg:hidden">
+    <main className="auth-page min-h-screen bg-white font-eohub text-navy lg:grid lg:grid-cols-2">
+
+      {/* LEFT BRANDING */}
+      <div className="relative hidden h-screen min-h-screen overflow-hidden lg:block">
+        <AuthBranding />
+      </div>
+
+      {/* RIGHT LOGIN */}
+      <section className="relative flex min-h-screen w-full items-center justify-center px-6 py-10 lg:h-screen lg:min-h-0 lg:px-12 lg:py-8">
+        <div className="w-full max-w-[320px]">
+
+          {/* Header */}
+          <div className="mb-6">
+            <div className="mb-7 lg:hidden">
               <AuthLogo />
             </div>
-            <div className="hidden lg:block">
-              <AuthLogo />
-            </div>
-            <h1 className="mt-5 text-[30px] font-bold leading-[1.12] tracking-[-.04em] lg:text-[36px]">
-              Selamat Datang Kembali
+
+            <h1 className="mb-1 text-[24px] font-semibold leading-tight tracking-[-.03em] text-navy">
+              Selamat Datang Kembali!
             </h1>
-            <p className="mt-2 text-sm leading-[1.55] text-muted">
+
+            <p className="text-[12px] leading-[1.6] text-[#4c4c4c]">
               Silakan masuk ke akun Anda untuk melanjutkan.
             </p>
           </div>
 
-          <form className="grid gap-4" onSubmit={submit}>
+          {/* Login Form */}
+          <form
+            method="post"
+            className="grid gap-[10px]"
+            onSubmit={handleSubmit}
+          >
+            {/* Role Selection */}
             <fieldset>
-              <legend className="mb-2 text-[12px] font-semibold text-navy">
+              <legend className="mb-1.5 text-[11px] font-medium text-[#383838]">
                 Masuk sebagai
               </legend>
-              <div className="grid grid-cols-3 rounded-[12px] border border-[#dfe3e9] bg-white p-1">
+
+              <div className="grid h-[39px] grid-cols-3 overflow-hidden rounded-[4px] border border-[#d4d4d4] bg-white">
                 {(["User", "Vendor", "Partner"] as LoginRole[]).map((item) => (
                   <button
                     type="button"
@@ -68,12 +124,13 @@ export default function LoginPage() {
                     aria-pressed={role === item}
                     onClick={() => {
                       setRole(item);
+                      setError("");
                       setMessage("");
                     }}
-                    className={`min-h-10 rounded-[9px] text-[12px] font-semibold transition ${
+                    className={`h-full text-[11px] font-medium transition-colors ${
                       role === item
-                        ? "bg-navy text-white"
-                        : "text-muted hover:bg-canvas"
+                        ? "bg-black text-white"
+                        : "text-[#242424] hover:bg-[#f5f5f5]"
                     }`}
                   >
                     {item}
@@ -82,6 +139,7 @@ export default function LoginPage() {
               </div>
             </fieldset>
 
+            {/* Identifier */}
             <AuthField label="Email / Nomor WhatsApp">
               <AuthInput
                 type="text"
@@ -91,68 +149,95 @@ export default function LoginPage() {
                 placeholder="contoh@email.com atau 0812..."
                 autoComplete="username"
                 required
+                className="!h-[39px] !rounded-[4px] !border-[#d4d4d4] !px-3 !text-[12px] focus:!border-[#888] focus:!ring-0"
               />
             </AuthField>
 
+            {/* Password */}
             <PasswordInput
               label="Password"
               value={password}
               onChange={setPassword}
               placeholder="Masukkan password"
               required
+              className="!h-[39px] !rounded-[4px] !border-[#d4d4d4] !px-3 !text-[12px] focus:!border-[#888] focus:!ring-0"
             />
 
-            <div className="flex items-center justify-between gap-4">
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] text-muted">
+            {/* Forgot Password */}
+            <div className="-mt-2 flex justify-end">
+              <button
+                type="button"
+                className="text-[10px] font-medium text-electric hover:underline"
+                onClick={() => {
+                  setError("");
+                  setMessage(
+                    "Fitur reset kata sandi akan segera tersedia. Hubungi dukungan EOHub jika membutuhkan bantuan.",
+                  );
+                }}
+              >
+                Lupa password?
+              </button>
+            </div>
+
+            {/* Remember Me */}
+            <div className="flex items-center">
+              <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-[#4c4c4c]">
                 <input
                   type="checkbox"
                   checked={remember}
                   onChange={(event) => setRemember(event.target.checked)}
-                  className="size-4 accent-electric"
+                  className="size-3 accent-electric"
                 />
-                Ingat Saya
+                Ingat saya
               </label>
-              <button
-                type="button"
-                className="text-[12px] font-semibold text-electric hover:text-navy"
-                onClick={() =>
-                  setMessage(
-                    "Pratinjau lupa password: integrasi pengiriman tautan belum tersedia.",
-                  )
-                }
-              >
-                Lupa Password?
-              </button>
             </div>
 
-            <label className="flex items-start gap-2 text-[11px] leading-[1.55] text-muted">
+            {/* Privacy Consent */}
+            <label className="flex items-start gap-1.5 text-[10px] leading-[1.5] text-[#4c4c4c]">
               <input
                 type="checkbox"
                 checked={consented}
                 readOnly
                 onClick={() => setConsentOpen(true)}
-                className="mt-0.5 size-4 shrink-0 accent-electric"
+                className="mt-0.5 size-3 shrink-0 accent-electric"
               />
+
               <span>
                 Saya telah membaca{" "}
                 <button
                   type="button"
                   onClick={() => setConsentOpen(true)}
-                  className="font-semibold text-electric"
+                  className="font-medium text-electric"
                 >
-                  Kebijakan Privasi & disclaimer keamanan/pembayaran
+                  Kebijakan Privasi & Pembayaran
                 </button>
                 .
               </span>
             </label>
 
+            {/* Error Message */}
+            {error && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2.5 text-[11px] leading-relaxed text-red-700"
+              >
+                <AlertCircle
+                  size={15}
+                  className="mt-0.5 shrink-0 text-red-600"
+                  aria-hidden="true"
+                />
+                {error}
+              </p>
+            )}
+
+            {/* Status Message */}
             {message && (
               <p
                 role="status"
-                className="flex items-start gap-2 rounded-[10px] bg-[#edf2ff] px-3 py-3 text-[11px] leading-relaxed text-navy"
+                className="flex items-start gap-2 rounded-[8px] bg-[#edf2ff] px-3 py-2.5 text-[11px] leading-relaxed text-navy"
               >
                 <CheckCircle2
-                  size={16}
+                  size={15}
                   className="mt-0.5 shrink-0 text-electric"
                   aria-hidden="true"
                 />
@@ -160,23 +245,30 @@ export default function LoginPage() {
               </p>
             )}
 
-            <AuthButton type="submit">
-              Masuk
-              <ArrowRight size={16} aria-hidden="true" />
+            {/* Submit */}
+            <AuthButton
+              type="submit"
+              disabled={loading}
+              className="!h-[39px] !rounded-[4px] !bg-[#0754d6] !px-4 !text-[11px] !font-medium hover:!bg-[#0648b9]"
+            >
+              {loading ? "Memproses..." : "Masuk"}
             </AuthButton>
           </form>
 
-          <p className="mt-7 text-center text-[12px] text-muted">
+          {/* Register Link */}
+          <p className="mt-5 text-center text-[10px] text-[#777]">
             Belum punya akun?{" "}
             <Link
               href="/register"
-              className="font-semibold text-electric hover:text-navy"
+              className="font-medium text-electric hover:underline"
             >
-              Daftar Sekarang
+              Daftar sekarang
             </Link>
           </p>
         </div>
       </section>
+
+      {/* Consent Dialog */}
       <AuthConsentDialog
         open={consentOpen}
         onClose={() => setConsentOpen(false)}
