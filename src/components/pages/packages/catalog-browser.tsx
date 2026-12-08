@@ -23,24 +23,16 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-function CatalogCard({
-  item,
-  onSelect,
-}: {
-  item: PublicVendorPackage;
-  onSelect: (item: PublicVendorPackage) => void;
-}) {
+function CatalogCard({ item }: { item: PublicVendorPackage }) {
   const image = item.thumbnailUrl || "/images/packages/package-recommended.jpg";
 
   return (
     <article className="overflow-hidden rounded-[16px] border border-line bg-white transition-shadow hover:shadow-[0_12px_30px_rgb(0_10_36_/_9%)]">
-      <button
-        type="button"
-        onClick={() => onSelect(item)}
-        className="relative block h-[190px] w-full overflow-hidden bg-canvas text-left"
+      <Link
+        href={`/packages/${encodeURIComponent(item.id)}`}
+        className="relative block h-[190px] overflow-hidden bg-canvas"
         aria-label={`Lihat detail ${item.name}`}
       >
-        {/* URLs berasal dari field thumbnail paket yang disimpan pada database. */}
         <div
           role="img"
           aria-label={item.name}
@@ -50,7 +42,7 @@ function CatalogCard({
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-semibold text-navy">
           {item.category}
         </span>
-      </button>
+      </Link>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -84,13 +76,12 @@ function CatalogCard({
               {formatPrice(item.price)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onSelect(item)}
+          <Link
+            href={`/packages/${encodeURIComponent(item.id)}`}
             className="inline-flex min-h-10 items-center rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white transition hover:bg-electric"
           >
             Lihat paket
-          </button>
+          </Link>
         </div>
       </div>
     </article>
@@ -114,7 +105,6 @@ export default function CatalogBrowser({
   const [sort, setSort] = useState("recommended");
   const [visibleCount, setVisibleCount] = useState(6);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState<PublicVendorPackage | null>(null);
 
   const categories = useMemo(
     () => ["Semua", ...new Set(packages.map((item) => item.category).filter(Boolean))],
@@ -345,11 +335,7 @@ export default function CatalogBrowser({
           ) : filtered.length ? (
             <div className="grid gap-5 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
               {filtered.slice(0, visibleCount).map((item) => (
-                <CatalogCard
-                  item={item}
-                  key={item.id}
-                  onSelect={setSelectedPackage}
-                />
+                <CatalogCard item={item} key={item.id} />
               ))}
             </div>
           ) : (
@@ -429,82 +415,6 @@ export default function CatalogBrowser({
         </div>
       )}
 
-      {selectedPackage && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-navy/55 p-4"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedPackage(null);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="catalog-package-title"
-            className="max-h-[90dvh] w-full max-w-[640px] overflow-y-auto rounded-[18px] bg-white shadow-2xl"
-          >
-            <div className="relative h-[220px] bg-canvas sm:h-[280px]">
-              <div
-                role="img"
-                aria-label={selectedPackage.name}
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url("${(selectedPackage.thumbnailUrl || "/images/packages/package-recommended.jpg").replace(/["\\]/g, "\\$&")}")` }}
-              />
-              <button
-                type="button"
-                onClick={() => setSelectedPackage(null)}
-                className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-white/95 text-navy shadow"
-                aria-label="Tutup detail paket"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold text-navy">
-                {selectedPackage.category}
-              </span>
-            </div>
-            <div className="p-5 sm:p-7">
-              <p className="flex items-center gap-2 text-[11px] text-muted">
-                <BriefcaseBusiness size={14} aria-hidden="true" />
-                {selectedPackage.vendorName}
-              </p>
-              <h2 id="catalog-package-title" className="mt-2 text-[22px] font-bold tracking-[-.03em] text-navy">
-                {selectedPackage.name}
-              </h2>
-              <p className="mt-2 text-[12px] leading-relaxed text-muted">
-                {selectedPackage.description || "Vendor belum menambahkan deskripsi paket."}
-              </p>
-              <div className="mt-5 grid gap-3 rounded-[12px] bg-canvas p-4 text-[11px] sm:grid-cols-3">
-                <p><span className="block text-[9px] text-muted">Harga paket</span><strong className="mt-1 block">{formatPrice(selectedPackage.price)}</strong></p>
-                <p><span className="block text-[9px] text-muted">Kapasitas</span><strong className="mt-1 block">Hingga {selectedPackage.capacity.toLocaleString("id-ID")} tamu</strong></p>
-                <p><span className="block text-[9px] text-muted">Lokasi vendor</span><strong className="mt-1 block">{selectedPackage.city || "Belum diatur"}</strong></p>
-              </div>
-              {selectedPackage.contents.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="text-[12px] font-bold">Isi paket</h3>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {selectedPackage.contents.map((content, index) => (
-                      <li key={`${content}-${index}`} className="flex items-start gap-2 rounded-[9px] border border-line px-3 py-2.5 text-[10px] text-muted">
-                        <PackageCheck size={14} className="mt-0.5 shrink-0 text-electric" aria-hidden="true" />
-                        {content}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {selectedPackage.supportingImageUrls.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="text-[12px] font-bold">Foto pendukung</h3>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    {selectedPackage.supportingImageUrls.map((image, index) => (
-                      <div key={`${image}-${index}`} role="img" aria-label={`Foto pendukung ${index + 1}`} className="h-24 rounded-[9px] bg-cover bg-center" style={{ backgroundImage: `url("${image.replace(/["\\]/g, "\\$&")}")` }} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
     </>
   );
 }

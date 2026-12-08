@@ -136,6 +136,57 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
   }));
 }
 
+export async function getPublicVendorPackageById(id: string): Promise<PublicVendorPackage | null> {
+  const item = await prisma.vendorPackage.findFirst({
+    where: {
+      id,
+      isActive: true,
+      businessProfile: {
+        is: {
+          verificationStatus: 'VERIFIED',
+          user: { is: { role: 'VENDOR', isActive: true } },
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      description: true,
+      price: true,
+      capacity: true,
+      contents: true,
+      thumbnailUrl: true,
+      supportingImageUrls: true,
+      createdAt: true,
+      businessProfile: {
+        select: {
+          businessName: true,
+          city: true,
+          user: { select: { username: true } },
+        },
+      },
+    },
+  });
+
+  if (!item) return null;
+  return {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    description: item.description,
+    price: item.price,
+    capacity: item.capacity,
+    contents: item.contents,
+    thumbnailUrl: item.thumbnailUrl,
+    supportingImageUrls: item.supportingImageUrls,
+    createdAt: item.createdAt.toISOString(),
+    vendorName: item.businessProfile.businessName,
+    vendorUsername: item.businessProfile.user.username,
+    city: item.businessProfile.city,
+  };
+}
+
 export async function getVendorPackage(businessProfileId: string, id: string) {
   return prisma.vendorPackage.findFirst({ where: { id, businessProfileId } });
 }
