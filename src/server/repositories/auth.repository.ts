@@ -66,6 +66,10 @@ function mapUserWithProfile(
           postalCode: row.businessProfile.postalCode,
           businessAddress: row.businessProfile.businessAddress,
           website: row.businessProfile.website,
+          instagramUrl: row.businessProfile.instagramUrl,
+          facebookUrl: row.businessProfile.facebookUrl,
+          tiktokUrl: row.businessProfile.tiktokUrl,
+          youtubeUrl: row.businessProfile.youtubeUrl,
           priceRange: row.businessProfile.priceRange,
           referralSource: row.businessProfile.referralSource,
           referralDetail: row.businessProfile.referralDetail,
@@ -217,6 +221,18 @@ class PrismaAuthRepository implements IAuthRepository {
                     : {}),
                   ...(input.businessProfile.website !== undefined
                     ? { website: input.businessProfile.website }
+                    : {}),
+                  ...(input.businessProfile.instagramUrl !== undefined
+                    ? { instagramUrl: input.businessProfile.instagramUrl }
+                    : {}),
+                  ...(input.businessProfile.facebookUrl !== undefined
+                    ? { facebookUrl: input.businessProfile.facebookUrl }
+                    : {}),
+                  ...(input.businessProfile.tiktokUrl !== undefined
+                    ? { tiktokUrl: input.businessProfile.tiktokUrl }
+                    : {}),
+                  ...(input.businessProfile.youtubeUrl !== undefined
+                    ? { youtubeUrl: input.businessProfile.youtubeUrl }
                     : {}),
                 },
               },
