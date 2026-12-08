@@ -8,6 +8,7 @@ const PORTAL_TO_ROLE: Record<string, LoginRole> = {
   user: 'User',
   partner: 'Partner',
   vendor: 'Vendor',
+  admin: 'Vendor',
   vendor_admin: 'Vendor',
 };
 

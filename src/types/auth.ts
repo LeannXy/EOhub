@@ -27,7 +27,7 @@ export const DOCUMENT_TYPES = [
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 /**
- * 3 login forms for 4 roles:
+ * Login portals map to their permitted account roles:
  * - 'user'         -> USER
  * - 'partner'      -> PARTNER
  * - 'vendor_admin' -> VENDOR | ADMIN
@@ -44,7 +44,7 @@ export const PORTAL_ALLOWED_ROLES: Record<LoginPortal, readonly Role[]> = {
 export const PORTAL_LABELS: Record<LoginPortal, string> = {
   user: 'User',
   partner: 'Partner',
-  vendor_admin: 'Vendor & Admin',
+  vendor_admin: 'Vendor',
 };
 
 export const ROLE_DEFAULT_REDIRECT: Record<Role, string> = {

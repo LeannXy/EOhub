@@ -77,7 +77,8 @@ export function ClientRegisterForm() {
         return;
       }
 
-      router.push(data.redirectTo);
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next?.startsWith('/') && !next.startsWith('//') ? next : data.redirectTo);
       router.refresh();
     } catch {
       setFormError('Gagal terhubung ke server.');
