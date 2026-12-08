@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const buttonStyles = {
-  dark: "border-transparent bg-navy text-white hover:shadow-[0_10px_24px_rgb(0_10_36_/_17%)]",
+  dark: "border-transparent bg-navy text-white",
   blue: "border-transparent bg-electric text-white shadow-[0_10px_24px_rgb(0_81_213_/_20%)] hover:bg-[#0047bd]",
   outline:
     "border-[#cbd1db] bg-transparent text-navy hover:border-navy hover:bg-white",
@@ -61,16 +61,22 @@ export function ActionLink({
   variant,
   children,
   className = "",
+  compact = false,
+  quiet = false,
+  square = false,
 }: {
   href: string;
   variant: keyof typeof buttonStyles;
   children: ReactNode;
   className?: string;
+  compact?: boolean;
+  quiet?: boolean;
+  square?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-[46px] items-center justify-center rounded-[10px] border px-[22px] text-[13px] font-semibold leading-[1.2] transition duration-200 hover:-translate-y-0.5 active:translate-y-0 max-[620px]:min-h-[44px] ${buttonStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center border font-semibold leading-[1.2] ${compact ? `min-h-10 ${square ? "rounded-none" : "rounded-[9px]"} px-4 text-[12px]` : `min-h-[46px] ${square ? "rounded-none" : "rounded-[10px]"} px-[22px] text-[13px] max-[620px]:min-h-[44px]`} ${quiet ? "transition-colors" : "transition duration-200 hover:-translate-y-0.5 active:translate-y-0"} ${variant === "dark" && !quiet ? "hover:shadow-[0_10px_24px_rgb(0_10_36_/_17%)]" : ""} ${buttonStyles[variant]} ${className}`}
     >
       {children}
     </Link>
