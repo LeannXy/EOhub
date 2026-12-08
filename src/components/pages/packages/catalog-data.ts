@@ -1,5 +1,6 @@
 export type CatalogPackage = {
   slug: string;
+  isOrderable?: boolean;
   name: string;
   category: string;
   vendor: string;

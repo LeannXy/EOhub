@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, LockKeyhole, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { LoginPortal } from "@/types/auth";
@@ -30,6 +30,7 @@ export default function AuthLoginPage({
   initialRole?: LoginRole;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [role, setRole] = useState<LoginRole>(initialRole);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -86,7 +87,8 @@ export default function AuthLoginPage({
         return;
       }
 
-      router.replace(data.redirectTo);
+      const next = searchParams.get("next");
+      router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : data.redirectTo);
     } catch {
       setError("Gagal terhubung ke server.");
     } finally {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import {
   BarChart3,
   Bell,
@@ -10,7 +11,6 @@ import {
   CircleHelp,
   Headset,
   LayoutDashboard,
-  LogOut,
   Menu,
   Search,
   Settings,
@@ -26,7 +26,7 @@ const navigation: {
   exact?: boolean;
   icon: LucideIcon;
 }[] = [
-  { label: "Dashboard", href: "/admin", exact: true, icon: LayoutDashboard },
+  { label: "Dashboard", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
   { label: "Customers", href: "/admin/customers", icon: UsersRound },
   {
     label: "Events",
@@ -47,7 +47,7 @@ function Sidebar({
   return (
     <aside className="flex h-full w-64 flex-col bg-[#0e1b35] text-white shadow-2xl">
       <Link
-        href="/admin"
+        href="/admin/dashboard"
         onClick={onNavigate}
         className="flex h-16 shrink-0 flex-col justify-center border-b border-white/10 px-4"
       >
@@ -104,10 +104,10 @@ function Sidebar({
           <Headset size={19} aria-hidden="true" />
           Bantuan
         </span>
-        <span className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#7885a2]">
-          <LogOut size={19} aria-hidden="true" />
-          Keluar
-        </span>
+        <LogoutButton
+          label="Keluar"
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#9ba9c6] transition-colors hover:bg-white/10 hover:text-white disabled:cursor-wait disabled:opacity-60"
+        />
       </div>
     </aside>
   );

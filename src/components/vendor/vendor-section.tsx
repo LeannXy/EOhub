@@ -10,7 +10,6 @@ import {
   CircleDollarSign,
   Download,
   MapPin,
-  MoreVertical,
   Package,
   Search,
   Send,
@@ -18,7 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
 import VendorPackageManager from "@/components/vendor/vendor-package-manager";
@@ -34,7 +33,41 @@ type Section =
   | "ulasan"
   | "profil";
 
-type OrderAction = "accept" | "reject" | "start" | "complete";
+type OrderAction = "accept" | "reject";
+
+type VendorPackageOrder = {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  packageName: string;
+  packagePrice: number;
+  eventName: string;
+  eventType: string;
+  eventDate: string;
+  location: string;
+  guestCount: number;
+  note: string;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  createdAt: string;
+};
+
+type VendorOrderStats = {
+  totalOrderCount: number;
+  pendingCount: number;
+  acceptedCount: number;
+  upcomingCount: number;
+  acceptedValue: number;
+  activePackageCount: number;
+};
+
+const EMPTY_ORDER_STATS: VendorOrderStats = {
+  totalOrderCount: 0,
+  pendingCount: 0,
+  acceptedCount: 0,
+  upcomingCount: 0,
+  acceptedValue: 0,
+  activePackageCount: 0,
+};
 
 const orderActionDetails: Record<
   OrderAction,
@@ -43,35 +76,16 @@ const orderActionDetails: Record<
   accept: {
     title: "Konfirmasi pesanan?",
     label: "Konfirmasi pesanan",
-    status: "Dikonfirmasi",
-    success: "Pesanan dikonfirmasi pada simulasi.",
+    status: "ACCEPTED",
+    success: "Pesanan diterima. Client dapat melihat pembaruan statusnya.",
   },
   reject: {
     title: "Tolak pesanan?",
     label: "Tolak pesanan",
-    status: "Ditolak",
-    success: "Pesanan ditolak pada simulasi.",
-  },
-  start: {
-    title: "Mulai persiapan acara?",
-    label: "Mulai persiapan",
-    status: "Dalam Persiapan",
-    success: "Pesanan masuk ke tahap persiapan.",
-  },
-  complete: {
-    title: "Selesaikan pesanan?",
-    label: "Tandai selesai",
-    status: "Selesai",
-    success: "Pesanan ditandai selesai.",
+    status: "REJECTED",
+    success: "Pesanan ditolak. Client dapat melihat pembaruan statusnya.",
   },
 };
-
-const orders = [
-  { id: "EO-2026-104", customer: "Rina & Bima", event: "Wedding Yogyakarta", service: "Dekorasi · Premium", date: "20 Des 2026", location: "The Westlake", value: 32500000, status: "Baru Masuk" },
-  { id: "EO-2026-098", customer: "PT Nusantara", event: "Annual Gathering", service: "Dekorasi · Corporate", date: "12 Feb 2027", location: "Jakarta Convention Hall", value: 18000000, status: "Menunggu Konfirmasi" },
-  { id: "EO-2026-084", customer: "Dimas Prasetyo", event: "Birthday Dinner", service: "Dekorasi · Essential", date: "8 Jan 2027", location: "Casa Grande", value: 9500000, status: "Sedang Diproses" },
-  { id: "EO-2026-073", customer: "Alya Rahma", event: "Engagement", service: "Dekorasi · Standard", date: "18 Nov 2026", location: "Taman Heritage", value: 12000000, status: "Selesai" },
-];
 
 const transactions = [
   { id: "TX-8923A", name: "Rina & Bima", event: "Wedding Yogyakarta", date: "29 Nov 2026", milestone: "Pelunasan", amount: 32500000, method: "Transfer", status: "Paid" },
@@ -101,6 +115,9 @@ function getDateKey(year: number, month: number, day: number) {
 }
 
 const statusClass: Record<string, string> = {
+  Menunggu: "bg-[#fff4df] text-[#9a6500]",
+  Diterima: "bg-[#edf7ef] text-[#397247]",
+  Ditolak: "bg-[#fff0f0] text-[#b54b4b]",
   "Baru Masuk": "bg-[#edf3ff] text-electric",
   "Menunggu Konfirmasi": "bg-[#fff4df] text-[#9a6500]",
   Dikonfirmasi: "bg-[#edf7ef] text-[#397247]",
@@ -109,7 +126,6 @@ const statusClass: Record<string, string> = {
   Selesai: "bg-[#edf7ef] text-[#397247]",
   Terkonfirmasi: "bg-[#edf7ef] text-[#397247]",
   Tentatif: "bg-[#fff4df] text-[#9a6500]",
-  Ditolak: "bg-[#fff0f0] text-[#b54b4b]",
   Aktif: "bg-[#edf7ef] text-[#397247]",
   Draf: "bg-canvas text-muted",
   Terverifikasi: "bg-[#edf7ef] text-[#397247]",
@@ -130,6 +146,18 @@ function formatRupiah(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
+function formatEventDate(value: string) {
+  return new Date(`${value}T12:00:00`).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function orderStatusLabel(status: VendorPackageOrder["status"]) {
+  return status === "PENDING" ? "Menunggu" : status === "ACCEPTED" ? "Diterima" : "Ditolak";
+}
+
 export default function VendorSection({
   activeSection,
   globalQuery,
@@ -143,12 +171,14 @@ export default function VendorSection({
 }) {
   const [query, setQuery] = useState("");
   const [orderTab, setOrderTab] = useState("Semua");
-  const [orderDetail, setOrderDetail] = useState<(typeof orders)[number] | null>(null);
+  const [orderDetail, setOrderDetail] = useState<VendorPackageOrder | null>(null);
   const [confirmAction, setConfirmAction] = useState<OrderAction | null>(null);
   const [toast, setToast] = useState("");
-  const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>(
-    Object.fromEntries(orders.map((order) => [order.id, order.status]))
-  );
+  const [packageOrders, setPackageOrders] = useState<VendorPackageOrder[]>([]);
+  const [orderStats, setOrderStats] = useState(EMPTY_ORDER_STATS);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [orderLoadError, setOrderLoadError] = useState("");
+  const [orderResponseSaving, setOrderResponseSaving] = useState(false);
   const [calendarDate, setCalendarDate] = useState(new Date(2026, 11, 1));
   const [selectedDay, setSelectedDay] = useState(20);
   const [blockedDates, setBlockedDates] = useState<string[]>(["2026-12-24", "2026-12-25"]);
@@ -183,6 +213,70 @@ export default function VendorSection({
     website: user?.businessProfile?.website ?? "",
   });
   const [settings, setSettings] = useState({ orders: true, payments: true, messages: true, marketing: false });
+
+  async function fetchVendorPackageOrders() {
+    const response = await fetch("/api/vendor/package-orders", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error ?? "Gagal memuat pesanan.");
+    return {
+      orders: result.orders as VendorPackageOrder[],
+      stats: result.stats as VendorOrderStats,
+    };
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetchVendorPackageOrders()
+      .then(({ orders, stats }) => {
+        if (!active) return;
+        setPackageOrders(orders);
+        setOrderStats(stats);
+      })
+      .catch((error: unknown) => {
+        if (active) setOrderLoadError(error instanceof Error ? error.message : "Gagal memuat pesanan.");
+      })
+      .finally(() => {
+        if (active) setOrdersLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  async function refreshPackageOrders() {
+    setOrderLoadError("");
+    try {
+      const { orders, stats } = await fetchVendorPackageOrders();
+      setPackageOrders(orders);
+      setOrderStats(stats);
+    } catch (error) {
+      setOrderLoadError(error instanceof Error ? error.message : "Gagal memuat pesanan.");
+    } finally {
+      setOrdersLoading(false);
+    }
+  }
+
+  async function respondToOrder() {
+    if (!orderDetail || !confirmAction) return;
+    setOrderResponseSaving(true);
+    try {
+      const response = await fetch(`/api/vendor/package-orders/${encodeURIComponent(orderDetail.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: orderActionDetails[confirmAction].status }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error ?? "Respons pesanan gagal disimpan.");
+      }
+      setConfirmAction(null);
+      setOrderDetail(null);
+      showToast(orderActionDetails[confirmAction].success);
+      await refreshPackageOrders();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Respons pesanan gagal disimpan.");
+    } finally {
+      setOrderResponseSaving(false);
+    }
+  }
 
   async function saveVendorProfile() {
     setProfileError("");
@@ -254,41 +348,51 @@ export default function VendorSection({
   const totalSellingPrice = budgetLines.reduce((total, line) => total + line.sellingPrice, 0);
   const totalCost = budgetLines.reduce((total, line) => total + line.cost, 0);
   const projectedMargin = totalSellingPrice - totalCost;
-  const newRequestOrders = orders.filter((order) =>
-    ["Baru Masuk", "Menunggu Konfirmasi"].includes(orderStatuses[order.id]) &&
-    matches(order.customer, order.event, order.service, order.id),
+  const newRequestOrders = packageOrders.filter((order) =>
+    order.status === "PENDING" &&
+    matches(order.customerName, order.eventName, order.packageName, order.location, order.id),
   );
-  const confirmedEventsCount = Object.values(orderStatuses).filter((status) =>
-    ["Dikonfirmasi", "Dalam Persiapan", "Sedang Diproses"].includes(status),
-  ).length;
-  const upcomingEvents = calendarEvents
-    .filter((event) => event.status !== "Selesai")
+  const upcomingEvents = packageOrders
+    .filter((order) => order.status === "ACCEPTED" && order.eventDate >= new Date().toISOString().slice(0, 10))
+    .sort((left, right) => left.eventDate.localeCompare(right.eventDate))
     .slice(0, 3);
   const overviewStats = [
     {
+      label: "Total pesanan",
+      value: String(orderStats.totalOrderCount),
+      detail: "Semua status",
+      icon: Package,
+    },
+    {
       label: "Permintaan baru",
-      value: String(newRequestOrders.length),
+      value: String(orderStats.pendingCount),
       detail: "Perlu ditinjau",
       icon: Package,
     },
     {
       label: "Pesanan terkonfirmasi",
-      value: String(confirmedEventsCount),
-      detail: "Sedang berjalan",
+      value: String(orderStats.acceptedCount),
+      detail: "Diterima vendor",
       icon: CheckCircle2,
     },
     {
       label: "Agenda mendatang",
-      value: String(upcomingEvents.length),
-      detail: "Jadwal terdaftar",
+      value: String(orderStats.upcomingCount),
+      detail: "Pesanan diterima",
       icon: CalendarDays,
     },
     {
-      label: "Pendapatan periode ini",
-      value: formatRupiah(totalSellingPrice),
-      detail: "Nilai proyek aktif",
+      label: "Nilai pesanan diterima",
+      value: formatRupiah(orderStats.acceptedValue),
+      detail: "Bukan pembayaran atau pendapatan",
       icon: CircleDollarSign,
       wide: true,
+    },
+    {
+      label: "Paket aktif",
+      value: String(orderStats.activePackageCount),
+      detail: "Tersedia di katalog",
+      icon: Star,
     },
   ];
 
@@ -349,7 +453,7 @@ export default function VendorSection({
       <div>
         {activeSection !== "ringkasan" && (
           <p className="text-[9px] font-bold uppercase tracking-[.16em] text-electric">
-            Svara Event Atelier
+            {vendorProfile.businessName}
           </p>
         )}
         <h1 className={activeSection === "ringkasan"
@@ -374,7 +478,7 @@ export default function VendorSection({
         </h1>
         {activeSection === "ringkasan" && (
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#45464d] min-[621px]:text-[18px]">
-            Selamat datang kembali, Svara. Berikut ringkasan operasional bisnis Anda.
+            Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
           </p>
         )}
       </div>
@@ -413,7 +517,7 @@ export default function VendorSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-7">
             {overviewStats.map(({ label, value, detail, icon: Icon, wide }) => (
               <article key={label} className={`rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md min-[621px]:p-6 ${wide ? "xl:col-span-2" : ""}`}>
                 <div className="mb-5 flex items-center gap-3">
@@ -427,43 +531,30 @@ export default function VendorSection({
               </article>
             ))}
 
-            <article className="flex items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-5 min-[621px]:p-6">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-full bg-[#f8bd45]/20 text-[#ab7b00]">
-                  <Star size={18} fill="currentColor" aria-hidden="true" />
-                </span>
-                <h2 className="text-[12px] font-semibold text-[#45464d]">Rating vendor</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[32px] font-bold leading-none text-[#191c1e]">4.8</span>
-                <span className="hidden text-[13px] text-muted min-[621px]:inline">/ 5.0</span>
-                <div className="ml-1 flex gap-0.5 text-gold" aria-label="Rating 4,8 dari 5">
-                  {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={16} fill="none" aria-hidden="true" />)}
-                </div>
-              </div>
-            </article>
           </div>
 
           <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[20px] font-bold tracking-[-.02em] text-[#191c1e] min-[621px]:text-[24px]">
               Perlu Tindakan: Permintaan Baru
             </h2>
-            <Link href="/vendor/orders" className="inline-flex items-center gap-1 text-[12px] font-semibold text-electric hover:underline">
+            <Link href="/vendor/dashboard/pesanan" className="inline-flex items-center gap-1 text-[12px] font-semibold text-electric hover:underline">
               Lihat semua <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
           <div className="grid gap-4">
-            {newRequestOrders.length > 0 ? newRequestOrders.slice(0, 3).map((order) => (
+            {orderLoadError && <p role="alert" className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
+            {ordersLoading && <p className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center text-[12px] text-muted">Memuat pesanan masuk…</p>}
+            {!ordersLoading && !orderLoadError && newRequestOrders.length > 0 ? newRequestOrders.slice(0, 3).map((order) => (
               <article key={order.id} className="rounded-3xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-5 shadow-sm min-[621px]:p-8">
                 <div className="flex flex-col gap-6 min-[901px]:flex-row min-[901px]:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <Status value={orderStatuses[order.id]} />
-                      <span className="text-[11px] text-muted">{order.customer} · {order.id}</span>
+                      <Status value={orderStatusLabel(order.status)} />
+                      <span className="text-[11px] text-muted">{order.customerName} · {order.id.slice(-8)}</span>
                     </div>
                     <h3 className="mt-4 text-[22px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[28px]">
-                      {order.event}
+                      {order.eventName}
                     </h3>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       <div className="flex items-start gap-3">
@@ -472,14 +563,14 @@ export default function VendorSection({
                       </div>
                       <div className="flex items-start gap-3">
                         <CalendarDays size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.date}</p></div>
+                        <div><p className="text-[11px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
                       </div>
                       <div className="flex items-start gap-3">
                         <Users size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Kebutuhan</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.service}</p></div>
+                        <div><p className="text-[11px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
                       </div>
                     </div>
-                    <p className="mt-5 text-[14px] font-bold text-[#191c1e]">{formatRupiah(order.value)}</p>
+                    <p className="mt-5 text-[14px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
                   </div>
                   <div className="grid w-full shrink-0 content-end gap-2 min-[901px]:w-64">
                     <button type="button" onClick={() => setOrderDetail(order)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#346cef]">
@@ -504,34 +595,35 @@ export default function VendorSection({
                   </div>
                 </div>
               </article>
-            )) : (
+            )) : !ordersLoading && !orderLoadError ? (
               <div className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center shadow-sm">
                 <p className="text-[14px] font-semibold text-[#191c1e]">Tidak ada permintaan baru.</p>
                 <p className="mt-1 text-[12px] text-muted">Permintaan yang perlu ditinjau akan muncul di sini.</p>
               </div>
-            )}
+            ) : null}
           </div>
 
           <section className="mt-12">
             <div className="mb-5 flex items-center justify-between gap-4">
               <h2 className="text-[18px] font-bold text-[#191c1e] min-[621px]:text-[20px]">Agenda mendatang</h2>
-              <Link href="/vendor/calendar" className="text-[11px] font-semibold text-electric hover:underline">Buka kalender</Link>
+              <Link href="/vendor/dashboard/kalender" className="text-[11px] font-semibold text-electric hover:underline">Buka kalender</Link>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {upcomingEvents.map((event) => (
                 <article key={event.id} className="rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-[13px] font-bold text-[#191c1e]">{event.name}</h3>
-                      <p className="mt-1 text-[11px] text-muted">{event.customer}</p>
+                      <h3 className="text-[13px] font-bold text-[#191c1e]">{event.eventName}</h3>
+                      <p className="mt-1 text-[11px] text-muted">{event.customerName}</p>
                     </div>
-                    <Status value={event.status} />
+                    <Status value={orderStatusLabel(event.status)} />
                   </div>
                   <p className="mt-4 flex items-center gap-2 text-[11px] text-[#45464d]">
-                    <CalendarDays size={14} aria-hidden="true" /> {event.date} · {event.time}
+                    <CalendarDays size={14} aria-hidden="true" /> {formatEventDate(event.eventDate)} · {event.location}
                   </p>
                 </article>
               ))}
+              {!ordersLoading && upcomingEvents.length === 0 && <p className="rounded-3xl border border-dashed border-line bg-white p-6 text-center text-[11px] text-muted md:col-span-3">Belum ada pesanan diterima dengan tanggal acara mendatang.</p>}
             </div>
           </section>
         </section>
@@ -540,15 +632,19 @@ export default function VendorSection({
       {activeSection === "pesanan" && (
         <section className="mt-6">
           <div className="flex gap-2 overflow-x-auto border-b border-line">
-            {["Semua", "Baru Masuk", "Menunggu Konfirmasi", "Dikonfirmasi", "Dalam Persiapan", "Selesai", "Ditolak"].map((tab) => (
-              <button key={tab} type="button" onClick={() => setOrderTab(tab)} className={`shrink-0 border-b-2 px-3 pb-3 text-[9px] font-semibold ${orderTab === tab ? "border-electric text-electric" : "border-transparent text-muted"}`}>{tab}</button>
+            {["Semua", "PENDING", "ACCEPTED", "REJECTED"].map((tab) => (
+              <button key={tab} type="button" onClick={() => setOrderTab(tab)} className={`shrink-0 border-b-2 px-3 pb-3 text-[9px] font-semibold ${orderTab === tab ? "border-electric text-electric" : "border-transparent text-muted"}`}>{tab === "Semua" ? tab : orderStatusLabel(tab as VendorPackageOrder["status"])}</button>
             ))}
           </div>
-          <div className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
-            <div className="overflow-x-auto"><table className="w-full min-w-190 text-left"><thead><tr className="border-b border-line text-[8px] uppercase text-muted"><th className="px-5 py-3">Pelanggan</th><th className="py-3">Acara</th><th className="py-3">Tanggal</th><th className="py-3">Nilai</th><th className="py-3">Status</th><th className="py-3">Aksi</th></tr></thead><tbody>{orders.filter((order) => (orderTab === "Semua" || orderStatuses[order.id] === orderTab) && matches(order.customer, order.event, order.service, order.id)).map((order) => (
-              <tr key={order.id} className="border-b border-[#f0f2f5] last:border-0 text-[9px]"><td className="px-5 py-4"><strong>{order.customer}</strong><p className="mt-1 text-[8px] text-muted">{order.id}</p></td><td className="py-4"><strong>{order.event}</strong><p className="mt-1 text-[8px] text-muted">{order.service}</p></td><td className="py-4">{order.date}</td><td className="py-4 font-semibold">{formatRupiah(order.value)}</td><td className="py-4"><Status value={orderStatuses[order.id]} /></td><td className="py-4"><button type="button" onClick={() => setOrderDetail(order)} className="mr-2 text-electric">Detail</button><button type="button" aria-label={`Lainnya untuk ${order.id}`} className="text-muted"><MoreVertical size={14} /></button></td></tr>
-            ))}</tbody></table></div>
-          </div>
+          {orderLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
+          {ordersLoading ? <p className="mt-4 rounded-xl border border-line bg-white p-8 text-center text-[11px] text-muted">Memuat pesanan…</p> : (
+            <div className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
+              <div className="overflow-x-auto"><table className="w-full min-w-190 text-left"><thead><tr className="border-b border-line text-[8px] uppercase text-muted"><th className="px-5 py-3">Client</th><th className="py-3">Acara & paket</th><th className="py-3">Tanggal</th><th className="py-3">Nilai paket</th><th className="py-3">Status</th><th className="py-3">Detail</th></tr></thead><tbody>{packageOrders.filter((order) => (orderTab === "Semua" || order.status === orderTab) && matches(order.customerName, order.customerEmail, order.eventName, order.eventType, order.packageName, order.location, order.id)).map((order) => (
+                <tr key={order.id} className="border-b border-[#f0f2f5] last:border-0 text-[9px]"><td className="px-5 py-4"><strong>{order.customerName}</strong><p className="mt-1 text-[8px] text-muted">{order.customerEmail}</p></td><td className="py-4"><strong>{order.eventName}</strong><p className="mt-1 text-[8px] text-muted">{order.packageName} · {order.eventType}</p></td><td className="py-4">{formatEventDate(order.eventDate)}</td><td className="py-4 font-semibold">{formatRupiah(order.packagePrice)}</td><td className="py-4"><Status value={orderStatusLabel(order.status)} /></td><td className="py-4"><button type="button" onClick={() => setOrderDetail(order)} className="mr-2 text-electric">Lihat</button>{order.status === "PENDING" && <button type="button" onClick={() => { setOrderDetail(order); setConfirmAction("accept"); }} className="font-semibold text-navy">Respons</button>}</td></tr>
+              ))}</tbody></table></div>
+              {!orderLoadError && packageOrders.filter((order) => (orderTab === "Semua" || order.status === orderTab) && matches(order.customerName, order.customerEmail, order.eventName, order.eventType, order.packageName, order.location, order.id)).length === 0 && <p className="px-5 py-10 text-center text-[10px] text-muted">Belum ada pesanan pada status ini.</p>}
+            </div>
+          )}
         </section>
       )}
 
@@ -908,60 +1004,27 @@ export default function VendorSection({
       {orderDetail && !confirmAction && (
         <div className="fixed inset-0 z-70 grid place-items-end bg-navy/35 p-0 min-[621px]:place-items-center min-[621px]:p-5">
           <section className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl min-[621px]:max-w-170 min-[621px]:rounded-2xl">
-            <div className="flex items-start justify-between"><div><p className="text-[8px] font-bold text-electric">{orderDetail.id}</p><h2 className="mt-1 text-[18px] font-bold">{orderDetail.event}</h2></div><button type="button" onClick={() => setOrderDetail(null)} className="grid size-9 place-items-center rounded-full bg-canvas" aria-label="Tutup detail pesanan"><X size={17} /></button></div>
+            <div className="flex items-start justify-between"><div><p className="text-[8px] font-bold text-electric">Pesanan {orderDetail.id.slice(-8)}</p><h2 className="mt-1 text-[18px] font-bold">{orderDetail.eventName}</h2></div><button type="button" onClick={() => setOrderDetail(null)} className="grid size-9 place-items-center rounded-full bg-canvas" aria-label="Tutup detail pesanan"><X size={17} /></button></div>
             <div className="mt-5 grid gap-3 min-[621px]:grid-cols-2">{[
-              ["Pelanggan", orderDetail.customer],
-              ["Layanan", orderDetail.service],
-              ["Tanggal", orderDetail.date],
+              ["Client", orderDetail.customerName],
+              ["Email", orderDetail.customerEmail],
+              ["Paket", orderDetail.packageName],
+              ["Jenis acara", orderDetail.eventType],
+              ["Tanggal", formatEventDate(orderDetail.eventDate)],
               ["Lokasi", orderDetail.location],
-              ["Nilai pesanan", formatRupiah(orderDetail.value)],
-              ["Status", orderStatuses[orderDetail.id]],
+              ["Jumlah tamu", `${orderDetail.guestCount} orang`],
+              ["Nilai paket", `${formatRupiah(orderDetail.packagePrice)} · belum dibayar`],
+              ["Status", orderStatusLabel(orderDetail.status)],
             ].map(([label,value]) => <div key={label} className="rounded-[9px] border border-line p-3"><p className="text-[8px] text-muted">{label}</p><p className="mt-1 text-[10px] font-bold">{value}</p></div>)}</div>
-            <div className="mt-4 rounded-[9px] bg-canvas p-3"><p className="text-[8px] font-bold">Catatan pelanggan</p><p className="mt-1 text-[9px] leading-relaxed text-muted">Butuh palet sage dan putih, setup selesai sebelum 15.00, serta ruang untuk photographer corner.</p></div>
-            <section className="mt-5" aria-label="Alur status pesanan">
-              <p className="mb-3 text-[8px] font-bold uppercase tracking-widest text-muted">Alur pesanan</p>
-              <ol className="grid grid-cols-2 gap-2 min-[621px]:grid-cols-4">
-                {["Permintaan", "Dikonfirmasi", "Dalam Persiapan", "Selesai"].map((step, index) => {
-                  const currentStatus = orderStatuses[orderDetail.id];
-                  const currentIndex =
-                    currentStatus === "Baru Masuk" || currentStatus === "Menunggu Konfirmasi"
-                      ? 0
-                      : currentStatus === "Dikonfirmasi"
-                        ? 1
-                        : currentStatus === "Dalam Persiapan"
-                          ? 2
-                          : currentStatus === "Selesai"
-                            ? 3
-                            : -1;
-                  const done = index <= currentIndex;
-                  return (
-                    <li key={step} className={`flex items-center gap-2 rounded-lg px-2 py-2 text-[8px] ${done ? "bg-[#edf7ef] text-[#397247]" : "bg-canvas text-muted"}`}>
-                      <CheckCircle2 size={13} aria-hidden="true" />
-                      {step}
-                    </li>
-                  );
-                })}
-              </ol>
-              {orderStatuses[orderDetail.id] === "Ditolak" && (
-                <p className="mt-2 text-[9px] font-semibold text-[#b54b4b]">Permintaan ini ditolak.</p>
-              )}
-            </section>
-            {["Baru Masuk", "Menunggu Konfirmasi"].includes(orderStatuses[orderDetail.id]) && (
+            <div className="mt-4 rounded-[9px] bg-canvas p-3"><p className="text-[8px] font-bold">Catatan client</p><p className="mt-1 text-[9px] leading-relaxed text-muted">{orderDetail.note || "Tidak ada catatan tambahan."}</p></div>
+            <p className="mt-3 rounded-[9px] border border-[#f1dfb8] bg-[#fffaf0] p-3 text-[9px] leading-relaxed text-[#6e5218]">Penerimaan hanya mengonfirmasi permintaan. Pembayaran belum tersedia dan tidak diproses.</p>
+            {orderDetail.status === "PENDING" && (
               <div className="mt-5 flex justify-end gap-2">
                 <button type="button" onClick={() => setConfirmAction("reject")} className="h-10 rounded-[9px] border border-[#efc9c9] px-4 text-[9px] font-semibold text-[#963f3f]">Tolak</button>
-                <button type="button" onClick={() => setConfirmAction("accept")} className="h-10 rounded-[9px] bg-navy px-4 text-[9px] font-semibold text-white">Konfirmasi pesanan</button>
+                <button type="button" onClick={() => setConfirmAction("accept")} className="h-10 rounded-[9px] bg-navy px-4 text-[9px] font-semibold text-white">Terima pesanan</button>
               </div>
             )}
-            {orderStatuses[orderDetail.id] === "Dikonfirmasi" && (
-              <div className="mt-5 flex justify-end">
-                <button type="button" onClick={() => setConfirmAction("start")} className="h-10 rounded-[9px] bg-navy px-4 text-[9px] font-semibold text-white">Mulai persiapan</button>
-              </div>
-            )}
-            {orderStatuses[orderDetail.id] === "Dalam Persiapan" && (
-              <div className="mt-5 flex justify-end">
-                <button type="button" onClick={() => setConfirmAction("complete")} className="h-10 rounded-[9px] bg-navy px-4 text-[9px] font-semibold text-white">Tandai selesai</button>
-              </div>
-            )}
+            {orderDetail.status !== "PENDING" && <p className="mt-5 text-right text-[10px] font-semibold text-muted">Respons pesanan sudah disimpan.</p>}
           </section>
         </div>
       )}
@@ -971,22 +1034,17 @@ export default function VendorSection({
           <section className="w-full max-w-95 rounded-[14px] bg-white p-5">
             <h2 className="text-[14px] font-bold">{orderActionDetails[confirmAction].title}</h2>
             <p className="mt-2 text-[10px] leading-relaxed text-muted">
-              Status pesanan {orderDetail.id} akan diperbarui pada prototipe ini.
+              Status pesanan akan disimpan ke database dan ditampilkan kepada client. Tidak ada pembayaran yang dilakukan.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmAction(null)} className="h-9 rounded-lg border border-line px-3 text-[9px] font-semibold">Batal</button>
               <button
                 type="button"
-                onClick={() => {
-                  const action = orderActionDetails[confirmAction];
-                  setOrderStatuses((current) => ({ ...current, [orderDetail.id]: action.status }));
-                  setConfirmAction(null);
-                  setOrderDetail(null);
-                  showToast(action.success);
-                }}
-                className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white"
+                onClick={() => void respondToOrder()}
+                disabled={orderResponseSaving}
+                className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white disabled:opacity-60"
               >
-                {orderActionDetails[confirmAction].label}
+                {orderResponseSaving ? "Menyimpan…" : orderActionDetails[confirmAction].label}
               </button>
             </div>
           </section>

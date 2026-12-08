@@ -18,7 +18,7 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
@@ -74,6 +74,19 @@ function Status({ label }: { label: string }) {
   return <span className={`rounded-full px-2 py-1 text-[8px] font-semibold ${statusStyle[label] ?? "bg-canvas text-navy"}`}>{label}</span>;
 }
 
+type ClientPackageOrder = {
+  id: string;
+  packageName: string;
+  packagePrice: number;
+  eventName: string;
+  eventType: string;
+  eventDate: string;
+  location: string;
+  guestCount: number;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  vendorProfile: { businessName: string };
+};
+
 export default function DashboardSection({
   section,
   user,
@@ -104,8 +117,25 @@ export default function DashboardSection({
     marketing: false,
     sessionAlerts: true,
   });
+  const [packageOrders, setPackageOrders] = useState<ClientPackageOrder[]>([]);
+  const [packageOrdersLoading, setPackageOrdersLoading] = useState(true);
   const normalizedQuery = query.trim().toLowerCase();
   const matches = (...values: string[]) => values.join(" ").toLowerCase().includes(normalizedQuery);
+
+  useEffect(() => {
+    if (section !== "acara-saya") return;
+    let active = true;
+    fetch("/api/package-orders")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error ?? "Gagal memuat pesanan.");
+        return result.orders as ClientPackageOrder[];
+      })
+      .then((orders) => { if (active) setPackageOrders(orders); })
+      .catch(() => { if (active) setPackageOrders([]); })
+      .finally(() => { if (active) setPackageOrdersLoading(false); });
+    return () => { active = false; };
+  }, [section]);
 
   const joinedAtLabel = user?.createdAt
     ? new Intl.DateTimeFormat("id-ID", {
@@ -315,6 +345,20 @@ export default function DashboardSection({
       {section === "acara-saya" && (
         <section className="mt-6 grid gap-4 min-[901px]:grid-cols-[1fr_280px]">
           <div className="grid gap-3">
+            <h2 className="text-[13px] font-bold text-navy">Pesanan paket dari vendor</h2>
+            {packageOrdersLoading && <p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat pesanan…</p>}
+            {!packageOrdersLoading && packageOrders.length === 0 && <p className="rounded-[12px] border border-dashed border-line bg-white p-5 text-[10px] text-muted">Belum ada permintaan paket. Pesanan yang Anda kirim akan tampil di sini.</p>}
+            {packageOrders.filter((order) => matches(order.eventName, order.packageName, order.vendorProfile.businessName, order.location)).map((order) => {
+              const status = order.status === "PENDING" ? "Menunggu" : order.status === "ACCEPTED" ? "Diterima" : "Ditolak";
+              const eventDate = new Date(`${order.eventDate}T12:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+              return (
+                <article key={order.id} className="rounded-[12px] border border-line bg-white p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3"><div><Status label={status} /><h3 className="mt-3 text-[14px] font-bold text-navy">{order.eventName}</h3><p className="mt-1 text-[9px] text-muted">{order.packageName} · {order.eventType}</p></div><strong className="text-[12px] text-navy">Rp{order.packagePrice.toLocaleString("id-ID")}</strong></div>
+                  <div className="mt-4 grid gap-2 text-[9px] text-muted sm:grid-cols-2"><p>Vendor: <strong className="text-navy">{order.vendorProfile.businessName}</strong></p><p>Tanggal: <strong className="text-navy">{eventDate}</strong></p><p>Lokasi: <strong className="text-navy">{order.location}</strong></p><p>Tamu: <strong className="text-navy">{order.guestCount} orang</strong></p></div>
+                  <p className="mt-4 border-t border-line pt-3 text-[9px] text-muted">{order.status === "PENDING" ? "Menunggu vendor meninjau permintaan. Belum ada pembayaran." : order.status === "ACCEPTED" ? "Vendor menerima permintaan. Rincian pembayaran dapat dibahas langsung." : "Vendor menolak permintaan ini. Belum ada pembayaran."}</p>
+                </article>
+              );
+            })}
             {[
               ["Wedding Yani & Partner", "20 Desember 2026", "Yogyakarta", "62%", "Aktif"],
               ["Corporate Gathering", "12 Februari 2027", "Jakarta", "18%", "Draf"],
