@@ -10,44 +10,31 @@ interface RoleSelectorProps {
 
 export function RoleSelector({ onSelect }: RoleSelectorProps) {
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-[16px] font-semibold text-navy">Pilih Jenis Akun</h2>
-        <p className="text-[12px] text-muted">
-          Pilih salah satu peran di bawah ini untuk menampilkan formulir pendaftaran yang sesuai.
-        </p>
-      </div>
-
-      <div className="grid gap-3">
-        {ROLE_CARDS.map(({ role, label, subtitle, description, Icon }) => (
-          <button
-            key={role}
-            type="button"
-            onClick={() => onSelect(role)}
-            className="group flex w-full items-center justify-between gap-4 rounded-[16px] border border-line bg-white p-4 text-left transition hover:border-electric hover:bg-[#f5f8ff] hover:shadow-[0_10px_28px_rgb(0_81_213_/_8%)]"
-          >
-            <div className="flex items-start gap-3.5">
-              <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#edf3ff] text-electric transition group-hover:bg-electric group-hover:text-white">
-                <Icon size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-bold text-navy">{label}</span>
-                  <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-muted">
-                    {subtitle}
-                  </span>
-                </div>
-                <p className="mt-1 text-[12px] leading-relaxed text-muted">{description}</p>
-              </div>
+    <fieldset className="grid gap-2">
+      <legend className="mb-1.5 text-[11px] font-medium text-[#383838]">Jenis akun</legend>
+      {ROLE_CARDS.map(({ role, label, description, Icon }) => (
+        <button
+          key={role}
+          type="button"
+          onClick={() => onSelect(role)}
+          className="group flex min-h-[58px] w-full items-center justify-between gap-4 border border-[#d4d4d4] bg-white px-3 py-2.5 text-left transition-colors hover:border-[#888] hover:bg-[#f8f8f8]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center border border-line text-navy">
+              <Icon size={16} aria-hidden="true" />
+            </span>
+            <div>
+              <span className="text-[12px] font-semibold text-navy">{label}</span>
+              <p className="mt-0.5 text-[11px] leading-[1.5] text-[#4c4c4c]">{description}</p>
             </div>
-            <ArrowRight
-              size={18}
-              className="shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-electric"
-              aria-hidden="true"
-            />
-          </button>
-        ))}
-      </div>
-    </div>
+          </div>
+          <ArrowRight
+            size={16}
+            className="shrink-0 text-[#777] transition group-hover:translate-x-0.5 group-hover:text-electric"
+            aria-hidden="true"
+          />
+        </button>
+      ))}
+    </fieldset>
   );
 }

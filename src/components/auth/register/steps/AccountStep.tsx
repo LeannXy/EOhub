@@ -2,7 +2,7 @@
 
 import { ArrowRight } from 'lucide-react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
-import { fieldInputClass } from '../constants';
+import { fieldInputClass, registerPrimaryButtonClass } from '../constants';
 
 export interface AccountStepValues {
   username: string;
@@ -26,15 +26,13 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[12px] border border-line bg-canvas px-4 py-3 text-center text-[12px] text-muted">
-        <p className="font-semibold text-navy">Tentang Akun Penanggung Jawab</p>
-        <p className="mt-0.5">
-          Lengkapi informasi akun yang valid untuk kebutuhan verifikasi dan akses portal Anda.
-        </p>
+      <div>
+        <h2 className="text-[13px] font-semibold text-navy">Akun penanggung jawab</h2>
       </div>
 
-      <AuthField label="Nama Anda *" hint="Nama lengkap">
+      <AuthField label="Nama Anda *" htmlFor="register-name">
         <AuthInput
+          id="register-name"
           type="text"
           name="username"
           required
@@ -50,18 +48,19 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         )}
       </AuthField>
 
-      <AuthField label="Nomor Ponsel *" hint="Aktif WhatsApp">
+      <AuthField label="Nomor Ponsel *" htmlFor="register-phone">
         <div
-          className={`flex h-12 overflow-hidden rounded-[12px] border bg-white transition focus-within:ring-2 ${
+          className={`flex h-[39px] overflow-hidden rounded-[4px] border bg-white transition focus-within:ring-2 ${
             fieldErrors.phone
               ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-200'
-              : 'border-[#cfd5df] focus-within:border-electric focus-within:ring-electric/15'
+              : 'border-[#d4d4d4] focus-within:border-[#888] focus-within:ring-0'
           }`}
         >
-          <span className="flex items-center border-r border-line bg-canvas px-3 text-[12px] font-semibold text-muted">
+          <span className="flex items-center border-r border-line bg-[#f7f7f7] px-3 text-[11px] font-medium text-[#4c4c4c]">
             +62
           </span>
           <input
+            id="register-phone"
             type="tel"
             name="phone"
             inputMode="tel"
@@ -70,7 +69,8 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
             value={values.phone}
             onChange={(e) => onChange('phone', e.target.value)}
             placeholder="81234567890"
-            className="w-full bg-transparent px-3.5 text-[13px] text-navy outline-none placeholder:text-[#9aa1ad]"
+            aria-invalid={Boolean(fieldErrors.phone)}
+            className="w-full bg-transparent px-3 text-[12px] text-navy outline-none placeholder:text-[#9aa1ad]"
           />
         </div>
         {fieldErrors.phone && (
@@ -80,7 +80,7 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
 
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="text-[12px] font-semibold text-navy">
+          <label htmlFor="register-business-phone" className="text-[12px] font-semibold text-navy">
             Nomor Telepon Perusahaan
           </label>
           <button
@@ -96,16 +96,17 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
           </button>
         </div>
         <div
-          className={`flex h-12 overflow-hidden rounded-[12px] border bg-white transition focus-within:ring-2 ${
+          className={`flex h-[39px] overflow-hidden rounded-[4px] border bg-white transition focus-within:ring-2 ${
             fieldErrors.businessPhone
               ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-200'
-              : 'border-[#cfd5df] focus-within:border-electric focus-within:ring-electric/15'
+              : 'border-[#d4d4d4] focus-within:border-[#888] focus-within:ring-0'
           }`}
         >
-          <span className="flex items-center border-r border-line bg-canvas px-3 text-[12px] font-semibold text-muted">
+          <span className="flex items-center border-r border-line bg-[#f7f7f7] px-3 text-[11px] font-medium text-[#4c4c4c]">
             +62
           </span>
           <input
+            id="register-business-phone"
             type="tel"
             name="businessPhone"
             inputMode="tel"
@@ -114,7 +115,8 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
             value={effectiveBusinessPhone}
             onChange={(e) => onChange('businessPhone', e.target.value)}
             placeholder="Masukkan nomor telepon perusahaan"
-            className="w-full bg-transparent px-3.5 text-[13px] text-navy outline-none placeholder:text-[#9aa1ad] disabled:cursor-not-allowed disabled:bg-canvas/70 disabled:text-muted"
+            aria-invalid={Boolean(fieldErrors.businessPhone)}
+            className="w-full bg-transparent px-3 text-[12px] text-navy outline-none placeholder:text-[#9aa1ad] disabled:cursor-not-allowed disabled:bg-canvas/70 disabled:text-muted"
           />
         </div>
         {fieldErrors.businessPhone && (
@@ -122,8 +124,9 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         )}
       </div>
 
-      <AuthField label="Alamat Email *">
+      <AuthField label="Alamat Email *" htmlFor="register-email">
         <AuthInput
+          id="register-email"
           type="email"
           name="email"
           required
@@ -139,15 +142,17 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         )}
       </AuthField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-[10px] lg:grid-cols-2">
         <div>
           <PasswordInput
             label="Kata Sandi *"
+            aria-invalid={Boolean(fieldErrors.password)}
             value={values.password}
             onChange={(val) => onChange('password', val)}
             placeholder="Minimal 6 karakter"
             autoComplete="new-password"
             required
+            className={fieldInputClass(fieldErrors.password)}
           />
           {fieldErrors.password && (
             <p className="mt-1.5 text-[11px] font-medium text-red-600">{fieldErrors.password}</p>
@@ -157,11 +162,13 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         <div>
           <PasswordInput
             label="Konfirmasi Kata Sandi *"
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
             value={values.confirmPassword}
             onChange={(val) => onChange('confirmPassword', val)}
             placeholder="Ulangi kata sandi"
             autoComplete="new-password"
             required
+            className={fieldInputClass(fieldErrors.confirmPassword)}
           />
           {fieldErrors.confirmPassword && (
             <p className="mt-1.5 text-[11px] font-medium text-red-600">
@@ -171,8 +178,8 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         </div>
       </div>
 
-      <div className="pt-2">
-        <AuthButton type="button" onClick={onNext}>
+      <div className="pt-1">
+        <AuthButton type="button" onClick={onNext} className={registerPrimaryButtonClass}>
           Lanjut ke Tentang Bisnis
           <ArrowRight size={16} aria-hidden="true" />
         </AuthButton>
