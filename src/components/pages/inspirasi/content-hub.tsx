@@ -62,16 +62,10 @@ export default function ContentHub() {
           <Container>
             <div className="flex flex-col gap-5 min-[901px]:flex-row min-[901px]:items-end min-[901px]:justify-between">
               <div>
-                <nav className="mb-4 text-[10px] text-muted" aria-label="Breadcrumb">
-                  <Link href="/" className="hover:text-electric">
-                    Beranda
-                  </Link>{" "}
-                  / <span className="font-semibold text-navy">Inspirasi</span>
-                </nav>
-                <h1 className="text-[clamp(32px,5vw,46px)] font-bold leading-[1.12] tracking-[-.05em] text-navy">
+                <h1 className="text-[clamp(32px,5vw,46px)] font-bold leading-[1.12] tracking-tighter text-navy">
                   Event Guide &amp; Inspirasi
                 </h1>
-                <p className="mt-3 max-w-[620px] text-[13px] leading-[1.75] text-muted">
+                <p className="mt-3 max-w-155 text-[13px] leading-[1.75] text-muted">
                   Temukan inspirasi, panduan praktis, dan informasi seputar
                   perencanaan acara untuk membantu setiap momen berjalan lebih
                   baik.
@@ -115,7 +109,7 @@ export default function ContentHub() {
               <div className="mt-5 grid gap-4 min-[901px]:grid-cols-[1.8fr_.7fr]">
                 <Link
                   href={`/inspirasi/${featured.slug}`}
-                  className="group relative min-h-[360px] overflow-hidden rounded-[20px] bg-navy min-[621px]:min-h-[420px]"
+                  className="group relative min-h-90 overflow-hidden rounded-[20px] bg-navy min-[621px]:min-h-105"
                 >
                   <Image
                     src={featured.coverImage}
@@ -125,15 +119,15 @@ export default function ContentHub() {
                     sizes="(max-width: 900px) 100vw, 67vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/35 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-navy/95 via-navy/35 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5 text-white min-[621px]:p-8">
                     <span className="inline-flex rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-semibold text-navy">
                       {featured.category}
                     </span>
-                    <h2 className="mt-4 max-w-[620px] text-[28px] font-bold leading-[1.12] tracking-[-.04em] min-[621px]:text-[38px]">
+                    <h2 className="mt-4 max-w-155 text-[28px] font-bold leading-[1.12] tracking-[-.04em] min-[621px]:text-[38px]">
                       {featured.title}
                     </h2>
-                    <p className="mt-3 max-w-[560px] line-clamp-2 text-[12px] leading-[1.7] text-[#dde3ef]">
+                    <p className="mt-3 max-w-140 line-clamp-2 text-[12px] leading-[1.7] text-[#dde3ef]">
                       {featured.excerpt}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-3 text-[9px] text-[#cbd3e2]">
@@ -196,7 +190,7 @@ export default function ContentHub() {
                   >
                     <Link
                       href={`/inspirasi/${article.slug}`}
-                      className="relative block h-[170px]"
+                      className="relative block h-42.5"
                     >
                       <Image
                         src={article.coverImage}
@@ -270,7 +264,7 @@ export default function ContentHub() {
               <h2 className="text-[20px] font-bold tracking-[-.03em]">
                 Butuh Bantuan Merencanakan Acara?
               </h2>
-              <p className="mt-2 max-w-[480px] text-[11px] leading-[1.7] text-[#cfd6e4]">
+              <p className="mt-2 max-w-120 text-[11px] leading-[1.7] text-[#cfd6e4]">
                 Temukan layanan dan vendor yang sesuai dengan kebutuhan acara
                 Anda.
               </p>

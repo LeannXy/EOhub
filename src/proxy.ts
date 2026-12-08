@@ -14,7 +14,9 @@ export async function proxy(request: NextRequest) {
     if (session) {
       return NextResponse.redirect(new URL(ROLE_DEFAULT_REDIRECT[session.role], request.url));
     }
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (token) clearInvalidSessionCookie(response);
+    return response;
   }
 
   // Match protected role routes
@@ -29,7 +31,9 @@ export async function proxy(request: NextRequest) {
   if (!session) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname);
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    if (token) clearInvalidSessionCookie(response);
+    return response;
   }
 
   if (!matchedRule.allowedRoles.includes(session.role)) {
@@ -38,6 +42,16 @@ export async function proxy(request: NextRequest) {
   }
 
   return NextResponse.next();
+}
+
+function clearInvalidSessionCookie(response: NextResponse) {
+  response.cookies.set(SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  });
 }
 
 export const config = {

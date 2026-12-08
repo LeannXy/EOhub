@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -23,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { logoutAndRedirect } from "@/components/auth/logout";
 import { getInitials } from "@/types/auth";
 import {
   initialPackageComponents,
@@ -108,7 +108,6 @@ export default function PartnerWorkspace({
 }: {
   activeSection: ActiveSection;
 }) {
-  const router = useRouter();
   const { requests, setRequests, transactions, setTransactions, account, setAccount } =
     usePartnerState();
   const [components, setComponents] = useState(initialPackageComponents);
@@ -188,9 +187,7 @@ export default function PartnerWorkspace({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      await logoutAndRedirect();
     } finally {
       setLoggingOut(false);
     }

@@ -9,7 +9,10 @@ import {
   isValidWebsiteUrl,
   normalizeWebsiteUrl,
 } from '@/validations/auth.validation';
-import { BUSINESS_STEP_LABELS, formatPhoneWith62 } from './constants';
+import {
+  BUSINESS_STEP_LABELS,
+  formatPhoneWith62,
+} from './constants';
 import { TermsDialog } from './TermsDialog';
 import { AccountStep, type AccountStepValues } from './steps/AccountStep';
 import { BusinessStep, type BusinessStepValues } from './steps/BusinessStep';
@@ -35,6 +38,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
   const [business, setBusiness] = useState<BusinessStepValues>({
     businessCategory: '',
     customCategory: '',
+    includedServices: [],
     businessName: '',
     country: 'Indonesia',
     city: '',
@@ -122,9 +126,12 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
   function validateStep2(): boolean {
     const errors: Record<string, string> = {};
     if (!business.businessCategory) {
-      errors.businessCategory = 'Kategori bisnis wajib dipilih.';
+      errors.businessCategory = 'Kategori utama wajib dipilih.';
     } else if (business.businessCategory === 'Lainnya' && business.customCategory.trim().length < 2) {
       errors.customCategory = 'Mohon tuliskan nama kategori bisnis Anda.';
+    }
+    if (role === 'VENDOR' && business.includedServices.length === 0) {
+      errors.includedServices = 'Pilih setidaknya satu layanan yang tersedia dalam usaha Anda.';
     }
     if (business.businessName.trim().length < 2) {
       errors.businessName = 'Nama bisnis minimal 2 karakter.';
@@ -203,6 +210,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
           businessProfile: {
             businessName: business.businessName.trim(),
             businessCategory: business.businessCategory,
+            includedServices: role === 'VENDOR' ? business.includedServices : [],
             customCategory:
               business.businessCategory === 'Lainnya'
                 ? business.customCategory.trim() || undefined
@@ -244,18 +252,14 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
 
   return (
     <>
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="space-y-5 rounded-[18px] border border-line bg-white p-5 shadow-[0_12px_36px_rgb(0_10_36_/_5%)] sm:p-6"
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-line pb-4">
+      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
+        <div className="grid grid-cols-4 gap-1 border-b border-line pb-3">
           {BUSINESS_STEP_LABELS.map((label, idx) => {
-            const stepNumber = (idx + 1) as 1 | 2 | 3;
+            const stepNumber = (idx + 1) as 1 | 2 | 3 | 4;
             const isActive = step === stepNumber;
             const isDone = step > stepNumber;
             return (
-              <div key={label} className="flex flex-1 items-center gap-2">
+              <div key={label} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -265,16 +269,19 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
                       setStep(stepNumber);
                     }
                   }}
-                  className={`flex items-center gap-1.5 text-[12px] font-semibold transition ${
+                  disabled={!isDone && !isActive}
+                  aria-current={isActive ? 'step' : undefined}
+                  aria-label={`Langkah ${stepNumber}: ${label}`}
+                  className={`flex w-full flex-col items-center gap-1 text-[10px] font-medium transition disabled:cursor-default sm:flex-row sm:justify-center sm:text-[11px] ${
                     isActive
                       ? 'text-navy'
                       : isDone
                         ? 'text-electric hover:underline'
-                        : 'text-muted'
+                        : 'text-[#777]'
                   }`}
                 >
                   <span
-                    className={`grid size-5 place-items-center rounded-full text-[11px] ${
+                    className={`grid size-5 shrink-0 place-items-center rounded-full text-[10px] ${
                       isActive
                         ? 'bg-navy text-white'
                         : isDone
@@ -286,9 +293,6 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
                   </span>
                   <span className="whitespace-nowrap">{label}</span>
                 </button>
-                {idx < BUSINESS_STEP_LABELS.length - 1 && (
-                  <div className="h-px flex-1 bg-line" />
-                )}
               </div>
             );
           })}
@@ -297,7 +301,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
         {formError && (
           <p
             role="alert"
-            className="flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3 py-3 text-[12px] text-red-700"
+            className="flex items-start gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2.5 text-[11px] leading-relaxed text-red-700"
           >
             <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
             {formError}
@@ -320,6 +324,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
             values={business}
             fieldErrors={fieldErrors}
             onChange={updateBusiness}
+            showVendorServices={role === 'VENDOR'}
             onBack={() => setStep(1)}
             onNext={() => {
               if (validateStep2()) setStep(3);
@@ -344,6 +349,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
             roleLabel={roleLabel}
             account={account}
             business={business}
+            showVendorServices={role === 'VENDOR'}
             pricing={pricing}
             agreedToTerms={agreedToTerms}
             hasOpenedTerms={hasOpenedTerms}

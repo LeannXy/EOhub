@@ -17,24 +17,13 @@ export default function AuthConsentDialog({
   useEffect(() => {
     if (!open) return;
     function closeWithEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setConfirmed(false);
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", closeWithEscape);
     return () => window.removeEventListener("keydown", closeWithEscape);
   }, [open, onClose]);
 
   if (!open) return null;
-  function closeDialog() {
-    setConfirmed(false);
-    onClose();
-  }
-  function confirmDialog() {
-    setConfirmed(false);
-    onConfirm();
-  }
 
   return (
     <div
@@ -53,7 +42,7 @@ export default function AuthConsentDialog({
           </h2>
           <button
             type="button"
-            onClick={closeDialog}
+            onClick={onClose}
             className="grid size-9 place-items-center rounded-full text-muted hover:bg-canvas hover:text-navy"
             aria-label="Tutup"
           >
@@ -111,10 +100,11 @@ export default function AuthConsentDialog({
               Status Permintaan dan Data
             </h3>
             <p>
-              Semua status login, OTP, registrasi, verifikasi, dan dokumen pada
-              halaman ini merupakan simulasi frontend lokal. Tidak ada akun,
-              transaksi, verifikasi dokumen, email, atau pesan WhatsApp yang
-              benar-benar diproses dari halaman ini.
+              Data akun registrasi tersimpan di sistem. Pendaftaran Vendor dan
+              Partner menunggu persetujuan admin sebelum akun dapat digunakan.
+              Konfirmasi email/OTP/WhatsApp, verifikasi dokumen, dan pembayaran
+              belum terhubung pada prototipe ini; jangan menganggap halaman ini
+              telah mengirim pesan atau memproses pembayaran.
             </p>
           </section>
 
@@ -127,7 +117,7 @@ export default function AuthConsentDialog({
             />
             <span className="text-[12px] font-medium">
               Saya telah membaca Kebijakan Privasi, disclaimer pembayaran,
-              serta catatan keamanan dan status frontend di atas.
+              serta catatan keamanan dan status layanan di atas.
             </span>
           </label>
         </div>
@@ -135,7 +125,7 @@ export default function AuthConsentDialog({
         <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4 min-[621px]:px-6">
           <button
             type="button"
-            onClick={closeDialog}
+            onClick={onClose}
             className="h-11 rounded-[10px] px-4 text-[12px] font-semibold text-muted hover:text-navy"
           >
             Batal
@@ -143,7 +133,7 @@ export default function AuthConsentDialog({
           <button
             type="button"
             disabled={!confirmed}
-            onClick={confirmDialog}
+            onClick={onConfirm}
             className="h-11 rounded-[10px] bg-navy px-5 text-[12px] font-semibold text-white transition hover:bg-[#14213d] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Saya mengonfirmasi

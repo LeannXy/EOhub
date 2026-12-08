@@ -1,12 +1,13 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import {
   useId,
   useState,
   type InputHTMLAttributes,
   type ReactNode,
+  type SelectHTMLAttributes,
 } from "react";
 
 export function AuthLogo({ onDark = false }: { onDark?: boolean }) {
@@ -17,13 +18,23 @@ export function AuthLogo({ onDark = false }: { onDark?: boolean }) {
       aria-label="EOHub, kembali ke beranda"
     >
       <span
-        className={`grid size-9 place-items-center rounded-[10px] text-xs font-bold ${
-          onDark ? "bg-white text-navy" : "bg-navy text-white"
+        className={`grid place-items-center font-bold ${
+          onDark
+            ? "size-7 rounded-[2px] text-[10px] bg-white text-navy"
+            : "size-9 rounded-[10px] text-xs bg-navy text-white"
         }`}
       >
         EO
       </span>
-      <span className="text-xl font-bold tracking-[-.04em]">EOHub</span>
+      <span
+        className={
+          onDark
+            ? "text-[13px] font-medium"
+            : "text-xl font-bold tracking-[-.04em]"
+        }
+      >
+        EOHub
+      </span>
     </Link>
   );
 }
@@ -31,16 +42,20 @@ export function AuthLogo({ onDark = false }: { onDark?: boolean }) {
 export function AuthField({
   label,
   hint,
+  htmlFor,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   hint?: string;
+  htmlFor?: string;
   children: ReactNode;
 }) {
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-3">
-        <label className="text-[12px] font-semibold text-navy">{label}</label>
+        <label htmlFor={htmlFor} className="text-[12px] font-semibold text-navy">
+          {label}
+        </label>
         {hint}
       </div>
       {children}
@@ -60,26 +75,66 @@ export function AuthInput({
   );
 }
 
+export function AuthSelect({
+  className = "",
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select
+        className={`h-12 w-full appearance-none rounded-[12px] border border-[#cfd5df] bg-white px-4 pr-10 text-[13px] text-navy outline-none transition focus:border-electric focus:ring-2 focus:ring-electric/15 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+      />
+    </div>
+  );
+}
+
 export function PasswordInput({
   label,
+  labelIcon,
   value,
   onChange,
   placeholder = "Minimal 8 karakter",
   required = false,
   autoComplete = "current-password",
+  className = "",
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: {
   label: string;
+  labelIcon?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   required?: boolean;
   autoComplete?: string;
+  className?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }) {
   const [visible, setVisible] = useState(false);
   const id = useId();
+  const fieldLabel = labelIcon ? (
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden="true" className="text-muted">
+        {labelIcon}
+      </span>
+      {label}
+    </span>
+  ) : (
+    label
+  );
 
   return (
-    <AuthField label={label}>
+    <AuthField label={fieldLabel} htmlFor={id}>
       <div className="relative">
         <AuthInput
           id={id}
@@ -90,7 +145,9 @@ export function PasswordInput({
           placeholder={placeholder}
           required={required}
           autoComplete={autoComplete}
-          className="pr-12"
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
+          className={`pr-12 ${className}`}
         />
         <button
           type="button"
@@ -115,12 +172,14 @@ export function AuthButton({
   onClick,
   disabled = false,
   variant = "primary",
+  className = "",
 }: {
   children: ReactNode;
   type?: "button" | "submit";
   onClick?: () => void;
   disabled?: boolean;
   variant?: "primary" | "outline";
+  className?: string;
 }) {
   return (
     <button
@@ -131,7 +190,7 @@ export function AuthButton({
         variant === "primary"
           ? "bg-navy text-white hover:bg-[#14213d]"
           : "border border-[#cfd5df] bg-white text-navy hover:border-navy"
-      }`}
+      } ${className}`}
     >
       {children}
     </button>

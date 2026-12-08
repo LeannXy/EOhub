@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -18,8 +20,8 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import PackageOrderInbox from "@/components/user/package-order-inbox";
+import { logoutAndRedirect } from "@/components/auth/logout";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   dashboardSections,
@@ -74,6 +76,19 @@ function Status({ label }: { label: string }) {
   return <span className={`rounded-full px-2 py-1 text-[8px] font-semibold ${statusStyle[label] ?? "bg-canvas text-navy"}`}>{label}</span>;
 }
 
+type ClientPackageOrder = {
+  id: string;
+  packageName: string;
+  packagePrice: number;
+  eventName: string;
+  eventType: string;
+  eventDate: string;
+  location: string;
+  guestCount: number;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  vendorProfile: { businessName: string };
+};
+
 export default function DashboardSection({
   section,
   user,
@@ -83,7 +98,6 @@ export default function DashboardSection({
   user?: AuthUserWithProfile;
   onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [resolved, setResolved] = useState<string[]>([]);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -105,8 +119,25 @@ export default function DashboardSection({
     marketing: false,
     sessionAlerts: true,
   });
+  const [packageOrders, setPackageOrders] = useState<ClientPackageOrder[]>([]);
+  const [packageOrdersLoading, setPackageOrdersLoading] = useState(true);
   const normalizedQuery = query.trim().toLowerCase();
   const matches = (...values: string[]) => values.join(" ").toLowerCase().includes(normalizedQuery);
+
+  useEffect(() => {
+    if (section !== "acara-saya" && section !== "pesan") return;
+    let active = true;
+    fetch("/api/package-orders")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error ?? "Gagal memuat pesanan.");
+        return result.orders as ClientPackageOrder[];
+      })
+      .then((orders) => { if (active) setPackageOrders(orders); })
+      .catch(() => { if (active) setPackageOrders([]); })
+      .finally(() => { if (active) setPackageOrdersLoading(false); });
+    return () => { active = false; };
+  }, [section]);
 
   const joinedAtLabel = user?.createdAt
     ? new Intl.DateTimeFormat("id-ID", {
@@ -152,9 +183,7 @@ export default function DashboardSection({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      await logoutAndRedirect();
     } finally {
       setLoggingOut(false);
     }
@@ -318,6 +347,21 @@ export default function DashboardSection({
       {section === "acara-saya" && (
         <section className="mt-6 grid gap-4 min-[901px]:grid-cols-[1fr_280px]">
           <div className="grid gap-3">
+            <h2 className="text-[13px] font-bold text-navy">Pesanan paket dari vendor</h2>
+            {packageOrdersLoading && <p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat pesanan…</p>}
+            {!packageOrdersLoading && packageOrders.length === 0 && <p className="rounded-[12px] border border-dashed border-line bg-white p-5 text-[10px] text-muted">Belum ada permintaan paket. Pesanan yang Anda kirim akan tampil di sini.</p>}
+            {packageOrders.filter((order) => matches(order.eventName, order.packageName, order.vendorProfile.businessName, order.location)).map((order) => {
+              const status = order.status === "PENDING" ? "Menunggu" : order.status === "ACCEPTED" ? "Diterima" : "Ditolak";
+              const eventDate = new Date(`${order.eventDate}T12:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+              return (
+                <article key={order.id} className="rounded-[12px] border border-line bg-white p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3"><div><Status label={status} /><h3 className="mt-3 text-[14px] font-bold text-navy">{order.eventName}</h3><p className="mt-1 text-[9px] text-muted">{order.packageName} · {order.eventType}</p></div><strong className="text-[12px] text-navy">Rp{order.packagePrice.toLocaleString("id-ID")}</strong></div>
+                  <div className="mt-4 grid gap-2 text-[9px] text-muted sm:grid-cols-2"><p>Vendor: <strong className="text-navy">{order.vendorProfile.businessName}</strong></p><p>Tanggal: <strong className="text-navy">{eventDate}</strong></p><p>Lokasi: <strong className="text-navy">{order.location}</strong></p><p>Tamu: <strong className="text-navy">{order.guestCount} orang</strong></p></div>
+                  <p className="mt-4 border-t border-line pt-3 text-[9px] text-muted">{order.status === "PENDING" ? "Menunggu vendor meninjau permintaan. Belum ada pembayaran." : order.status === "ACCEPTED" ? "Pesanan Anda telah dikonfirmasi oleh vendor. Tidak ada pembayaran yang diproses." : "Pesanan Anda telah ditolak oleh vendor. Tidak ada pembayaran yang diproses."}</p>
+                  <Link href={`/dashboard/pesan?orderId=${encodeURIComponent(order.id)}`} className="mt-3 inline-flex h-9 items-center rounded-[8px] border border-electric px-3 text-[9px] font-semibold text-electric">Chat {order.vendorProfile.businessName}</Link>
+                </article>
+              );
+            })}
             {[
               ["Wedding Yani & Partner", "20 Desember 2026", "Yogyakarta", "62%", "Aktif"],
               ["Corporate Gathering", "12 Februari 2027", "Jakarta", "18%", "Draf"],
@@ -478,21 +522,11 @@ export default function DashboardSection({
       )}
 
       {section === "pesan" && (
-        <section className="mt-6 grid overflow-hidden rounded-[14px] border border-line bg-white min-[621px]:grid-cols-[260px_1fr]">
-          <aside className="border-b border-line p-3 min-[621px]:border-b-0 min-[621px]:border-r">
-            {[
-              ["Bima", "Saya sudah meninjau menu katering.", "12m"],
-              ["Svara Atelier", "Draft dekorasi sudah kami unggah.", "1h"],
-            ].filter((item) => matches(...item)).map(([name, preview, time], index) => (
-              <button key={name} type="button" className={`w-full rounded-[10px] px-3 py-3 text-left ${index === 0 ? "bg-[#edf3ff]" : "hover:bg-canvas"}`}><div className="flex justify-between"><strong className="text-[10px]">{name}</strong><span className="text-[8px] text-muted">{time}</span></div><p className="mt-1 truncate text-[9px] text-muted">{preview}</p></button>
-            ))}
-          </aside>
-          <div className="min-h-[360px] p-5">
-            <div className="flex items-center gap-3 border-b border-line pb-4"><span className="grid size-9 place-items-center rounded-full bg-navy text-[9px] font-bold text-white">BL</span><div><h2 className="text-[11px] font-bold">Bima - Lead Planner</h2><p className="mt-0.5 text-[8px] text-muted">Aktif sekarang</p></div></div>
-            <div className="mt-5 max-w-[320px] rounded-[12px] rounded-tl-none bg-canvas p-4 text-[10px] leading-relaxed">Saya sudah meninjau menu katering. Ada dua opsi yang bisa disesuaikan dengan budget.</div>
-            <div className="mt-6 flex gap-2"><input aria-label="Tulis pesan" placeholder="Tulis pesan..." className="h-10 min-w-0 flex-1 rounded-[9px] border border-line px-3 text-[10px] outline-none focus:border-electric" /><button type="button" aria-label="Kirim pesan" className="grid size-10 place-items-center rounded-[9px] bg-navy text-white"><Send size={14} /></button></div>
-          </div>
-        </section>
+        <div className="mt-6">
+          {packageOrdersLoading
+            ? <p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar vendor…</p>
+            : <Suspense fallback={<p className="rounded-[12px] border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><PackageOrderInbox orders={packageOrders.filter((order) => matches(order.vendorProfile.businessName, order.eventName, order.packageName))} /></Suspense>}
+        </div>
       )}
 
     </div>
