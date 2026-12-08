@@ -27,18 +27,18 @@ export default function MobileNavigation({
         aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
         aria-controls="mobile-menu"
         aria-expanded={isOpen}
-        className="flex min-h-[42px] items-center gap-[10px] text-[13px] font-semibold text-navy"
+        className="flex min-h-[38px] items-center gap-2 text-[12px] font-semibold text-navy"
         onClick={() => setIsOpen((open) => !open)}
       >
         Menu
         {isOpen ? (
-          <X size={22} strokeWidth={2} aria-hidden="true" />
+          <X size={20} strokeWidth={2} aria-hidden="true" />
         ) : (
-          <Menu size={22} strokeWidth={2} aria-hidden="true" />
+          <Menu size={20} strokeWidth={2} aria-hidden="true" />
         )}
       </button>
       <div
-        className="absolute right-0 top-[calc(100%+13px)] w-[min(320px,calc(100vw-32px))] rounded-[14px] bg-white p-4 shadow-[0_18px_35px_rgb(0_10_36_/_14%)]"
+        className="absolute right-0 top-[calc(100%+10px)] w-[min(320px,calc(100vw-32px))] rounded-[12px] border border-line bg-white p-3"
         id="mobile-menu"
         hidden={!isOpen}
       >
@@ -48,7 +48,7 @@ export default function MobileNavigation({
             return (
               <Link
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex min-h-[42px] items-center px-2 text-[13px] font-medium text-[#565d69] hover:text-electric ${isActive ? "text-electric after:absolute after:bottom-[5px] after:left-2 after:h-0.5 after:w-7 after:bg-electric" : ""}`}
+                className={`flex min-h-[40px] items-center px-2 text-[12px] font-medium text-[#565d69] hover:text-electric ${isActive ? "text-electric" : ""}`}
                 href={item.href}
                 key={item.label}
                 onClick={closeMenu}
@@ -58,16 +58,20 @@ export default function MobileNavigation({
             );
           })}
         </nav>
-        <div className="mt-3 grid gap-[13px] text-[13px] font-semibold text-navy">
-          <Link href={accountLink.href} onClick={closeMenu}>
+        <div className="mt-3 grid gap-2 text-[12px] font-semibold text-navy">
+          <Link
+            href={accountLink.href}
+            className="inline-flex min-h-10 items-center justify-center rounded-[9px] border border-[#cbd1db] px-4 transition-colors hover:text-electric"
+            onClick={closeMenu}
+          >
             {accountLink.label}
           </Link>
           <Link
-            href="/planner"
-            className="inline-flex min-h-[46px] items-center justify-center rounded-[10px] bg-navy px-[22px] text-[13px] font-semibold text-white"
+            href="/register"
+            className="inline-flex min-h-10 items-center justify-center rounded-none bg-navy px-4 text-[12px] font-semibold text-white transition-colors"
             onClick={closeMenu}
           >
-            Rencanakan Acara
+            Daftar
           </Link>
         </div>
       </div>

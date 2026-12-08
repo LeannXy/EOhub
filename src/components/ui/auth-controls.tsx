@@ -17,13 +17,23 @@ export function AuthLogo({ onDark = false }: { onDark?: boolean }) {
       aria-label="EOHub, kembali ke beranda"
     >
       <span
-        className={`grid size-9 place-items-center rounded-[10px] text-xs font-bold ${
-          onDark ? "bg-white text-navy" : "bg-navy text-white"
+        className={`grid place-items-center font-bold ${
+          onDark
+            ? "size-7 rounded-[2px] text-[10px] bg-white text-navy"
+            : "size-9 rounded-[10px] text-xs bg-navy text-white"
         }`}
       >
         EO
       </span>
-      <span className="text-xl font-bold tracking-[-.04em]">EOHub</span>
+      <span
+        className={
+          onDark
+            ? "text-[13px] font-medium"
+            : "text-xl font-bold tracking-[-.04em]"
+        }
+      >
+        EOHub
+      </span>
     </Link>
   );
 }
@@ -67,6 +77,7 @@ export function PasswordInput({
   placeholder = "Minimal 8 karakter",
   required = false,
   autoComplete = "current-password",
+  className = "",
 }: {
   label: string;
   value: string;
@@ -74,6 +85,7 @@ export function PasswordInput({
   placeholder?: string;
   required?: boolean;
   autoComplete?: string;
+  className?: string;
 }) {
   const [visible, setVisible] = useState(false);
   const id = useId();
@@ -90,7 +102,7 @@ export function PasswordInput({
           placeholder={placeholder}
           required={required}
           autoComplete={autoComplete}
-          className="pr-12"
+          className={`pr-12 ${className}`}
         />
         <button
           type="button"
@@ -115,12 +127,14 @@ export function AuthButton({
   onClick,
   disabled = false,
   variant = "primary",
+  className = "",
 }: {
   children: ReactNode;
   type?: "button" | "submit";
   onClick?: () => void;
   disabled?: boolean;
   variant?: "primary" | "outline";
+  className?: string;
 }) {
   return (
     <button
@@ -131,7 +145,7 @@ export function AuthButton({
         variant === "primary"
           ? "bg-navy text-white hover:bg-[#14213d]"
           : "border border-[#cfd5df] bg-white text-navy hover:border-navy"
-      }`}
+      } ${className}`}
     >
       {children}
     </button>

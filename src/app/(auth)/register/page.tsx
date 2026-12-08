@@ -1,11 +1,35 @@
-import type { Metadata } from "next";
-import AuthRegisterPage from "@/components/shared/auth-register-page";
+'use client';
 
-export const metadata: Metadata = {
-  title: "Buat Akun - EOHub",
-  description: "Pilih jenis akun EOHub yang ingin dibuat.",
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { RegisterView } from '@/components/auth/register/RegisterView';
+import type { RegisterableRole } from '@/types/auth';
+
+const ROLE_PARAM_MAP: Record<string, RegisterableRole> = {
+  client: 'USER',
+  user: 'USER',
+  partner: 'PARTNER',
+  vendor: 'VENDOR',
 };
 
-export default function Page() {
-  return <AuthRegisterPage />;
+function RegisterWithQuery() {
+  const searchParams = useSearchParams();
+  const roleParam = searchParams.get('role')?.toLowerCase() ?? '';
+  const initialRole = ROLE_PARAM_MAP[roleParam] ?? null;
+
+  return <RegisterView key={initialRole ?? 'chooser'} initialRole={initialRole} />;
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-canvas font-eohub text-sm text-muted">
+          Memuat...
+        </main>
+      }
+    >
+      <RegisterWithQuery />
+    </Suspense>
+  );
 }
