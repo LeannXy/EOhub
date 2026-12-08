@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BookingFlow from "@/components/pages/packages/booking-flow";
 import { catalogPackages } from "@/components/pages/packages/catalog-data";
 import SiteLayout from "@/components/site/site-layout";
+import { getCatalogPackage } from "@/server/lib/public-package-catalog";
 
 export function generateStaticParams() {
   return catalogPackages.map((item) => ({ slug: item.slug }));
@@ -19,7 +20,7 @@ async function BookingRoute({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = catalogPackages.find((packageItem) => packageItem.slug === slug);
+  const item = await getCatalogPackage(slug);
   if (!item) notFound();
 
   return (

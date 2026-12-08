@@ -2,7 +2,11 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AuthButton } from '@/components/ui/auth-controls';
-import { formatPhoneWith62 } from '../constants';
+import {
+  formatPhoneWith62,
+  registerButtonClass,
+  registerPrimaryButtonClass,
+} from '../constants';
 import type { AccountStepValues } from './AccountStep';
 import type { BusinessStepValues } from './BusinessStep';
 import type { PricingStepValues } from './PricingStep';
@@ -56,9 +60,11 @@ export function SummaryStep({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-[12px] border border-line bg-canvas px-4 py-3 text-center text-[12px] text-muted">
-        <p className="font-semibold text-navy">Ringkasan Data Pendaftaran ({roleLabel})</p>
-        <p className="mt-0.5">Pastikan seluruh informasi sudah benar sebelum mengirimkan data.</p>
+      <div>
+        <h2 className="text-[13px] font-semibold text-navy">Tinjau pendaftaran {roleLabel}</h2>
+        <p className="mt-0.5 text-[11px] leading-[1.5] text-[#4c4c4c]">
+          Pastikan data sudah benar sebelum dikirim.
+        </p>
       </div>
 
       <div className="divide-y divide-line rounded-[14px] border border-line bg-white p-4 text-[12px]">
@@ -178,11 +184,16 @@ export function SummaryStep({
       </div>
 
       <div className="grid grid-cols-2 gap-3 pt-1">
-        <AuthButton type="button" variant="outline" onClick={onBack}>
+        <AuthButton
+          type="button"
+          variant="outline"
+          onClick={onBack}
+          className={registerButtonClass}
+        >
           <ArrowLeft size={16} aria-hidden="true" />
           Sebelumnya
         </AuthButton>
-        <AuthButton type="submit" disabled={loading}>
+        <AuthButton type="submit" disabled={loading} className={registerPrimaryButtonClass}>
           {loading ? 'Mendaftarkan...' : 'Daftarkan Saya!'}
           <ArrowRight size={16} aria-hidden="true" />
         </AuthButton>

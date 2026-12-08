@@ -14,6 +14,7 @@ type PackageDraft = {
   category: string;
   description: string;
   price: string;
+  capacity: string;
   contents: string[];
   thumbnailUrl: string;
   supportingImageUrls: string[];
@@ -25,6 +26,7 @@ const emptyDraft: PackageDraft = {
   category: "",
   description: "",
   price: "",
+  capacity: "",
   contents: [],
   thumbnailUrl: "",
   supportingImageUrls: [],
@@ -41,6 +43,7 @@ function draftFromPackage(item: VendorPackageRecord): PackageDraft {
     category: item.category,
     description: item.description,
     price: String(item.price),
+    capacity: item.capacity > 0 ? String(item.capacity) : "",
     contents: item.contents,
     thumbnailUrl: item.thumbnailUrl ?? "",
     supportingImageUrls: item.supportingImageUrls,
@@ -132,12 +135,16 @@ export default function VendorPackageManager({ query }: { query: string }) {
     event.preventDefault();
     setError("");
     setNotice("");
-    if (!draft.name.trim() || !draft.category.trim() || draft.price === "" || (!draft.thumbnailUrl && !thumbnailFile)) {
-      setError("Lengkapi nama, kategori, harga, dan pilih foto thumbnail dari perangkat.");
+    if (!draft.name.trim() || !draft.category.trim() || draft.price === "" || draft.capacity === "" || (!draft.thumbnailUrl && !thumbnailFile)) {
+      setError("Lengkapi nama, kategori, harga, kapasitas, dan pilih foto thumbnail dari perangkat.");
       return;
     }
     if (!Number.isSafeInteger(Number(draft.price)) || Number(draft.price) < 0) {
       setError("Harga harus berupa angka rupiah yang valid.");
+      return;
+    }
+    if (!Number.isSafeInteger(Number(draft.capacity)) || Number(draft.capacity) < 1) {
+      setError("Kapasitas tamu harus berupa bilangan bulat minimal 1.");
       return;
     }
     if (draft.supportingImageUrls.length + supportingFiles.length > IMAGE_LIMIT) {
@@ -150,8 +157,9 @@ export default function VendorPackageManager({ query }: { query: string }) {
       category: draft.category.trim(),
       description: draft.description.trim(),
       price: Number(draft.price),
+      capacity: Number(draft.capacity),
       contents: draft.contents,
-        thumbnailUrl: draft.thumbnailUrl || null,
+      thumbnailUrl: draft.thumbnailUrl || null,
       supportingImageUrls: draft.supportingImageUrls,
       isActive: draft.isActive,
     };
@@ -244,6 +252,7 @@ export default function VendorPackageManager({ query }: { query: string }) {
                 </div>
                 <p className="mt-1 text-[9px] text-muted">{item.category} · {item.contents.length} item paket · {item.supportingImageUrls.length} foto pendukung</p>
                 {item.description && <p className="mt-2 line-clamp-2 text-[9px] text-muted">{item.description}</p>}
+                <p className="mt-2 text-[9px] text-muted">Kapasitas: {item.capacity > 0 ? `${item.capacity.toLocaleString("id-ID")} tamu` : "Belum diatur"}</p>
                 <p className="mt-2 text-[11px] font-bold">{formatPrice(item.price)}</p>
               </div>
               <div className="flex gap-2">
@@ -265,7 +274,7 @@ export default function VendorPackageManager({ query }: { query: string }) {
             <form className="mt-5 grid gap-4" onSubmit={savePackage}>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-2 text-[10px] font-semibold">Nama paket<input required maxLength={100} value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} placeholder="Contoh: Wedding Intimate 100 pax" className={inputClass} /></label>
-                <label className="grid gap-2 text-[10px] font-semibold">Kategori paket<input required list="vendor-package-categories" maxLength={80} value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))} placeholder="Contoh: Catering, Fotografi, Venue" className={inputClass} /><datalist id="vendor-package-categories">{BUSINESS_CATEGORIES.map((category) => <option key={category} value={category} />)}<option value="Lainnya" /></datalist></label>
+                <label className="grid gap-2 text-[10px] font-semibold">Kategori paket<select required value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))} className={`${inputClass} cursor-pointer`}><option value="" disabled>Pilih kategori paket</option>{draft.category && !BUSINESS_CATEGORIES.includes(draft.category as (typeof BUSINESS_CATEGORIES)[number]) && <option value={draft.category}>{draft.category} (tersimpan)</option>}{BUSINESS_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
               </div>
 
               <fieldset className="grid gap-2">
@@ -277,6 +286,7 @@ export default function VendorPackageManager({ query }: { query: string }) {
 
               <label className="grid gap-2 text-[10px] font-semibold">Deskripsi<textarea rows={3} maxLength={2000} value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} placeholder="Jelaskan detail, keunggulan, atau ketentuan paket..." className={areaClass} /></label>
               <label className="grid gap-2 text-[10px] font-semibold">Harga paket (Rp)<input required type="number" min="0" step="1000" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} placeholder="Contoh: 15000000" className={inputClass} /></label>
+              <label className="grid gap-2 text-[10px] font-semibold">Kapasitas tamu<input required type="number" min="1" max="2147483647" step="1" value={draft.capacity ?? ""} onChange={(event) => setDraft((current) => ({ ...current, capacity: event.target.value }))} placeholder="Contoh: 100" className={inputClass} /><span className="text-[8px] font-normal text-muted">Batas maksimal tamu yang dapat dilayani paket ini.</span></label>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid content-start gap-2">
