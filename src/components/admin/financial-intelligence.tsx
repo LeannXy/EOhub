@@ -53,8 +53,8 @@ export default function FinancialIntelligence({
         : "text-[#9ce0b5]";
 
   return (
-    <aside className="relative flex flex-col overflow-hidden rounded-[24px] bg-[#0e1b35] text-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
-      <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-[#0051d5]/20 blur-3xl" />
+    <aside className="relative flex flex-col overflow-hidden rounded-3xl bg-[#0e1b35] text-white shadow-sm 2xl:min-h-[calc(100vh-250px)]">
+      <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-electric/20 blur-3xl" />
       <div className="relative border-b border-white/10 p-6">
         <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
           <BarChart3 size={17} aria-hidden="true" />
@@ -77,7 +77,7 @@ export default function FinancialIntelligence({
             className="mt-4 h-1.5 overflow-hidden rounded-full bg-black/25"
           >
             <div
-              className="h-full rounded-full bg-[#f8bd45] transition-[width]"
+              className="h-full rounded-full bg-gold transition-[width]"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -87,7 +87,7 @@ export default function FinancialIntelligence({
             </span>
             <span
               className={
-                budgetRemaining < 0 ? "font-semibold text-[#ffb4a9]" : "text-[#f8bd45]"
+                budgetRemaining < 0 ? "font-semibold text-[#ffb4a9]" : "text-gold"
               }
             >
               {budgetRemaining < 0 ? "Lewat " : "Sisa "}
@@ -145,7 +145,7 @@ export default function FinancialIntelligence({
             aria-pressed={proposalMode === "Hemat"}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors ${
               proposalMode === "Hemat"
-                ? "border-[#f8bd45] bg-[#f8bd45]/15 text-[#ffdea7]"
+                ? "border-gold bg-gold/15 text-[#ffdea7]"
                 : "border-white/15 bg-white/5 text-white hover:bg-white/10"
             }`}
           >
@@ -157,7 +157,7 @@ export default function FinancialIntelligence({
             aria-pressed={proposalMode === "Rekomendasi"}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors ${
               proposalMode === "Rekomendasi"
-                ? "border-[#f8bd45] bg-[#f8bd45]/15 text-[#ffdea7]"
+                ? "border-gold bg-gold/15 text-[#ffdea7]"
                 : "border-white/15 bg-white/5 text-white hover:bg-white/10"
             }`}
           >
@@ -167,7 +167,7 @@ export default function FinancialIntelligence({
         <button
           type="button"
           onClick={onGenerateProposal}
-          className="w-full rounded-xl bg-[#0051d5] px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#003ea7]"
+          className="w-full rounded-xl bg-electric px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#003ea7]"
         >
           Buat pratinjau proposal
         </button>
