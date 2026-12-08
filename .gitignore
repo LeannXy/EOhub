@@ -45,3 +45,4 @@ next-env.d.ts
 progress.md
 progress_step.md
 
+/src/generated/prisma
