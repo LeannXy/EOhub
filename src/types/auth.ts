@@ -129,6 +129,7 @@ export function getInitials(label: string, fallback = 'EO'): string {
 
 export interface AuthUserRecord extends AuthUser {
   passwordHash: string;
+  businessProfile?: Pick<BusinessProfileSummary, 'verificationStatus'> | null;
 }
 
 export interface SessionPayload {

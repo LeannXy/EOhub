@@ -111,10 +111,11 @@ export default function AuthConsentDialog({
               Status Permintaan dan Data
             </h3>
             <p>
-              Semua status login, OTP, registrasi, verifikasi, dan dokumen pada
-              halaman ini merupakan simulasi frontend lokal. Tidak ada akun,
-              transaksi, verifikasi dokumen, email, atau pesan WhatsApp yang
-              benar-benar diproses dari halaman ini.
+              Data akun registrasi tersimpan di sistem. Pendaftaran Vendor dan
+              Partner menunggu persetujuan admin sebelum akun dapat digunakan.
+              Konfirmasi email/OTP/WhatsApp, verifikasi dokumen, dan pembayaran
+              belum terhubung pada prototipe ini; jangan menganggap halaman ini
+              telah mengirim pesan atau memproses pembayaran.
             </p>
           </section>
 
@@ -127,7 +128,7 @@ export default function AuthConsentDialog({
             />
             <span className="text-[12px] font-medium">
               Saya telah membaca Kebijakan Privasi, disclaimer pembayaran,
-              serta catatan keamanan dan status frontend di atas.
+              serta catatan keamanan dan status layanan di atas.
             </span>
           </label>
         </div>
