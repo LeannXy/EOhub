@@ -33,7 +33,7 @@ const navigation: {
     href: "/admin/events/gala-dinner-2024/package-builder",
     icon: CalendarDays,
   },
-  { label: "Vendors", href: "/admin/vendors", icon: Store },
+  { label: "Vendor & Partner", href: "/admin/vendors", icon: Store },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
 ];
 
