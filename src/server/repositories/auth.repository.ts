@@ -60,6 +60,7 @@ function mapUserWithProfile(
           businessName: row.businessProfile.businessName,
           businessCategory: row.businessProfile.businessCategory,
           customCategory: row.businessProfile.customCategory,
+          includedServices: row.businessProfile.includedServices,
           businessPhone: row.businessProfile.businessPhone,
           country: row.businessProfile.country,
           city: row.businessProfile.city,
@@ -152,6 +153,7 @@ class PrismaAuthRepository implements IAuthRepository {
                   businessName: input.businessProfile.businessName,
                   businessCategory: input.businessProfile.businessCategory,
                   customCategory: input.businessProfile.customCategory,
+                  includedServices: input.businessProfile.includedServices ?? [],
                   businessPhone: input.businessProfile.businessPhone,
                   country: input.businessProfile.country,
                   city: input.businessProfile.city,
@@ -202,6 +204,9 @@ class PrismaAuthRepository implements IAuthRepository {
                     : {}),
                   ...(input.businessProfile.customCategory !== undefined
                     ? { customCategory: input.businessProfile.customCategory }
+                    : {}),
+                  ...(input.businessProfile.includedServices !== undefined
+                    ? { includedServices: input.businessProfile.includedServices }
                     : {}),
                   ...(input.businessProfile.businessPhone !== undefined
                     ? { businessPhone: input.businessProfile.businessPhone }

@@ -9,10 +9,12 @@ import {
   registerButtonClass,
   selectInputClass,
 } from '../constants';
+import { VENDOR_SERVICE_OPTIONS } from '@/types/vendor-services';
 
 export interface BusinessStepValues {
   businessCategory: string;
   customCategory: string;
+  includedServices: string[];
   businessName: string;
   country: string;
   city: string;
@@ -28,6 +30,7 @@ interface BusinessStepProps {
   onChange: <K extends keyof BusinessStepValues>(key: K, value: BusinessStepValues[K]) => void;
   onBack: () => void;
   onNext: () => void;
+  showVendorServices: boolean;
 }
 
 export function BusinessStep({
@@ -36,6 +39,7 @@ export function BusinessStep({
   onChange,
   onBack,
   onNext,
+  showVendorServices,
 }: BusinessStepProps) {
   return (
     <div className="space-y-4">
@@ -46,7 +50,7 @@ export function BusinessStep({
         </p>
       </div>
 
-      <AuthField label="Kategori Bisnis *" htmlFor="register-business-category">
+      <AuthField label="Kategori Utama *" htmlFor="register-business-category">
         <AuthSelect
           id="register-business-category"
           name="businessCategory"
@@ -61,7 +65,7 @@ export function BusinessStep({
           aria-invalid={Boolean(fieldErrors.businessCategory)}
           className={selectInputClass(fieldErrors.businessCategory)}
         >
-          <option value="">Pilih kategori</option>
+          <option value="">Pilih kategori utama</option>
           {BUSINESS_CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {category}
@@ -72,6 +76,40 @@ export function BusinessStep({
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.businessCategory}</p>
         )}
       </AuthField>
+
+      {showVendorServices && (
+        <fieldset className="space-y-2 rounded-[10px] border border-line bg-white p-3">
+          <legend className="px-1 text-[11px] font-semibold text-navy">
+            Cakupan usaha *
+          </legend>
+          <p className="text-[10px] leading-relaxed text-muted">
+            Centang semua layanan yang tersedia dalam usaha Anda.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {VENDOR_SERVICE_OPTIONS.map((service) => (
+              <label key={service} className="flex cursor-pointer items-start gap-2 rounded-md bg-canvas/70 px-2.5 py-2 text-[10px] text-navy">
+                <input
+                  type="checkbox"
+                  checked={values.includedServices.includes(service)}
+                  onChange={(event) => {
+                    const next = event.target.checked
+                      ? [...values.includedServices, service]
+                      : values.includedServices.filter((item) => item !== service);
+                    onChange('includedServices', next);
+                  }}
+                  className="mt-0.5 size-3.5 shrink-0 accent-electric"
+                />
+                {service}
+              </label>
+            ))}
+          </div>
+          {fieldErrors.includedServices && (
+            <p role="alert" className="text-[11px] font-medium text-red-600">
+              {fieldErrors.includedServices}
+            </p>
+          )}
+        </fieldset>
+      )}
 
       {values.businessCategory === 'Lainnya' && (
         <AuthField label="Nama Kategori Lainnya *" htmlFor="register-custom-category">

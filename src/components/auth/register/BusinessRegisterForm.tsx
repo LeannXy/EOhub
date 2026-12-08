@@ -38,6 +38,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
   const [business, setBusiness] = useState<BusinessStepValues>({
     businessCategory: '',
     customCategory: '',
+    includedServices: [],
     businessName: '',
     country: 'Indonesia',
     city: '',
@@ -125,9 +126,12 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
   function validateStep2(): boolean {
     const errors: Record<string, string> = {};
     if (!business.businessCategory) {
-      errors.businessCategory = 'Kategori bisnis wajib dipilih.';
+      errors.businessCategory = 'Kategori utama wajib dipilih.';
     } else if (business.businessCategory === 'Lainnya' && business.customCategory.trim().length < 2) {
       errors.customCategory = 'Mohon tuliskan nama kategori bisnis Anda.';
+    }
+    if (role === 'VENDOR' && business.includedServices.length === 0) {
+      errors.includedServices = 'Pilih setidaknya satu layanan yang tersedia dalam usaha Anda.';
     }
     if (business.businessName.trim().length < 2) {
       errors.businessName = 'Nama bisnis minimal 2 karakter.';
@@ -206,6 +210,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
           businessProfile: {
             businessName: business.businessName.trim(),
             businessCategory: business.businessCategory,
+            includedServices: role === 'VENDOR' ? business.includedServices : [],
             customCategory:
               business.businessCategory === 'Lainnya'
                 ? business.customCategory.trim() || undefined
@@ -319,6 +324,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
             values={business}
             fieldErrors={fieldErrors}
             onChange={updateBusiness}
+            showVendorServices={role === 'VENDOR'}
             onBack={() => setStep(1)}
             onNext={() => {
               if (validateStep2()) setStep(3);
@@ -343,6 +349,7 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
             roleLabel={roleLabel}
             account={account}
             business={business}
+            showVendorServices={role === 'VENDOR'}
             pricing={pricing}
             agreedToTerms={agreedToTerms}
             hasOpenedTerms={hasOpenedTerms}

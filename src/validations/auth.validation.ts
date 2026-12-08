@@ -8,6 +8,7 @@ import {
   type RegisterableRole,
   type UpdateProfileInput,
 } from '@/types/auth';
+import { VENDOR_SERVICE_OPTIONS } from '@/types/vendor-services';
 
 export interface ValidationResult<T> {
   success: boolean;
@@ -107,7 +108,8 @@ export function validateLoginInput(payload: unknown): ValidationResult<LoginInpu
 
 function validateBusinessProfile(
   rawProfile: unknown,
-  fieldErrors: Record<string, string>
+  fieldErrors: Record<string, string>,
+  requireServices = false,
 ): BusinessProfileInput | undefined {
   if (!rawProfile || typeof rawProfile !== 'object') {
     fieldErrors.businessProfile = 'Data profil bisnis dan kuesioner wajib diisi.';
@@ -121,6 +123,11 @@ function validateBusinessProfile(
     typeof profile.businessCategory === 'string' ? profile.businessCategory.trim() : '';
   const customCategory =
     typeof profile.customCategory === 'string' ? profile.customCategory.trim() : '';
+  const rawIncludedServices = Array.isArray(profile.includedServices)
+    ? profile.includedServices.filter((service): service is string => typeof service === 'string')
+    : [];
+  const includedServices = [...new Set(rawIncludedServices.map((service) => service.trim()))]
+    .filter((service) => VENDOR_SERVICE_OPTIONS.includes(service as (typeof VENDOR_SERVICE_OPTIONS)[number]));
   const rawBusinessPhone =
     typeof profile.businessPhone === 'string' ? normalizePhone(profile.businessPhone) : '';
   const country = typeof profile.country === 'string' ? profile.country.trim() : 'Indonesia';
@@ -141,6 +148,12 @@ function validateBusinessProfile(
     fieldErrors.businessCategory = 'Kategori bisnis wajib dipilih.';
   } else if (businessCategory === 'Lainnya' && customCategory.length < 2) {
     fieldErrors.customCategory = 'Mohon tuliskan nama kategori bisnis Anda.';
+  }
+  if (requireServices && includedServices.length === 0) {
+    fieldErrors.includedServices = 'Pilih setidaknya satu layanan yang tersedia dalam usaha Anda.';
+  }
+  if (rawIncludedServices.length !== includedServices.length) {
+    fieldErrors.includedServices = 'Daftar cakupan usaha berisi pilihan yang tidak valid.';
   }
   if (businessName.length < 2) {
     fieldErrors.businessName = 'Nama bisnis minimal 2 karakter.';
@@ -175,6 +188,7 @@ function validateBusinessProfile(
     businessName,
     businessCategory,
     customCategory: businessCategory === 'Lainnya' ? customCategory || undefined : undefined,
+    includedServices,
     businessPhone: rawBusinessPhone || undefined,
     country,
     city,
@@ -241,7 +255,7 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
 
   let businessProfile: BusinessProfileInput | undefined;
   if (role === 'PARTNER' || role === 'VENDOR') {
-    businessProfile = validateBusinessProfile(raw.businessProfile, fieldErrors);
+    businessProfile = validateBusinessProfile(raw.businessProfile, fieldErrors, role === 'VENDOR');
     if (!agreedToTerms) {
       fieldErrors.agreedToTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
     }
@@ -336,6 +350,24 @@ export function validateUpdateProfileInput(
           }
         } else if (cat !== 'Lainnya') {
           bpUpdate.customCategory = null;
+        }
+      }
+    }
+
+    if (bp.includedServices !== undefined) {
+      if (!Array.isArray(bp.includedServices)) {
+        fieldErrors.includedServices = 'Daftar cakupan usaha tidak valid.';
+      } else {
+        const services = bp.includedServices.filter(
+          (service): service is string =>
+            typeof service === 'string' &&
+            VENDOR_SERVICE_OPTIONS.includes(service.trim() as (typeof VENDOR_SERVICE_OPTIONS)[number]),
+        );
+        const normalizedServices = [...new Set(services.map((service) => service.trim()))];
+        if (normalizedServices.length !== bp.includedServices.length) {
+          fieldErrors.includedServices = 'Daftar cakupan usaha berisi pilihan yang tidak valid.';
+        } else {
+          bpUpdate.includedServices = normalizedServices;
         }
       }
     }
