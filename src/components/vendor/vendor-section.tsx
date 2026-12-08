@@ -561,8 +561,6 @@ export default function VendorSection({
               </article>
             ))}
 
-<<<<<<< HEAD
-=======
             <article className="flex items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-5 min-[621px]:p-6">
               <div className="flex items-center gap-3">
                 <span className="grid size-10 place-items-center rounded-full bg-gold/20 text-[#ab7b00]">
@@ -578,7 +576,6 @@ export default function VendorSection({
                 </div>
               </div>
             </article>
->>>>>>> 2c47cfba56632d3b1917bffbcd6d18a11808ef73
           </div>
 
           <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-3">
