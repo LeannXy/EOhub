@@ -35,7 +35,9 @@ export interface IAuthRepository {
   listAllProfiles(): Promise<AuthUserWithProfile[]>;
   updateBusinessVerification(
     userId: string,
-    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
+    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>,
+    actorUserId: string,
+    reason?: string
   ): Promise<boolean>;
 }
 
@@ -64,6 +66,12 @@ function mapUserWithProfile(
           businessPhone: row.businessProfile.businessPhone,
           country: row.businessProfile.country,
           city: row.businessProfile.city,
+          provinceCode: row.businessProfile.provinceCode,
+          province: row.businessProfile.province,
+          regencyCode: row.businessProfile.regencyCode,
+          regency: row.businessProfile.regency,
+          districtCode: row.businessProfile.districtCode,
+          district: row.businessProfile.district,
           postalCode: row.businessProfile.postalCode,
           businessAddress: row.businessProfile.businessAddress,
           website: row.businessProfile.website,
@@ -161,6 +169,12 @@ class PrismaAuthRepository implements IAuthRepository {
                   businessPhone: input.businessProfile.businessPhone,
                   country: input.businessProfile.country,
                   city: input.businessProfile.city,
+                  provinceCode: input.businessProfile.provinceCode,
+                  province: input.businessProfile.province,
+                  regencyCode: input.businessProfile.regencyCode,
+                  regency: input.businessProfile.regency,
+                  districtCode: input.businessProfile.districtCode || null,
+                  district: input.businessProfile.district || null,
                   postalCode: input.businessProfile.postalCode,
                   businessAddress: input.businessProfile.businessAddress,
                   website: input.businessProfile.website,
@@ -262,7 +276,9 @@ class PrismaAuthRepository implements IAuthRepository {
 
   async updateBusinessVerification(
     userId: string,
-    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
+    status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>,
+    actorUserId: string,
+    reason?: string
   ): Promise<boolean> {
     return prisma.$transaction(async (transaction) => {
       const profile = await transaction.businessProfile.findFirst({
@@ -287,6 +303,16 @@ class PrismaAuthRepository implements IAuthRepository {
       await transaction.user.update({
         where: { id: userId },
         data: { isActive: status === 'VERIFIED' },
+      });
+      await transaction.adminAuditLog.create({
+        data: {
+          actorUserId,
+          action: status === 'VERIFIED' ? 'BUSINESS_APPLICATION_APPROVED' : 'BUSINESS_APPLICATION_REJECTED',
+          entityType: 'BUSINESS_PROFILE',
+          entityId: profile.id,
+          reason: reason ?? null,
+          metadata: { from: 'PENDING', to: status },
+        },
       });
       return true;
     });
