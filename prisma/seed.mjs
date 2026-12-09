@@ -431,7 +431,7 @@ async function main() {
         phone: acc.phone,
         role: acc.role,
         passwordHash: acc.passwordHash,
-        isActive: acc.businessProfile?.verificationStatus !== 'PENDING',
+        isActive: true,
         ...(acc.businessProfile
           ? {
               businessProfile: {

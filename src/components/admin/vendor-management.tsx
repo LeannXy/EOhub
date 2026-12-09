@@ -1,30 +1,32 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { MapPin, Plus, Search, Star, Store, Tags, X } from "lucide-react";
-import {
-  initialVendors,
-  type AdminVendor,
-  type VendorStatus,
-} from "./vendor-data";
+import { useMemo, useState } from "react";
+import { MapPin, Package, Search, Store, UsersRound } from "lucide-react";
 
-type StatusFilter = "Semua" | VendorStatus;
-
-const statusStyles: Record<VendorStatus, string> = {
-  Aktif: "bg-[#e7f5ec] text-[#247747]",
-  Menunggu: "bg-[#fff1d6] text-[#875a00]",
-  Nonaktif: "bg-[#eceef0] text-muted",
+type BusinessPartner = {
+  id: string;
+  businessName: string;
+  username: string;
+  role: "VENDOR" | "PARTNER";
+  category: string;
+  city: string | null;
+  verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
+  products: string[];
 };
 
-function StatusBadge({ status }: { status: VendorStatus }) {
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
-    >
-      {status}
-    </span>
-  );
-}
+type DirectoryStatus = "Terverifikasi" | "Menunggu" | "Ditolak";
+
+const statusLabels: Record<BusinessPartner["verificationStatus"], DirectoryStatus> = {
+  VERIFIED: "Terverifikasi",
+  PENDING: "Menunggu",
+  REJECTED: "Ditolak",
+};
+
+const statusStyles: Record<DirectoryStatus, string> = {
+  Terverifikasi: "bg-[#e7f5ec] text-[#247747]",
+  Menunggu: "bg-[#fff1d6] text-[#875a00]",
+  Ditolak: "bg-[#fce8e6] text-[#a12b20]",
+};
 
 function initials(name: string) {
   return name
@@ -35,156 +37,91 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export default function VendorManagement() {
-  const [vendors, setVendors] = useState(initialVendors);
+export default function VendorManagement({
+  businessPartners,
+}: {
+  businessPartners: BusinessPartner[];
+}) {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("Semua");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("Semua");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogError, setDialogError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [roleFilter, setRoleFilter] = useState("Semua");
+  const [statusFilter, setStatusFilter] = useState("Semua");
 
   const categories = useMemo(
-    () => Array.from(new Set(vendors.flatMap((vendor) => vendor.categories))).sort(),
-    [vendors],
+    () =>
+      Array.from(new Set(businessPartners.map((partner) => partner.category)))
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "id")),
+    [businessPartners],
   );
 
-  const filteredVendors = useMemo(() => {
+  const filteredPartners = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
-    return vendors.filter((vendor) => {
+
+    return businessPartners.filter((partner) => {
       const searchableText = [
-        vendor.name,
-        ...vendor.categories,
-        ...vendor.locations,
+        partner.businessName,
+        partner.username,
+        partner.category,
+        partner.city ?? "",
+        ...partner.products,
       ]
         .join(" ")
         .toLocaleLowerCase("id-ID");
-      const matchesQuery =
-        !normalizedQuery || searchableText.includes(normalizedQuery);
-      const matchesCategory =
-        categoryFilter === "Semua" ||
-        vendor.categories.includes(categoryFilter);
-      const matchesStatus =
-        statusFilter === "Semua" || vendor.status === statusFilter;
-      return matchesQuery && matchesCategory && matchesStatus;
+
+      return (
+        (!normalizedQuery || searchableText.includes(normalizedQuery)) &&
+        (categoryFilter === "Semua" || partner.category === categoryFilter) &&
+        (roleFilter === "Semua" || partner.role === roleFilter) &&
+        (statusFilter === "Semua" ||
+          statusLabels[partner.verificationStatus] === statusFilter)
+      );
     });
-  }, [categoryFilter, query, statusFilter, vendors]);
+  }, [businessPartners, categoryFilter, query, roleFilter, statusFilter]);
 
-  const activeCount = vendors.filter((vendor) => vendor.status === "Aktif").length;
-  const pendingCount = vendors.filter(
-    (vendor) => vendor.status === "Menunggu",
+  const vendorCount = businessPartners.filter(
+    (partner) => partner.role === "VENDOR",
   ).length;
-
-  function addVendor(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get("name") ?? "").trim();
-    const category = String(formData.get("category") ?? "").trim();
-    const location = String(formData.get("location") ?? "").trim();
-
-    if (!name || !category || !location) {
-      setDialogError("Nama vendor, kategori, dan lokasi wajib diisi.");
-      return;
-    }
-
-    const vendor: AdminVendor = {
-      id: `vendor-${Date.now()}`,
-      name,
-      categories: [category],
-      locations: [location],
-      packageCount: 0,
-      rating: null,
-      reviewCount: 0,
-      status: "Menunggu",
-    };
-
-    setVendors((current) => [vendor, ...current]);
-    setDialogOpen(false);
-    setDialogError("");
-    setCategoryFilter("Semua");
-    setStatusFilter("Semua");
-    setQuery("");
-    setNotice(
-      "Vendor ditambahkan sementara dan menunggu verifikasi. Data demo ini tidak tersimpan ke database.",
-    );
-  }
-
-  function updateStatus(vendorId: string, status: VendorStatus) {
-    setVendors((current) =>
-      current.map((vendor) =>
-        vendor.id === vendorId ? { ...vendor, status } : vendor,
-      ),
-    );
-    setNotice("Status vendor diperbarui sementara di halaman demo.");
-  }
+  const partnerCount = businessPartners.length - vendorCount;
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="mb-2 text-sm font-semibold text-electric">
-            Manajemen vendor
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#191c1e] md:text-4xl">
-            Vendors
-          </h1>
-          <p className="mt-2 text-sm text-muted md:text-base">
-            Kelola mitra, kategori layanan, dan status publikasi.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setDialogError("");
-            setDialogOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#0e1b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#24375d] sm:self-auto"
-        >
-          <Plus size={18} aria-hidden="true" />
-          Tambah vendor
-        </button>
+      <header>
+        <p className="mb-2 text-sm font-semibold text-electric">
+          Direktori usaha
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-[#191c1e] md:text-4xl">
+          Vendor &amp; Partner
+        </h1>
+        <p className="mt-2 text-sm text-muted md:text-base">
+          Akun aktif yang sudah memiliki produk di EOHub.
+        </p>
       </header>
-
-      {notice && (
-        <div
-          role="status"
-          className="flex items-start justify-between gap-4 rounded-xl border border-[#b8dfc7] bg-[#edf8f1] px-4 py-3 text-sm text-[#247747]"
-        >
-          <span>{notice}</span>
-          <button
-            type="button"
-            className="font-semibold underline underline-offset-2"
-            onClick={() => setNotice("")}
-          >
-            Tutup
-          </button>
-        </div>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Store}
-          label="Total vendor"
-          value={vendors.length}
-          detail="Terdaftar di katalog demo"
+          label="Total akun"
+          value={businessPartners.length}
+          detail="Memiliki minimal satu produk"
         />
         <SummaryCard
-          icon={Star}
-          label="Vendor aktif"
-          value={activeCount}
-          detail="Tampil di direktori publik"
+          icon={Package}
+          label="Vendor"
+          value={vendorCount}
+          detail="Akun vendor aktif"
         />
         <SummaryCard
-          icon={Tags}
-          label="Menunggu verifikasi"
-          value={pendingCount}
-          detail="Perlu ditinjau admin"
+          icon={UsersRound}
+          label="Partner"
+          value={partnerCount}
+          detail="Akun partner aktif"
         />
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center">
         <label className="relative min-w-0 flex-1">
-          <span className="sr-only">Cari vendor</span>
+          <span className="sr-only">Cari vendor atau partner</span>
           <Search
             size={18}
             aria-hidden="true"
@@ -193,13 +130,12 @@ export default function VendorManagement() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari nama, kategori, atau lokasi..."
+            placeholder="Cari nama usaha, akun, produk, kategori, atau kota..."
             className="h-11 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-10 pr-4 text-sm outline-none transition focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15"
           />
         </label>
 
         <label className="flex items-center gap-2 rounded-xl border border-line px-3">
-          <Tags size={16} aria-hidden="true" className="text-muted" />
           <span className="sr-only">Filter kategori</span>
           <select
             value={categoryFilter}
@@ -216,29 +152,43 @@ export default function VendorManagement() {
         </label>
 
         <label className="flex items-center gap-2 rounded-xl border border-line px-3">
-          <span className="sr-only">Filter status</span>
+          <span className="sr-only">Filter jenis akun</span>
+          <select
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value)}
+            className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm outline-none focus:ring-0"
+          >
+            <option value="Semua">Vendor &amp; Partner</option>
+            <option value="VENDOR">Vendor</option>
+            <option value="PARTNER">Partner</option>
+          </select>
+        </label>
+
+        <label className="flex items-center gap-2 rounded-xl border border-line px-3">
+          <span className="sr-only">Filter status verifikasi</span>
           <select
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as StatusFilter)
-            }
+            onChange={(event) => setStatusFilter(event.target.value)}
             className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm outline-none focus:ring-0"
           >
             <option value="Semua">Semua status</option>
-            <option value="Aktif">Aktif</option>
+            <option value="Terverifikasi">Terverifikasi</option>
             <option value="Menunggu">Menunggu</option>
-            <option value="Nonaktif">Nonaktif</option>
+            <option value="Ditolak">Ditolak</option>
           </select>
         </label>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-225 text-left">
+          <table className="w-full min-w-240 text-left">
             <thead className="bg-[#f2f4f6]">
               <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
                 <th scope="col" className="px-5 py-4">
-                  Vendor
+                  Usaha / akun
+                </th>
+                <th scope="col" className="px-5 py-4">
+                  Jenis
                 </th>
                 <th scope="col" className="px-5 py-4">
                   Kategori
@@ -247,191 +197,96 @@ export default function VendorManagement() {
                   Lokasi
                 </th>
                 <th scope="col" className="px-5 py-4">
-                  Paket
-                </th>
-                <th scope="col" className="px-5 py-4">
-                  Rating
+                  Produk
                 </th>
                 <th scope="col" className="px-5 py-4">
                   Status
                 </th>
-                <th scope="col" className="px-5 py-4">
-                  Tindakan
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e6e8ea]">
-              {filteredVendors.map((vendor) => (
-                <tr
-                  key={vendor.id}
-                  className="transition-colors hover:bg-canvas"
-                >
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#dbe1ff] text-xs font-bold text-[#003ea7]">
-                        {initials(vendor.name)}
-                      </span>
-                      <span className="font-semibold text-[#191c1e]">
-                        {vendor.name}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-sm">
-                    {vendor.categories.join(", ")}
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className="flex items-center gap-1.5 text-sm text-muted">
-                      <MapPin size={14} aria-hidden="true" />
-                      {vendor.locations.join(", ")}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-sm">{vendor.packageCount}</td>
-                  <td className="px-5 py-4">
-                    {vendor.rating === null ? (
-                      <span className="text-sm text-muted">Belum ada ulasan</span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-sm font-semibold">
-                        <Star
-                          size={15}
-                          aria-hidden="true"
-                          className="fill-gold text-gold"
-                        />
-                        {vendor.rating.toFixed(1)}
-                        <span className="font-normal text-muted">
-                          ({vendor.reviewCount})
+              {filteredPartners.map((partner) => {
+                const status = statusLabels[partner.verificationStatus];
+                const visibleProducts = partner.products.slice(0, 2);
+
+                return (
+                  <tr
+                    key={partner.id}
+                    className="transition-colors hover:bg-canvas"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#dbe1ff] text-xs font-bold text-[#003ea7]">
+                          {initials(partner.businessName)}
                         </span>
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-[#191c1e]">
+                            {partner.businessName}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted">
+                            @{partner.username}
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-sm">
+                      {partner.role === "VENDOR" ? "Vendor" : "Partner"}
+                    </td>
+                    <td className="px-5 py-4 text-sm">{partner.category}</td>
+                    <td className="px-5 py-4">
+                      <span className="flex items-center gap-1.5 text-sm text-muted">
+                        <MapPin size={14} aria-hidden="true" />
+                        {partner.city || "Belum diisi"}
                       </span>
-                    )}
-                  </td>
-                  <td className="px-5 py-4">
-                    <StatusBadge status={vendor.status} />
-                  </td>
-                  <td className="px-5 py-4">
-                    <select
-                      aria-label={`Ubah status ${vendor.name}`}
-                      value={vendor.status}
-                      onChange={(event) =>
-                        updateStatus(
-                          vendor.id,
-                          event.target.value as VendorStatus,
-                        )
-                      }
-                      className="h-9 rounded-lg border border-line bg-white px-2 text-xs font-semibold outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                    >
-                      <option value="Aktif">Aktif</option>
-                      <option value="Menunggu">Menunggu</option>
-                      <option value="Nonaktif">Nonaktif</option>
-                    </select>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="max-w-64 px-5 py-4">
+                      <span className="font-semibold text-[#191c1e]">
+                        {partner.products.length}
+                      </span>
+                      <span className="ml-1 text-sm text-muted">produk</span>
+                      <p className="mt-1 truncate text-xs text-muted">
+                        {visibleProducts.join(", ")}
+                        {partner.products.length > visibleProducts.length &&
+                          `, +${partner.products.length - visibleProducts.length} lainnya`}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
+                      >
+                        {status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e8ea] px-5 py-4 text-sm">
-          <span>
-            Menampilkan {filteredVendors.length} dari {vendors.length} vendor
-          </span>
-          <span className="text-xs text-muted">
-            Perubahan hanya tersimpan sementara di halaman demo
-          </span>
+        <div className="border-t border-[#e6e8ea] px-5 py-4 text-sm text-muted">
+          Menampilkan {filteredPartners.length} dari {businessPartners.length}{" "}
+          akun
         </div>
       </div>
 
-      {filteredVendors.length === 0 && (
+      {filteredPartners.length === 0 && (
         <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
           <Store
             className="mx-auto mb-3 text-[#75777e]"
             size={28}
             aria-hidden="true"
           />
-          <h2 className="font-semibold text-[#191c1e]">Vendor tidak ditemukan</h2>
+          <h2 className="font-semibold text-[#191c1e]">
+            {businessPartners.length === 0
+              ? "Belum ada vendor atau partner dengan produk"
+              : "Tidak ada hasil yang cocok"}
+          </h2>
           <p className="mt-1 text-sm text-muted">
-            Coba ubah kata kunci atau filter yang dipilih.
+            {businessPartners.length === 0
+              ? "Akun aktif akan muncul di sini setelah menambahkan produk."
+              : "Coba ubah kata kunci atau filter yang dipilih."}
           </p>
-        </div>
-      )}
-
-      {dialogOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-navy/50 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDialogOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="add-vendor-title"
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <h2 id="add-vendor-title" className="text-xl font-bold text-[#0e1b35]">
-                  Tambah vendor
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Vendor baru akan masuk ke daftar menunggu verifikasi.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup form"
-                className="rounded-lg p-2 text-muted hover:bg-canvas"
-                onClick={() => setDialogOpen(false)}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <form onSubmit={addVendor} className="space-y-4">
-              <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                Nama vendor
-                <input
-                  name="name"
-                  required
-                  autoFocus
-                  className="h-11 w-full rounded-xl border border-line px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                />
-              </label>
-              <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                Kategori layanan
-                <input
-                  name="category"
-                  required
-                  className="h-11 w-full rounded-xl border border-line px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                />
-              </label>
-              <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                Kota layanan
-                <input
-                  name="location"
-                  required
-                  className="h-11 w-full rounded-xl border border-line px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                />
-              </label>
-              {dialogError && (
-                <p role="alert" className="text-sm font-medium text-[#ba1a1a]">
-                  {dialogError}
-                </p>
-              )}
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setDialogOpen(false)}
-                  className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-[#45464d] hover:bg-canvas"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-electric px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
-                >
-                  Tambahkan
-                </button>
-              </div>
-            </form>
-          </section>
         </div>
       )}
     </section>
