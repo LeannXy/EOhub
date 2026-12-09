@@ -541,7 +541,7 @@ export default function VendorSection({
           </p>
         )}
         <h1 className={activeSection === "ringkasan"
-          ? "mt-1 text-[32px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[901px]:text-[48px]"
+          ? "mt-1 text-[28px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[621px]:text-[32px]"
           : "mt-1 text-[28px] font-bold tracking-[-.04em] text-navy"}
         >
           {activeSection === "ringkasan"
@@ -561,7 +561,7 @@ export default function VendorSection({
                         : "Profil & Pengaturan"}
         </h1>
         {activeSection === "ringkasan" && (
-          <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#45464d] min-[621px]:text-[18px]">
+          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-[#45464d] min-[621px]:text-[14px]">
             Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
           </p>
         )}
@@ -601,17 +601,17 @@ export default function VendorSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-7">
-            {overviewStats.map(({ label, value, detail, icon: Icon, wide }) => (
-              <article key={label} className={`rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md min-[621px]:p-6 ${wide ? "xl:col-span-2" : ""}`}>
-                <div className="mb-5 flex items-center gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {overviewStats.map(({ label, value, detail, icon: Icon }) => (
+              <article key={label} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md min-[621px]:p-5">
+                <div className="mb-4 flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
                     <Icon size={19} aria-hidden="true" />
                   </span>
-                  <h2 className="text-[12px] font-semibold leading-tight text-[#45464d]">{label}</h2>
+                  <h2 className="text-[11px] font-semibold leading-tight text-[#45464d] min-[621px]:text-[12px]">{label}</h2>
                 </div>
-                <p className={`font-bold leading-none text-[#191c1e] ${wide ? "text-[24px] min-[621px]:text-[30px]" : "text-[32px]"}`}>{value}</p>
-                <p className="mt-3 text-[10px] text-muted">{detail}</p>
+                <p className="break-words text-[23px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[26px]">{value}</p>
+                <p className="mt-2 text-[10px] text-muted">{detail}</p>
               </article>
             ))}
 
@@ -630,31 +630,31 @@ export default function VendorSection({
             {orderLoadError && <p role="alert" className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
             {ordersLoading && <p className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center text-[12px] text-muted">Memuat pesanan masuk…</p>}
             {!ordersLoading && !orderLoadError && newRequestOrders.length > 0 ? newRequestOrders.slice(0, 3).map((order) => (
-              <article key={order.id} className="rounded-3xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-5 shadow-sm min-[621px]:p-8">
+              <article key={order.id} className="rounded-xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-4 shadow-sm min-[621px]:p-5">
                 <div className="flex flex-col gap-6 min-[901px]:flex-row min-[901px]:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
                       <Status value={orderStatusLabel(order.status)} />
                       <span className="text-[11px] text-muted">{order.customerName} · {order.id.slice(-8)}</span>
                     </div>
-                    <h3 className="mt-4 text-[22px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[28px]">
+                    <h3 className="mt-3 text-[18px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[22px]">
                       {order.eventName}
                     </h3>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       <div className="flex items-start gap-3">
-                        <MapPin size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Lokasi</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.location}</p></div>
+                        <MapPin size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Lokasi</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.location}</p></div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <CalendarDays size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
+                        <CalendarDays size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <Users size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
+                        <Users size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
                       </div>
                     </div>
-                    <p className="mt-5 text-[14px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
+                    <p className="mt-4 text-[13px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
                   </div>
                   <div className="grid w-full shrink-0 content-end gap-2 min-[901px]:w-64">
                     <button type="button" onClick={() => setOrderDetail(order)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#346cef]">
@@ -687,14 +687,14 @@ export default function VendorSection({
             ) : null}
           </div>
 
-          <section className="mt-12">
+          <section className="mt-8">
             <div className="mb-5 flex items-center justify-between gap-4">
               <h2 className="text-[18px] font-bold text-[#191c1e] min-[621px]:text-[20px]">Agenda mendatang</h2>
               <Link href="/vendor/dashboard/kalender" className="text-[11px] font-semibold text-electric hover:underline">Buka kalender</Link>
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {upcomingEvents.map((event) => (
-                <article key={event.id} className="rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <article key={event.id} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-[13px] font-bold text-[#191c1e]">{event.eventName}</h3>
