@@ -43,6 +43,13 @@ type CustomerPackageOrder = {
   paidAt?: string | null;
   vendorName: string;
   isSimulation?: boolean;
+  review?: {
+    id: string;
+    rating: number;
+    body: string;
+    vendorReply: string | null;
+    createdAt: string;
+  } | null;
 };
 
 type ApiPackageOrder = Omit<
@@ -89,6 +96,16 @@ function isValidOrder(value: unknown): value is ApiPackageOrder {
     value.status === "ACCEPTED" ||
     value.status === "REJECTED";
 
+  const review = value.review;
+  const validReview = review === null || review === undefined || (
+    isRecord(review) &&
+    typeof review.id === "string" &&
+    typeof review.rating === "number" &&
+    typeof review.body === "string" &&
+    (review.vendorReply === null || typeof review.vendorReply === "string") &&
+    typeof review.createdAt === "string"
+  );
+
   return (
     typeof value.id === "string" &&
     (typeof value.vendorPackageId === "string" || value.vendorPackageId === null) &&
@@ -99,6 +116,7 @@ function isValidOrder(value: unknown): value is ApiPackageOrder {
     typeof value.eventDate === "string" &&
     typeof value.createdAt === "string" &&
     status &&
+    validReview &&
     typeof value.vendorProfile.businessName === "string" &&
     (value.paymentStatus === undefined ||
       value.paymentStatus === null ||
@@ -134,6 +152,7 @@ function parseOrders(value: unknown): CustomerPackageOrder[] {
     paymentStatus: order.paymentStatus,
     paidAt: order.paidAt,
     vendorName: order.vendorProfile.businessName,
+    review: order.review,
   }));
 }
 
@@ -168,7 +187,7 @@ function canReviewOrder(order: CustomerPackageOrder): boolean {
   return (
     Boolean(order.vendorPackageId) &&
     hasEventDatePassed(order.eventDate) &&
-    (order.isSimulation === true || hasConfirmedPayment(order))
+    (order.isSimulation === true || order.status === "ACCEPTED")
   );
 }
 
@@ -249,6 +268,17 @@ export default function CustomerReviewsDashboard({
 
   useEffect(() => {
     let active = true;
+    let localReviews: LocalReview[] = [];
+    let localReviewError = "";
+
+    try {
+      localReviews = readLocalReviews(userId);
+    } catch (error) {
+      localReviewError =
+        error instanceof Error
+          ? error.message
+          : "Ulasan lokal tidak dapat dibaca.";
+    }
 
     async function loadOrders() {
       try {
@@ -263,9 +293,32 @@ export default function CustomerReviewsDashboard({
               : "Riwayat pesanan gagal dimuat.",
           );
         }
-        if (active) setOrders(parseOrders(result));
+        if (active) {
+          if (localReviewError) setReviewError(localReviewError);
+          const loadedOrders = parseOrders(result);
+          setOrders(loadedOrders);
+          const persistedReviews = loadedOrders.flatMap((order) => {
+            if (!order.review) return [];
+            return [{
+              id: order.review.id,
+              orderId: order.id,
+              packageId: order.vendorPackageId ?? undefined,
+              packageName: order.packageName,
+              category: order.eventType,
+              packagePrice: order.packagePrice,
+              eventDate: order.eventDate,
+              eventName: order.eventName,
+              rating: order.review.rating,
+              review: order.review.body,
+              vendorReply: order.review.vendorReply,
+              createdAt: order.review.createdAt,
+            }];
+          });
+          setReviews([...persistedReviews, ...localReviews]);
+        }
       } catch (error) {
         if (active) {
+          if (localReviewError) setReviewError(localReviewError);
           setOrderError(
             error instanceof Error
               ? error.message
@@ -278,19 +331,6 @@ export default function CustomerReviewsDashboard({
     }
 
     void loadOrders();
-
-    void Promise.resolve().then(() => {
-      if (!active) return;
-      try {
-        setReviews(readLocalReviews(userId));
-      } catch (error) {
-        setReviewError(
-          error instanceof Error
-            ? error.message
-            : "Ulasan lokal tidak dapat dibaca.",
-        );
-      }
-    });
 
     return () => {
       active = false;
@@ -374,7 +414,7 @@ export default function CustomerReviewsDashboard({
     }
   }
 
-  function submitReview() {
+  async function submitReview() {
     const packageId = activeOrder?.vendorPackageId;
     if (!activeOrder || !packageId || !canReviewOrder(activeOrder)) {
       setFormError(
@@ -399,28 +439,76 @@ export default function CustomerReviewsDashboard({
     setSubmitting(true);
     setFormError("");
     try {
-      const review: LocalReview = {
-        id: `${activeOrder.id}-review`,
-        orderId: activeOrder.id,
-        packageId,
-        packageName: activeOrder.packageName,
-        category: activeOrder.eventType,
-        packagePrice: activeOrder.packagePrice,
-        eventDate: activeOrder.eventDate,
-        eventName: activeOrder.eventName,
-        rating,
-        review: text,
-        createdAt: new Date().toISOString(),
-        ...(activeOrder.isSimulation ? { isSimulation: true } : {}),
-      };
-      saveLocalReview(userId, review);
-      setReviews(readLocalReviews(userId));
+      let review: LocalReview;
+      if (activeOrder.isSimulation) {
+        review = {
+          id: `${activeOrder.id}-review`,
+          orderId: activeOrder.id,
+          packageId,
+          packageName: activeOrder.packageName,
+          category: activeOrder.eventType,
+          packagePrice: activeOrder.packagePrice,
+          eventDate: activeOrder.eventDate,
+          eventName: activeOrder.eventName,
+          rating,
+          review: text,
+          createdAt: new Date().toISOString(),
+          isSimulation: true,
+        };
+        saveLocalReview(userId, review);
+      } else {
+        const response = await fetch(
+          `/api/package-orders/${encodeURIComponent(activeOrder.id)}/review`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating, review: text }),
+          },
+        );
+        const result: unknown = await response.json();
+        if (
+          !response.ok ||
+          !isRecord(result) ||
+          result.ok !== true ||
+          !isRecord(result.review) ||
+          typeof result.review.id !== "string" ||
+          typeof result.review.createdAt !== "string"
+        ) {
+          throw new Error(
+            isRecord(result) && typeof result.error === "string"
+              ? result.error
+              : "Ulasan gagal dikirim.",
+          );
+        }
+        review = {
+          id: result.review.id,
+          orderId: activeOrder.id,
+          packageId,
+          packageName: activeOrder.packageName,
+          category: activeOrder.eventType,
+          packagePrice: activeOrder.packagePrice,
+          eventDate: activeOrder.eventDate,
+          eventName: activeOrder.eventName,
+          rating,
+          review: text,
+          vendorReply:
+            typeof result.review.vendorReply === "string"
+              ? result.review.vendorReply
+              : null,
+          createdAt: result.review.createdAt,
+        };
+      }
+
+      setReviews((current) => [
+        review,
+        ...current.filter((item) => item.orderId !== activeOrder.id),
+      ]);
       setSavedReview(review);
     } catch (error) {
       setFormError(
         error instanceof Error
           ? error.message
-          : "Ulasan tidak dapat disimpan di browser ini.",
+          : "Ulasan gagal disimpan.",
       );
     } finally {
       setSubmitting(false);
@@ -720,8 +808,8 @@ export default function CustomerReviewsDashboard({
                             ? "Simulasi tersedia untuk menguji formulir ulasan."
                             : !eventPassed
                               ? "Ulasan tersedia setelah tanggal acara terlewati."
-                              : !paymentConfirmed
-                                ? "Ulasan tersedia setelah pembayaran dikonfirmasi."
+                              : order.status !== "ACCEPTED"
+                                ? "Ulasan tersedia setelah vendor menerima pesanan."
                                 : !order.vendorPackageId
                                   ? "Paket tidak lagi terhubung ke pesanan ini."
                                   : undefined
@@ -821,9 +909,13 @@ export default function CustomerReviewsDashboard({
 
               {savedReview ? (
                 <article>
-                  {savedReview.isSimulation && (
+                  {savedReview.isSimulation ? (
                     <p className="mb-3 inline-flex rounded-full bg-[#fff4df] px-2.5 py-1 text-[9px] font-semibold text-[#8a5a00]">
                       Simulasi lokal · bukan ulasan pembelian nyata
+                    </p>
+                  ) : (
+                    <p className="mb-3 inline-flex rounded-full bg-[#edf7f0] px-2.5 py-1 text-[9px] font-semibold text-[#36734a]">
+                      Ulasan terkirim
                     </p>
                   )}
                   <div className="flex items-center gap-3">
@@ -835,9 +927,22 @@ export default function CustomerReviewsDashboard({
                   <p className="mt-4 whitespace-pre-wrap text-[11px] leading-[1.8] text-[#4c5b6d]">
                     {savedReview.review}
                   </p>
-                  <p className="mt-4 rounded-[8px] bg-[#fffaf0] px-3 py-2 text-[9px] leading-4 text-[#755a28]">
-                    Ulasan ini tersimpan secara lokal di browser Anda. Ulasan
-                    belum dikirim atau ditampilkan kepada publik.
+                  {savedReview.vendorReply && (
+                    <div className="mt-4 rounded-[8px] border border-line bg-canvas px-3 py-3">
+                      <p className="text-[9px] font-semibold text-navy">Balasan vendor</p>
+                      <p className="mt-1 whitespace-pre-wrap text-[10px] leading-5 text-muted">
+                        {savedReview.vendorReply}
+                      </p>
+                    </div>
+                  )}
+                  <p className={`mt-4 rounded-[8px] px-3 py-2 text-[9px] leading-4 ${
+                    savedReview.isSimulation
+                      ? "bg-[#fffaf0] text-[#755a28]"
+                      : "bg-[#edf7f0] text-[#36734a]"
+                  }`}>
+                    {savedReview.isSimulation
+                      ? "Ulasan ini hanya tersimpan di browser dan tidak ditampilkan kepada publik."
+                      : "Ulasan tersimpan pada pesanan ini dan ditampilkan pada halaman paket."}
                   </p>
                 </article>
               ) : (
