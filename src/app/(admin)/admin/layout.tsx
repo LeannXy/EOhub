@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import AdminShell from "@/components/admin/admin-shell";
 import { requireRolePage } from "@/server/lib/require-role-page";
 
+export const instant = false;
+
 async function AdminLayoutContent({ children }: { children: ReactNode }) {
   await requireRolePage(["ADMIN"]);
   return <AdminShell>{children}</AdminShell>;

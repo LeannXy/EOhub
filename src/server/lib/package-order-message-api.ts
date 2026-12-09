@@ -15,6 +15,23 @@ async function getParticipant() {
       ),
     };
   }
+
+  if (
+    user.role === 'VENDOR' &&
+    user.businessProfile?.verificationStatus !== 'VERIFIED'
+  ) {
+    return {
+      response: NextResponse.json(
+        {
+          ok: false,
+          code: 'BUSINESS_PENDING_VERIFICATION',
+          error: 'Akun vendor masih menunggu verifikasi. Percakapan belum dapat digunakan.',
+        },
+        { status: 403 },
+      ),
+    };
+  }
+
   return { user };
 }
 
