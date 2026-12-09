@@ -238,6 +238,10 @@ export default function VendorSection({
     postalCode: user?.businessProfile?.postalCode ?? "",
     businessAddress: user?.businessProfile?.businessAddress ?? "",
     website: user?.businessProfile?.website ?? "",
+    instagramUrl: user?.businessProfile?.instagramUrl ?? "",
+    facebookUrl: user?.businessProfile?.facebookUrl ?? "",
+    tiktokUrl: user?.businessProfile?.tiktokUrl ?? "",
+    youtubeUrl: user?.businessProfile?.youtubeUrl ?? "",
   });
   const [settings, setSettings] = useState({ orders: true, payments: true, messages: true, marketing: false });
 
@@ -327,6 +331,10 @@ export default function VendorSection({
             postalCode: vendorProfile.postalCode,
             businessAddress: vendorProfile.businessAddress,
             website: vendorProfile.website,
+            instagramUrl: vendorProfile.instagramUrl,
+            facebookUrl: vendorProfile.facebookUrl,
+            tiktokUrl: vendorProfile.tiktokUrl,
+            youtubeUrl: vendorProfile.youtubeUrl,
           },
         }),
       });
@@ -1064,6 +1072,39 @@ export default function VendorSection({
                   className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
                 />
               </label>
+              <div className="grid gap-3 min-[621px]:col-span-2">
+                <div>
+                  <h3 className="text-[10px] font-semibold">Media sosial</h3>
+                  <p className="mt-1 text-[9px] font-normal text-muted">
+                    Tautan ini akan ditampilkan di profil publik vendor.
+                  </p>
+                </div>
+                <div className="grid gap-4 min-[621px]:grid-cols-2">
+                  {([
+                    ["instagramUrl", "Instagram", "https://instagram.com/username"],
+                    ["facebookUrl", "Facebook", "https://facebook.com/halaman"],
+                    ["tiktokUrl", "TikTok", "https://tiktok.com/@username"],
+                    ["youtubeUrl", "YouTube", "https://youtube.com/@channel"],
+                  ] as const).map(([field, label, placeholder]) => (
+                    <label className="grid gap-2 text-[10px] font-semibold" key={field}>
+                      {label}
+                      <input
+                        type="url"
+                        value={vendorProfile[field]}
+                        onChange={(event) =>
+                          setVendorProfile((profile) => ({
+                            ...profile,
+                            [field]: event.target.value,
+                          }))
+                        }
+                        disabled={!profileEditing}
+                        placeholder={placeholder}
+                        className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
             </div>
             <div className="border-t border-line p-5"><h3 className="text-[11px] font-bold">Preferensi notifikasi</h3><div className="mt-3 grid gap-2">{[
               ["orders","Pesanan baru"],["payments","Pembayaran"],["messages","Pesan pelanggan"],["marketing","Rekomendasi EOHub"]

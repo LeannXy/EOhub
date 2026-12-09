@@ -24,7 +24,7 @@ import { Container } from "../../site/ui";
 import type { PublicVendorPackage } from "@/types/vendor-package";
 import { getInitials } from "@/types/auth";
 
-const PACKAGES_PER_PAGE = 12;
+const PACKAGES_PER_PAGE = 18;
 
 type DropdownOption = { value: string; label: string };
 
