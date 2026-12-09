@@ -94,7 +94,7 @@ export default function Header({
   );
 
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-navy/5 bg-canvas/90 backdrop-blur-xl min-[901px]:h-[68px]">
+    <header className="sticky top-0 z-20 h-16 border-b border-navy/5 bg-canvas min-[901px]:h-[68px] min-[901px]:bg-canvas/90 min-[901px]:backdrop-blur-xl">
       <Container className="relative flex h-full items-center justify-between gap-4 min-[901px]:gap-6">
         <Link
           className="shrink-0 text-2xl font-bold tracking-[-1.2px] text-navy"

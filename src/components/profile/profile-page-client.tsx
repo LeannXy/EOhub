@@ -474,6 +474,11 @@ export default function ProfilePageClient({
                     <Star size={13} fill="currentColor" aria-hidden="true" />
                     {review.rating}/5
                   </span>
+                  {review.isSimulation && (
+                    <span className="rounded-full bg-[#fff4df] px-2 py-1 text-[8px] font-semibold text-[#8a5a00]">
+                      Simulasi
+                    </span>
+                  )}
                 </div>
                 <p className="mt-2 text-[10px] leading-5 text-[#586174]">
                   {review.review}
