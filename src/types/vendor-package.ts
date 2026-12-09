@@ -48,7 +48,11 @@ export interface PublicVendorProfile {
   businessCategory: string;
   customCategory: string | null;
   city: string | null;
+  postalCode: string | null;
   country: string;
+  businessAddress: string | null;
+  businessPhone: string | null;
+  website: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   tiktokUrl: string | null;
@@ -59,4 +63,22 @@ export interface PublicVendorProfile {
   activePackageCount: number;
   acceptedOrderCount: number;
   packages: PublicVendorPackage[];
+}
+
+export interface PublicBusinessDirectoryEntry {
+  username: string;
+  businessName: string;
+  accountType: "VENDOR" | "PARTNER";
+  category: string;
+  city: string | null;
+  description: string | null;
+  joinedAt: string;
+  productCount: number;
+  products: {
+    id: string;
+    name: string;
+    category: string;
+    thumbnailUrl: string | null;
+    supportingImageUrls: string[];
+  }[];
 }

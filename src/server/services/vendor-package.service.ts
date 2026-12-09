@@ -1,5 +1,6 @@
 import { prisma } from '@/server/lib/prisma';
 import type {
+  PublicBusinessDirectoryEntry,
   PublicVendorPackage,
   PublicVendorProfile,
   VendorPackageInput,
@@ -157,6 +158,66 @@ export async function listPublicVendorPackageCategories(): Promise<string[]> {
   return categories.map((item) => item.category);
 }
 
+export async function listPublicBusinessDirectory(): Promise<PublicBusinessDirectoryEntry[]> {
+  const profiles = await prisma.businessProfile.findMany({
+    where: {
+      verificationStatus: 'VERIFIED',
+      packages: { some: { isActive: true } },
+      user: {
+        is: {
+          role: { in: ['VENDOR', 'PARTNER'] },
+          isActive: true,
+        },
+      },
+    },
+    select: {
+      businessName: true,
+      businessCategory: true,
+      customCategory: true,
+      city: true,
+      description: true,
+      createdAt: true,
+      _count: {
+        select: { packages: { where: { isActive: true } } },
+      },
+      user: { select: { username: true, role: true } },
+      packages: {
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          thumbnailUrl: true,
+          supportingImageUrls: true,
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        take: 2,
+      },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+  });
+
+  return profiles.flatMap((profile) => {
+    const accountType = profile.user.role;
+    if (accountType !== 'VENDOR' && accountType !== 'PARTNER') return [];
+
+    return [{
+      username: profile.user.username,
+      businessName: profile.businessName,
+      accountType,
+      category:
+        profile.businessCategory === 'Lainnya' && profile.customCategory
+          ? profile.customCategory
+          : profile.businessCategory,
+      city: profile.city,
+      description: profile.description,
+      joinedAt: profile.createdAt.toISOString(),
+      productCount: profile._count.packages,
+      products: profile.packages,
+    }];
+  });
+}
+
 export async function getPublicVendorProfileByUsername(
   username: string,
 ): Promise<PublicVendorProfile | null> {
@@ -177,7 +238,11 @@ export async function getPublicVendorProfileByUsername(
       businessCategory: true,
       customCategory: true,
       city: true,
+      postalCode: true,
       country: true,
+      businessAddress: true,
+      businessPhone: true,
+      website: true,
       instagramUrl: true,
       facebookUrl: true,
       tiktokUrl: true,
@@ -223,7 +288,11 @@ export async function getPublicVendorProfileByUsername(
     businessCategory: profile.businessCategory,
     customCategory: profile.customCategory,
     city: profile.city,
+    postalCode: profile.postalCode,
     country: profile.country,
+    businessAddress: profile.businessAddress,
+    businessPhone: profile.businessPhone,
+    website: profile.website,
     instagramUrl: profile.instagramUrl,
     facebookUrl: profile.facebookUrl,
     tiktokUrl: profile.tiktokUrl,

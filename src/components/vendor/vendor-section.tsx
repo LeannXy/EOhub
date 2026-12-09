@@ -233,7 +233,7 @@ export default function VendorSection({
     customCategory: user?.businessProfile?.customCategory ?? "",
     includedServices: user?.businessProfile?.includedServices ?? [],
     email: user?.email ?? "",
-    businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
+    businessPhone: user?.businessProfile?.businessPhone ?? "",
     city: user?.businessProfile?.city ?? "",
     postalCode: user?.businessProfile?.postalCode ?? "",
     businessAddress: user?.businessProfile?.businessAddress ?? "",
@@ -1025,12 +1025,13 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Nomor telepon perusahaan
+                Nomor telepon perusahaan (opsional)
                 <input
                   type="tel"
                   value={vendorProfile.businessPhone}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessPhone: e.target.value }))}
                   disabled={!profileEditing}
+                  placeholder="Nomor yang dapat dihubungi pembeli"
                   className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
                 />
               </label>
@@ -1044,7 +1045,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Kode pos
+                Kode pos (opsional)
                 <input
                   value={vendorProfile.postalCode}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
@@ -1053,7 +1054,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Alamat kantor
+                Alamat kantor (opsional)
                 <input
                   value={vendorProfile.businessAddress}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessAddress: e.target.value }))}
@@ -1062,7 +1063,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Situs
+                Situs (opsional)
                 <input
                   type="url"
                   value={vendorProfile.website}
@@ -1076,7 +1077,7 @@ export default function VendorSection({
                 <div>
                   <h3 className="text-[10px] font-semibold">Media sosial</h3>
                   <p className="mt-1 text-[9px] font-normal text-muted">
-                    Tautan ini akan ditampilkan di profil publik vendor.
+                    Isi tautan yang ingin ditampilkan di profil publik. Semuanya opsional.
                   </p>
                 </div>
                 <div className="grid gap-4 min-[621px]:grid-cols-2">
