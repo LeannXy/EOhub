@@ -16,7 +16,7 @@ import { useState } from "react";
 import { Container } from "../../site/ui";
 import {
   catalogPackages,
-  getPublishedVerifiedReviews,
+  getPackageDisplayReviews,
   type CatalogPackage,
 } from "./catalog-data";
 import {
@@ -106,8 +106,8 @@ export default function PackageDetail({
   const fallbackRelated = related.length
     ? related
     : packageSource.filter((packageItem) => packageItem.slug !== item.slug).slice(0, 3);
-  const publishedReviews = getPublishedVerifiedReviews(item);
-  const visibleReviews = [...publishedReviews];
+  const displayReviews = getPackageDisplayReviews(item);
+  const visibleReviews = [...displayReviews];
   if (reviewFilter === "highest") {
     visibleReviews.sort((a, b) => b.rating - a.rating);
   } else if (reviewFilter === "lowest") {
@@ -121,13 +121,15 @@ export default function PackageDetail({
     });
   }
   const averageRating =
-    publishedReviews.length > 0
-      ? publishedReviews.reduce((total, review) => total + review.rating, 0) /
-        publishedReviews.length
-      : 0;
+    item.isDemo && displayReviews.length > 0
+      ? displayReviews.reduce((total, review) => total + review.rating, 0) /
+        displayReviews.length
+      : item.reviewCount > 0
+        ? item.rating
+        : 0;
   const ratingDistribution = [5, 4, 3, 2, 1].map((rating) => ({
     rating,
-    count: publishedReviews.filter((review) => review.rating === rating).length,
+    count: displayReviews.filter((review) => Math.floor(review.rating) === rating).length,
   }));
 
   return (
@@ -303,14 +305,16 @@ export default function PackageDetail({
                     Rating & ulasan
                   </h2>
                   <p className="mt-1 text-[10px] text-muted">
-                    Pengalaman pembeli terhadap paket acara ini.
+                    {item.isDemo
+                      ? "Contoh simulasi untuk pratinjau tampilan; bukan ulasan transaksi nyata."
+                      : "Pengalaman pembeli terhadap paket acara ini."}
                   </p>
                 </div>
               </div>
 
               <div className="mt-5 grid gap-5 min-[621px]:grid-cols-[minmax(150px,0.65fr)_minmax(0,1.35fr)]">
                 <div className="flex flex-col items-start justify-center rounded-[12px] bg-canvas p-4 min-[621px]:p-5">
-                  {publishedReviews.length > 0 ? (
+                  {displayReviews.length > 0 ? (
                     <>
                       <p className="text-[32px] font-bold leading-none tracking-[-.04em] text-navy">
                         {averageRating.toFixed(1)}
@@ -322,7 +326,7 @@ export default function PackageDetail({
                         <RatingStars rating={averageRating} size={17} />
                       </div>
                       <p className="mt-2 text-[10px] text-muted">
-                        {publishedReviews.length.toLocaleString("id-ID")} ulasan
+                        {(item.isDemo ? displayReviews.length : item.reviewCount).toLocaleString("id-ID")} {item.isDemo ? "ulasan simulasi" : "ulasan"}
                       </p>
                       <div className="mt-4 w-full space-y-1.5" aria-label="Distribusi rating">
                         {ratingDistribution.map(({ rating, count }) => (
@@ -333,7 +337,7 @@ export default function PackageDetail({
                               <span
                                 className="block h-full rounded-full bg-[#e7ac35]"
                                 style={{
-                                  width: `${(count / publishedReviews.length) * 100}%`,
+                                  width: `${(count / displayReviews.length) * 100}%`,
                                 }}
                               />
                             </span>
@@ -392,9 +396,17 @@ export default function PackageDetail({
                               <strong className="text-[11px] text-navy">
                                 {review.name}
                               </strong>
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#edf7f0] px-2 py-0.5 text-[8px] font-medium text-[#36734a]">
-                                <ShieldCheck size={10} aria-hidden="true" />
-                                Pembelian terverifikasi
+                              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-medium ${
+                                item.isDemo
+                                  ? "bg-[#fff4df] text-[#855600]"
+                                  : "bg-[#edf7f0] text-[#36734a]"
+                              }`}>
+                                {item.isDemo ? "Contoh simulasi" : (
+                                  <>
+                                    <ShieldCheck size={10} aria-hidden="true" />
+                                    Pembelian terverifikasi
+                                  </>
+                                )}
                               </span>
                             </div>
                             <span className="text-[9px] text-muted">
@@ -410,6 +422,16 @@ export default function PackageDetail({
                           <p className="mt-2 text-[11px] leading-[1.7] text-muted">
                             {review.comment}
                           </p>
+                          {review.vendorReply && (
+                            <div className="mt-3 rounded-[9px] bg-canvas px-3 py-2.5">
+                              <p className="text-[9px] font-semibold text-navy">
+                                Balasan vendor
+                              </p>
+                              <p className="mt-1 whitespace-pre-wrap text-[10px] leading-[1.65] text-muted">
+                                {review.vendorReply}
+                              </p>
+                            </div>
+                          )}
                         </article>
                       ))}
                     </>
@@ -453,7 +475,7 @@ export default function PackageDetail({
                       aria-hidden="true"
                     />
                     {averageRating > 0
-                      ? `${averageRating.toFixed(1)} · ${publishedReviews.length} ulasan`
+                      ? `${averageRating.toFixed(1)} · ${item.isDemo ? displayReviews.length : item.reviewCount} ${item.isDemo ? "ulasan simulasi" : "ulasan"}`
                       : "Belum ada rating"}
                   </a>
                 </div>

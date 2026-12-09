@@ -3,6 +3,7 @@ export type LocalReview = {
   eventName: string;
   rating: number;
   review: string;
+  vendorReply?: string | null;
   createdAt: string;
   orderId?: string;
   packageId?: string;
@@ -35,6 +36,9 @@ export function readLocalReviews(userId: string): LocalReview[] {
         item.rating <= 5 &&
         typeof item.review === "string" &&
         item.review.length <= 1000 &&
+        (item.vendorReply === undefined ||
+          item.vendorReply === null ||
+          (typeof item.vendorReply === "string" && item.vendorReply.length <= 1000)) &&
         typeof item.createdAt === "string" &&
         (item.orderId === undefined || typeof item.orderId === "string") &&
         (item.packageId === undefined || typeof item.packageId === "string") &&

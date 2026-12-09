@@ -27,6 +27,12 @@ export interface VendorPackageInput {
 
 export interface PublicVendorPackage {
   id: string;
+  isDemo?: boolean;
+  demoRating?: number;
+  demoReviewCount?: number;
+  averageRating?: number | null;
+  reviewCount?: number;
+  reviews?: PublicPackageReview[];
   name: string;
   category: string;
   description: string;
@@ -39,6 +45,17 @@ export interface PublicVendorPackage {
   vendorName: string;
   vendorUsername: string;
   city: string | null;
+}
+
+export interface PublicPackageReview {
+  id: string;
+  customerName: string;
+  packageName: string;
+  eventName: string;
+  rating: number;
+  review: string;
+  vendorReply: string | null;
+  createdAt: string;
 }
 
 export interface PublicVendorProfile {
@@ -62,6 +79,9 @@ export interface PublicVendorProfile {
   joinedAt: string;
   activePackageCount: number;
   acceptedOrderCount: number;
+  averageRating: number | null;
+  reviewCount: number;
+  reviews: PublicPackageReview[];
   packages: PublicVendorPackage[];
 }
 

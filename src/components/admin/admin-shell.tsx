@@ -35,6 +35,9 @@ const navigation: {
   { label: "Overview", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
   { label: "Verifikasi Vendor", href: "/admin/verifications", icon: ShieldCheck },
   { label: "Orders & Disputes", href: "/admin/transactions", icon: ShoppingBag },
+  ...(process.env.NODE_ENV !== "production"
+    ? [{ label: "Verifikasi Pembayaran (Demo)", href: "/admin/payment-verification", icon: ShieldCheck }]
+    : []),
   { label: "Vendors & Partners", href: "/admin/vendors", icon: Store },
   { label: "Catalog", href: "/admin/vendors", icon: PackageCheck, badge: "Vendor" },
   { label: "Users", href: "/admin/customers", icon: UsersRound },
