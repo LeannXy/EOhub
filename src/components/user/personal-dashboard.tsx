@@ -7,9 +7,11 @@ import {
   CalendarDays,
   ChevronRight,
   CircleDollarSign,
+  ClipboardCheck,
   Contact,
   CreditCard,
   FileText,
+  FolderOpen,
   LayoutDashboard,
   Menu,
   MessageSquare,
@@ -25,7 +27,7 @@ import {
   Send,
   SlidersHorizontal,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import EventPlannerWizard from "../shared/event-planner-wizard";
 import DashboardSection from "./dashboard-section";
@@ -34,6 +36,42 @@ import {
   type DashboardSectionId,
 } from "./dashboard-sections";
 
+/*
+ * TAHAP 1: design tokens khusus Personal Dashboard.
+ * Dipasang sebagai CSS variables di <main> saja, jadi tidak menyentuh
+ * tailwind config / globals.css dan tidak memengaruhi Vendor Console atau Partner.
+ */
+const pdTokens = {
+  "--pd-canvas": "#F4F3EF",
+  "--pd-surface": "#FFFFFF",
+  "--pd-line": "#E7E5E0",
+  "--pd-ink": "#111111",
+  "--pd-text": "#111111",
+  "--pd-text-2": "#52525B",
+  "--pd-text-3": "#6B6B75",
+  "--pd-accent": "#E9F56B",
+  "--pd-notify": "#E5533D",
+  /* status sesuai alur booking (dipakai di tahap berikutnya) */
+  "--pd-st-pending-bg": "#FFF4DD",
+  "--pd-st-pending-text": "#8A5A00",
+  "--pd-st-confirmed-bg": "#E7EEFB",
+  "--pd-st-confirmed-text": "#244A8F",
+  "--pd-st-paid-bg": "#E7F5EC",
+  "--pd-st-paid-text": "#1F6B3A",
+  "--pd-st-rejected-bg": "#FCE9E7",
+  "--pd-st-rejected-text": "#9B2C22",
+  "--pd-st-neutral-bg": "#EEEDE8",
+  "--pd-st-neutral-text": "#55555C",
+  "--pd-radius-card": "24px",
+} as CSSProperties;
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]";
+
+const iconButton = `grid size-10 place-items-center rounded-full border border-[var(--pd-line)] bg-white text-[var(--pd-text-2)] transition-colors hover:text-[var(--pd-text)] ${focusRing}`;
+
+const sideLink = `flex h-10 items-center gap-3 rounded-full px-4 text-[13px] font-medium transition-colors ${focusRing}`;
+
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", section: "dashboard" },
   { label: "Planner", icon: SlidersHorizontal, href: "/dashboard/planner", section: "planner" },
@@ -41,11 +79,11 @@ const navItems = [
   { label: "Rencana Tersimpan", icon: PackageCheck, href: "/dashboard/rencana", section: "rencana" },
   { label: "Proposal", icon: FileText, href: "/dashboard/proposal", section: "proposal" },
   { label: "Timeline", icon: CalendarCheck, href: "/dashboard/timeline", section: "timeline" },
-  { label: "Persetujuan", icon: CircleDollarSign, href: "/dashboard/persetujuan", section: "persetujuan" },
+  { label: "Persetujuan", icon: ClipboardCheck, href: "/dashboard/persetujuan", section: "persetujuan" },
   { label: "Undangan Digital", icon: Send, href: "/dashboard/undangan", section: "undangan" },
   { label: "Daftar Tamu", icon: Users, href: "/dashboard/tamu", section: "tamu" },
   { label: "Pembayaran", icon: CreditCard, href: "/dashboard/pembayaran", section: "pembayaran" },
-  { label: "Dokumen", icon: FileText, href: "/dashboard/dokumen", section: "dokumen" },
+  { label: "Dokumen", icon: FolderOpen, href: "/dashboard/dokumen", section: "dokumen" },
   { label: "Pesan", icon: MessageSquare, href: "/dashboard/pesan", section: "pesan" },
 ];
 
@@ -79,52 +117,63 @@ export default function PersonalDashboard({
 
   const sidebar = (
     <aside className="flex h-full flex-col">
-      <Link href="/" className="flex items-center gap-3" aria-label="EOHub, beranda">
-        <span className="grid size-9 place-items-center rounded-[11px] bg-navy text-[10px] font-bold text-white">
+      <Link
+        href="/"
+        className={`flex items-center gap-3 rounded-[14px] px-1 ${focusRing}`}
+        aria-label="EOHub, beranda"
+      >
+        <span className="grid size-10 place-items-center rounded-[12px] bg-[var(--pd-ink)] text-[11px] font-bold text-white">
           EO
         </span>
         <span>
-          <strong className="block text-[18px] tracking-[-.04em] text-navy">
+          <strong className="block text-[20px] leading-tight tracking-[-.02em] text-[var(--pd-text)]">
             EOHub
           </strong>
-          <small className="block text-[8px] text-muted">Premium Planning</small>
+          <small className="block text-[12px] text-[var(--pd-text-3)]">Premium Planning</small>
         </span>
       </Link>
 
-      <nav className="mt-8 grid flex-1 content-start gap-1" aria-label="Menu dashboard">
-        {navItems.map(({ label, icon: Icon, href, section }) => (
-          <Link
-            href={href}
-            key={label}
-            onClick={() => {
-              setMenuOpen(false);
-              setPlannerOpen(false);
-            }}
-            className={`flex h-10 items-center gap-3 rounded-[8px] px-3 text-[11px] font-medium ${
-              section === activeSection
-                ? "border-l-2 border-electric bg-[#edf3ff] text-electric"
-                : "text-[#657080] hover:bg-canvas hover:text-navy"
-            }`}
-          >
-            <Icon size={16} aria-hidden="true" />
-            {label}
-          </Link>
-        ))}
+      <nav
+        className="-mx-1 mt-6 grid min-h-0 flex-1 content-start gap-0.5 overflow-y-auto px-1"
+        aria-label="Menu dashboard"
+      >
+        {navItems.map(({ label, icon: Icon, href, section }) => {
+          const active = section === activeSection;
+          return (
+            <Link
+              href={href}
+              key={label}
+              aria-current={active ? "page" : undefined}
+              onClick={() => {
+                setMenuOpen(false);
+                setPlannerOpen(false);
+              }}
+              className={`${sideLink} ${
+                active
+                  ? "bg-[var(--pd-ink)] text-white"
+                  : "text-[var(--pd-text-2)] hover:bg-white hover:text-[var(--pd-text)]"
+              }`}
+            >
+              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+              {label}
+            </Link>
+          );
+        })}
       </nav>
 
-      <div className="mt-5 grid gap-1 border-t border-line pt-4">
+      <div className="mt-4 grid gap-0.5 border-t border-[var(--pd-line)] pt-3">
         <Link
           href="/how-it-works"
-          className="flex h-10 items-center gap-3 rounded-[8px] px-3 text-[11px] text-[#657080] hover:bg-canvas"
+          className={`${sideLink} text-[var(--pd-text-2)] hover:bg-white hover:text-[var(--pd-text)]`}
         >
-          <Store size={16} aria-hidden="true" />
+          <Store size={18} strokeWidth={1.75} aria-hidden="true" />
           Cara Kerja
         </Link>
         <Link
           href="/dashboard/profil"
-          className="flex h-10 items-center gap-3 rounded-[8px] px-3 text-[11px] text-[#657080] hover:bg-canvas"
+          className={`${sideLink} text-[var(--pd-text-2)] hover:bg-white hover:text-[var(--pd-text)]`}
         >
-          <Contact size={16} aria-hidden="true" />
+          <Contact size={18} strokeWidth={1.75} aria-hidden="true" />
           Profil
         </Link>
       </div>
@@ -134,7 +183,7 @@ export default function PersonalDashboard({
           setMenuOpen(false);
           setPlannerOpen(true);
         }}
-        className="mt-4 flex h-11 items-center justify-center gap-2 rounded-[9px] bg-navy text-[11px] font-semibold text-white"
+        className={`mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--pd-ink)] text-[13px] font-semibold text-white transition-opacity hover:opacity-90 ${focusRing}`}
       >
         <span className="text-[17px] leading-none">+</span>
         New Event
@@ -143,40 +192,43 @@ export default function PersonalDashboard({
   );
 
   return (
-    <main className="min-h-screen bg-canvas font-eohub text-navy">
-      <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-[216px] border-r border-line bg-white p-4 min-[901px]:block">
+    <main
+      style={pdTokens}
+      className="min-h-screen bg-[var(--pd-canvas)] font-eohub text-[var(--pd-text)]"
+    >
+      <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-[240px] border-r border-[var(--pd-line)] bg-[var(--pd-canvas)] p-5 min-[901px]:block">
         {sidebar}
       </aside>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-50 bg-navy/35 min-[901px]:hidden">
-          <aside className="h-full w-[280px] bg-white p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/40 min-[901px]:hidden">
+          <aside className="flex h-full w-[280px] flex-col bg-[var(--pd-canvas)] p-5 shadow-2xl">
             <div className="mb-4 flex justify-end">
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="grid size-9 place-items-center rounded-full bg-canvas"
+                className={`grid size-10 place-items-center rounded-full border border-[var(--pd-line)] bg-white ${focusRing}`}
                 aria-label="Tutup menu"
               >
-                <X size={18} aria-hidden="true" />
+                <X size={18} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
-            {sidebar}
+            <div className="min-h-0 flex-1">{sidebar}</div>
           </aside>
         </div>
       )}
 
-      <div className="min-[901px]:ml-[216px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-white px-4 min-[621px]:px-7">
+      <div className="min-[901px]:ml-[240px]">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[var(--pd-line)] bg-[var(--pd-canvas)] px-4 min-[621px]:px-8">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="grid size-10 place-items-center rounded-[9px] border border-line min-[901px]:hidden"
+            className={`${iconButton} min-[901px]:hidden`}
             aria-label="Buka menu dashboard"
           >
-            <Menu size={19} aria-hidden="true" />
+            <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <h1 className="hidden text-[15px] font-semibold min-[621px]:block">
+          <h1 className="hidden text-[16px] font-semibold tracking-[-.01em] min-[621px]:block">
             {activeSection === "dashboard"
               ? "Wedding Yani & Partner"
               : dashboardSections[activeSection as DashboardSectionId].title}
@@ -184,41 +236,34 @@ export default function PersonalDashboard({
           <div className="ml-auto flex items-center gap-2">
             <div className="relative hidden min-[621px]:block">
               <Search
-                size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                size={16}
+                strokeWidth={1.75}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--pd-text-3)]"
                 aria-hidden="true"
               />
               <input
                 aria-label="Cari di dashboard"
                 placeholder="Search..."
-                className="h-9 w-[170px] rounded-[9px] border border-line pl-9 pr-3 text-[10px] outline-none focus:border-electric"
+                className="h-10 w-[220px] rounded-full border border-[var(--pd-line)] bg-white pl-10 pr-4 text-[13px] outline-none placeholder:text-[var(--pd-text-3)] focus:border-[var(--pd-ink)]"
               />
             </div>
-            <Link
-              href="/dashboard/pesan"
-              className="grid size-9 place-items-center rounded-full text-muted hover:bg-canvas"
-              aria-label="Pesan"
-            >
-              <MessageSquare size={16} aria-hidden="true" />
+            <Link href="/dashboard/pesan" className={iconButton} aria-label="Pesan">
+              <MessageSquare size={17} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <Link
               href="/dashboard/notifikasi"
-              className="relative grid size-9 place-items-center rounded-full text-muted hover:bg-canvas"
+              className={`relative ${iconButton}`}
               aria-label="Notifikasi"
             >
-              <Bell size={16} aria-hidden="true" />
-              <span className="absolute right-2 top-2 size-1.5 rounded-full bg-gold" />
+              <Bell size={17} strokeWidth={1.75} aria-hidden="true" />
+              <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[var(--pd-notify)] ring-2 ring-white" />
             </Link>
-            <Link
-              href="/dashboard/pengaturan"
-              className="grid size-9 place-items-center rounded-full border border-line"
-              aria-label="Pengaturan"
-            >
-              <Settings size={16} aria-hidden="true" />
+            <Link href="/dashboard/pengaturan" className={iconButton} aria-label="Pengaturan">
+              <Settings size={17} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <Link
               href="/dashboard/profil"
-              className="grid size-9 place-items-center rounded-full bg-[#dce7ff] text-[10px] font-bold text-electric"
+              className={`grid size-10 place-items-center rounded-full bg-[var(--pd-ink)] text-[11px] font-bold text-white ${focusRing}`}
               aria-label="Profil pengguna"
             >
               {getInitials(currentUser?.username ?? "", "CL")}
