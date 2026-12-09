@@ -40,8 +40,12 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
     customCategory: '',
     includedServices: [],
     businessName: '',
-    country: 'Indonesia',
-    city: '',
+    provinceCode: '',
+    province: '',
+    regencyCode: '',
+    regency: '',
+    districtCode: '',
+    district: '',
     postalCode: '',
     businessAddress: '',
     website: '',
@@ -136,8 +140,8 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
     if (business.businessName.trim().length < 2) {
       errors.businessName = 'Nama bisnis minimal 2 karakter.';
     }
-    if (business.city.trim().length < 2) {
-      errors.city = 'Daerah / kota wajib diisi.';
+    if (!business.province || !business.regency) {
+      errors.district = 'Pilih kecamatan atau kabupaten/kota agar provinsi terisi otomatis.';
     }
     if (business.postalCode.trim() && !POSTAL_CODE_REGEX.test(business.postalCode.trim())) {
       errors.postalCode = 'Kode pos harus 4-10 digit angka.';
@@ -216,8 +220,14 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
                 ? business.customCategory.trim() || undefined
                 : undefined,
             businessPhone: normalizedBizPhone,
-            country: business.country,
-            city: business.city.trim(),
+            country: 'Indonesia',
+            provinceCode: business.provinceCode,
+            province: business.province,
+            regencyCode: business.regencyCode,
+            regency: business.regency,
+            districtCode: business.districtCode,
+            district: business.district,
+            city: business.regency,
             postalCode: business.postalCode.trim() || undefined,
             businessAddress: business.businessAddress.trim() || undefined,
             website: business.website.trim()

@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Package, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  Globe2,
+  MapPin,
+  Package,
+  Phone,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import { Container } from "@/components/site/ui";
 import type { PublicVendorProfile } from "@/types/vendor-package";
 import VendorProfileCatalogTabs from "./vendor-profile-catalog-tabs";
@@ -14,6 +23,21 @@ function getSocialHref(value: string | null, hosts: readonly string[]) {
     );
     return (url.protocol === "https:" || url.protocol === "http:") &&
       allowedHost &&
+      !url.username &&
+      !url.password
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getWebsiteHref(value: string | null) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
       !url.username &&
       !url.password
       ? url.toString()
@@ -44,6 +68,20 @@ export default function PublicVendorProfilePage({
   ].filter((social): social is { label: string; href: string } => social.href !== null);
   const category = profile.customCategory || profile.businessCategory;
   const location = [profile.city, profile.country].filter(Boolean).join(", ");
+  const businessLocation = profile.businessAddress
+    ? [
+        profile.businessAddress,
+        profile.city,
+        profile.postalCode,
+        profile.country,
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : null;
+  const websiteHref = getWebsiteHref(profile.website);
+  const phoneHref = profile.businessPhone
+    ? `tel:${profile.businessPhone.replace(/[^\d+]/g, "")}`
+    : null;
   const joinedYear = new Date(profile.joinedAt).getFullYear();
   const initials = profile.businessName
     .trim()
@@ -61,7 +99,7 @@ export default function PublicVendorProfilePage({
           <nav aria-label="Breadcrumb" className="mb-5 text-[10px] text-muted">
             <Link href="/" className="hover:text-electric">Beranda</Link>
             <span className="mx-2">/</span>
-            <Link href="/vendors" className="hover:text-electric">Vendor</Link>
+            <Link href="/vendors" className="hover:text-electric">Vendor &amp; Partner</Link>
             <span className="mx-2">/</span>
             <span className="font-medium text-navy">{profile.businessName}</span>
           </nav>
@@ -98,7 +136,7 @@ export default function PublicVendorProfilePage({
             </div>
 
             {socialLinks.length > 0 && (
-              <nav aria-label="Media sosial vendor" className="flex flex-wrap gap-2">
+              <nav aria-label="Media sosial usaha" className="flex flex-wrap gap-2">
                 {socialLinks.map((social) => (
                   <a
                     key={social.label}
@@ -121,8 +159,8 @@ export default function PublicVendorProfilePage({
 
       <Container className="py-7 min-[621px]:py-9">
         <section
-          aria-label="Aktivitas vendor di EOHub"
-          className="mb-7 grid grid-cols-3 divide-x divide-line border-b border-line pb-5"
+          aria-label="Aktivitas usaha di EOHub"
+          className="mb-7 grid grid-cols-2 gap-y-4 border-b border-line pb-5 min-[901px]:grid-cols-4 min-[901px]:divide-x min-[901px]:divide-line"
         >
           <div className="px-3 first:pl-0">
             <p className="text-[17px] font-semibold tracking-[-.02em] text-navy">
@@ -147,7 +185,57 @@ export default function PublicVendorProfilePage({
               Pesanan diterima
             </p>
           </div>
+          <div className="px-3">
+            <p className="flex items-center gap-1 text-[14px] font-semibold tracking-[-.02em] text-navy">
+              <Star size={14} className="shrink-0 text-[#f0b429]" aria-hidden="true" />
+              Belum ada
+            </p>
+            <p className="mt-1 text-[9px] text-muted">Rata-rata rating paket</p>
+          </div>
         </section>
+
+        {(phoneHref || websiteHref || businessLocation) && (
+          <section
+            aria-labelledby="vendor-contact-heading"
+            className="mb-8 rounded-[12px] border border-line bg-white p-5"
+          >
+            <h2
+              id="vendor-contact-heading"
+              className="text-[14px] font-semibold text-navy"
+            >
+              Informasi vendor
+            </h2>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-[11px]">
+              {phoneHref && (
+                <a
+                  href={phoneHref}
+                  className="inline-flex items-center gap-2 text-muted transition-colors hover:text-electric"
+                >
+                  <Phone size={14} className="text-electric" aria-hidden="true" />
+                  {profile.businessPhone}
+                </a>
+              )}
+              {businessLocation && (
+                <span className="inline-flex items-start gap-2 text-muted">
+                  <Building2 size={14} className="mt-0.5 shrink-0 text-electric" aria-hidden="true" />
+                  {businessLocation}
+                </span>
+              )}
+              {websiteHref && (
+                <a
+                  href={websiteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-muted transition-colors hover:text-electric"
+                >
+                  <Globe2 size={14} className="text-electric" aria-hidden="true" />
+                  Situs web
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </section>
+        )}
 
         {profile.description && (
           <section className="mb-8 max-w-3xl">

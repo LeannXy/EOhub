@@ -25,8 +25,19 @@ export type CatalogPackage = {
     rating: number;
     date: string;
     comment: string;
+    status?: "PUBLISHED";
+    verifiedPurchase?: true;
+    createdAt?: string;
   }[];
 };
+
+export function getPublishedVerifiedReviews(item: CatalogPackage) {
+  if (item.isOrderable !== true || item.vendorVerified !== true) return [];
+  return item.reviews.filter(
+    (review) =>
+      review.status === "PUBLISHED" && review.verifiedPurchase === true,
+  );
+}
 
 export const catalogPackages: CatalogPackage[] = [
   {
