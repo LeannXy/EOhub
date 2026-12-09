@@ -19,6 +19,10 @@ export const dashboardSections = {
     title: "Acara Saya",
     description: "Pantau semua acara yang sedang dan pernah direncanakan.",
   },
+  favorit: {
+    title: "Favorit",
+    description: "Vendor dan paket yang Anda simpan untuk dipertimbangkan.",
+  },
   rencana: {
     title: "Rencana Tersimpan",
     description: "Lanjutkan konsep acara yang belum diselesaikan.",

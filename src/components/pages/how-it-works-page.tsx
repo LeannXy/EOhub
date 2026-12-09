@@ -1,6 +1,5 @@
 import Image from "next/image";
 import {
-  ArrowRight,
   Check,
   CheckCircle2,
   LayoutDashboard,
@@ -85,10 +84,6 @@ export default function HowItWorksPage() {
                 personal dari konsultan profesional.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <ActionLink href="/packages" variant="dark">
-                  Mulai Konsultasi Gratis
-                  <ArrowRight className="ml-2" size={16} aria-hidden="true" />
-                </ActionLink>
                 <a
                   className="inline-flex min-h-[46px] items-center justify-center rounded-[10px] border border-line px-[22px] text-[13px] font-semibold text-navy transition hover:border-navy hover:bg-white"
                   href="#steps"

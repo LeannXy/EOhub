@@ -233,7 +233,7 @@ export default function VendorSection({
     customCategory: user?.businessProfile?.customCategory ?? "",
     includedServices: user?.businessProfile?.includedServices ?? [],
     email: user?.email ?? "",
-    businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
+    businessPhone: user?.businessProfile?.businessPhone ?? "",
     city: user?.businessProfile?.city ?? "",
     postalCode: user?.businessProfile?.postalCode ?? "",
     businessAddress: user?.businessProfile?.businessAddress ?? "",
@@ -569,6 +569,21 @@ export default function VendorSection({
               </article>
             ))}
 
+            <article className="flex items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-5 min-[621px]:p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-full bg-gold/20 text-[#ab7b00]">
+                  <Star size={18} fill="currentColor" aria-hidden="true" />
+                </span>
+                <h2 className="text-[12px] font-semibold text-[#45464d]">Rating vendor</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[32px] font-bold leading-none text-[#191c1e]">4.8</span>
+                <span className="hidden text-[13px] text-muted min-[621px]:inline">/ 5.0</span>
+                <div className="ml-1 flex gap-0.5 text-gold" aria-label="Rating 4,8 dari 5">
+                  {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={16} fill="none" aria-hidden="true" />)}
+                </div>
+              </div>
+            </article>
           </div>
 
           <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-3">
@@ -784,7 +799,11 @@ export default function VendorSection({
 
       {activeSection === "pelanggan" && (
         <div className="mt-6">
-          {ordersLoading
+          {user?.businessProfile?.verificationStatus !== "VERIFIED" ? (
+            <div role="alert" className="rounded-xl border border-[#f0d59a] bg-[#fff8e8] p-5 text-[10px] leading-relaxed text-[#805a0b]">
+              Percakapan dan pesan pelanggan dinonaktifkan selama akun vendor masih menunggu verifikasi.
+            </div>
+          ) : ordersLoading
             ? <p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar client…</p>
             : <Suspense fallback={<p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><VendorOrderInbox orders={packageOrders.filter((order) => matches(order.customerName, order.eventName, order.packageName))} /></Suspense>}
         </div>
@@ -1010,12 +1029,13 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Nomor telepon perusahaan
+                Nomor telepon perusahaan (opsional)
                 <input
                   type="tel"
                   value={vendorProfile.businessPhone}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessPhone: e.target.value }))}
                   disabled={!profileEditing}
+                  placeholder="Nomor yang dapat dihubungi pembeli"
                   className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
                 />
               </label>
@@ -1029,7 +1049,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Kode pos
+                Kode pos (opsional)
                 <input
                   value={vendorProfile.postalCode}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
@@ -1038,7 +1058,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Alamat kantor
+                Alamat kantor (opsional)
                 <input
                   value={vendorProfile.businessAddress}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessAddress: e.target.value }))}
@@ -1047,7 +1067,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Situs
+                Situs (opsional)
                 <input
                   type="url"
                   value={vendorProfile.website}
@@ -1061,7 +1081,7 @@ export default function VendorSection({
                 <div>
                   <h3 className="text-[10px] font-semibold">Media sosial</h3>
                   <p className="mt-1 text-[9px] font-normal text-muted">
-                    Tautan ini akan ditampilkan di profil publik vendor.
+                    Isi tautan yang ingin ditampilkan di profil publik. Semuanya opsional.
                   </p>
                 </div>
                 <div className="grid gap-4 min-[621px]:grid-cols-2">

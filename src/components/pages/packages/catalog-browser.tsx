@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Heart,
   MapPin,
   PackageCheck,
   Search,
@@ -23,6 +24,11 @@ import { createPortal } from "react-dom";
 import { Container } from "../../site/ui";
 import type { PublicVendorPackage } from "@/types/vendor-package";
 import { getInitials } from "@/types/auth";
+import {
+  useClientAccount,
+  useSavedPackages,
+} from "@/components/saved-packages/use-saved-packages";
+import type { SavedPackage } from "@/lib/saved-packages";
 
 const PACKAGES_PER_PAGE = 18;
 
@@ -198,26 +204,71 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-function CatalogCard({ item }: { item: PublicVendorPackage }) {
+function toSavedPackage(item: PublicVendorPackage): SavedPackage {
+  const href = `/packages/${encodeURIComponent(item.id)}`;
+  return {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    vendorName: item.vendorName,
+    price: item.price,
+    imageUrl: item.thumbnailUrl || "/images/packages/package-recommended.jpg",
+    href,
+    bookingHref: `${href}/booking`,
+  };
+}
+
+function CatalogCard({
+  item,
+  canSave,
+  isFavorite,
+  onToggle,
+}: {
+  item: PublicVendorPackage;
+  canSave: boolean;
+  isFavorite: boolean;
+  onToggle: (item: SavedPackage) => void;
+}) {
   const image = item.thumbnailUrl || "/images/packages/package-recommended.jpg";
+  const savedPackage = toSavedPackage(item);
 
   return (
     <article className="flex min-h-full flex-col overflow-hidden rounded-[6px] border border-[#d4dbe5] bg-white transition-colors hover:border-[#9daabd]">
-      <Link
-        href={`/packages/${encodeURIComponent(item.id)}`}
-        className="relative block h-[200px] shrink-0 overflow-hidden bg-[#e6e9ee]"
-        aria-label={`Lihat detail ${item.name}`}
-      >
-        <div
-          role="img"
-          aria-label={item.name}
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-300 hover:scale-[1.02]"
-          style={{ backgroundImage: `url("${image.replace(/[\"\\]/g, "\\$&")}")` }}
-        />
-        <span className="absolute left-3 top-3 border border-white/80 bg-white px-3 py-1.5 text-[10px] font-semibold text-navy">
-          {item.category}
-        </span>
-      </Link>
+      <div className="relative h-[200px] shrink-0 overflow-hidden bg-[#e6e9ee]">
+        <Link
+          href={`/packages/${encodeURIComponent(item.id)}`}
+          className="absolute inset-0"
+          aria-label={`Lihat detail ${item.name}`}
+        >
+          <div
+            role="img"
+            aria-label={item.name}
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-300 hover:scale-[1.02]"
+            style={{ backgroundImage: `url("${image.replace(/[\"\\]/g, "\\$&")}")` }}
+          />
+          <span className="absolute left-3 top-3 border border-white/80 bg-white px-3 py-1.5 text-[10px] font-semibold text-navy">
+            {item.category}
+          </span>
+        </Link>
+        {canSave && (
+          <div className="absolute right-3 top-3 flex gap-1.5">
+            <button
+              type="button"
+              aria-label={isFavorite ? "Hapus dari Favorit" : "Simpan ke Favorit"}
+              aria-pressed={isFavorite}
+              title={isFavorite ? "Hapus dari Favorit" : "Simpan ke Favorit"}
+              onClick={() => onToggle(savedPackage)}
+              className="grid size-9 place-items-center rounded-full border border-white/80 bg-white text-navy shadow-sm transition-colors hover:text-electric"
+            >
+              <Heart
+                size={16}
+                fill={isFavorite ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        )}
+      </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -293,6 +344,16 @@ export default function CatalogBrowser({
   const [pageInput, setPageInput] = useState("1");
   const [filtersExpanded, setFiltersExpanded] = useState(Boolean(initialCategory));
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const { user, authError } = useClientAccount();
+  const userId = user?.role === "USER" ? user.id : null;
+  const { favorites, storageError, toggle } = useSavedPackages(userId);
+  const favoriteIds = useMemo(
+    () => new Set(favorites.map((item) => item.id)),
+    [favorites],
+  );
+  function toggleSaved(item: SavedPackage) {
+    toggle("favorites", item);
+  }
 
   const categories = useMemo(
     () => [
@@ -593,16 +654,16 @@ export default function CatalogBrowser({
 
       <section className="bg-[#f0f2f5] pb-16 pt-5 min-[621px]:pt-6">
         <Container>
+          {(authError || storageError) && (
+            <p role="alert" className="mb-4 rounded-[7px] bg-[#fff3f1] px-4 py-3 text-[11px] text-[#8b3030]">
+              {authError || storageError}
+            </p>
+          )}
           {conceptTitle && (
             <p className="mb-4 inline-flex border border-[#d5e0f5] bg-[#f3f6fc] px-3 py-1.5 text-[10px] font-semibold text-electric">
               Konsep pilihan: {conceptTitle}
             </p>
           )}
-          <div className="mb-5 mt-1">
-            <p className="text-[12px] text-muted">
-              Menampilkan <strong className="text-navy">{filtered.length}</strong> paket
-            </p>
-          </div>
 
           {loading ? (
             <div className="grid items-stretch gap-5 min-[621px]:grid-cols-2 min-[901px]:gap-6 min-[901px]:grid-cols-3">
@@ -620,7 +681,13 @@ export default function CatalogBrowser({
           ) : filtered.length ? (
             <div className="grid items-stretch gap-5 min-[621px]:grid-cols-2 min-[901px]:gap-6 min-[901px]:grid-cols-3">
               {visiblePackages.map((item) => (
-                <CatalogCard item={item} key={item.id} />
+                <CatalogCard
+                  item={item}
+                  key={item.id}
+                  canSave={userId !== null}
+                  isFavorite={favoriteIds.has(item.id)}
+                  onToggle={toggleSaved}
+                />
               ))}
             </div>
           ) : (
