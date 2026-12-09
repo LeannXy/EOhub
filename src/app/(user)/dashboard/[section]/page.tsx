@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ClientEventsDashboard from "@/components/user/client-events-dashboard";
+import CustomerReviewsDashboard from "@/components/user/customer-reviews-dashboard";
 import ClientDashboardShell from "@/components/user/client-dashboard-shell";
 import DashboardSection from "@/components/user/dashboard-section";
 import EventPlannerWizard from "@/components/shared/event-planner-wizard";
@@ -45,6 +46,8 @@ async function UserSectionLoader({
         <ClientEventsDashboard />
       ) : section === "planner" ? (
         <EventPlannerWizard embedded />
+      ) : section === "ulasan" ? (
+        <CustomerReviewsDashboard userId={user.id} />
       ) : (
         <DashboardSection section={section as DashboardSectionId} user={user} />
       )}

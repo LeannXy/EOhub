@@ -12,6 +12,7 @@ import {
   Download,
   MapPin,
   Package,
+  RefreshCw,
   Search,
   Star,
   Users,
@@ -247,8 +248,28 @@ export default function VendorSection({
 
   async function fetchVendorPackageOrders() {
     const response = await fetch("/api/vendor/package-orders", { cache: "no-store" });
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error(result.error ?? "Gagal memuat pesanan.");
+    const result: unknown = await response.json();
+    if (
+      !response.ok ||
+      !result ||
+      typeof result !== "object" ||
+      !("ok" in result) ||
+      result.ok !== true
+    ) {
+      const message =
+        result &&
+        typeof result === "object" &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : "Gagal memuat pesanan.";
+      throw new Error(message);
+    }
+
+    if (!("orders" in result) || !Array.isArray(result.orders) || !("stats" in result)) {
+      throw new Error("Respons daftar pesanan tidak valid.");
+    }
+
     return {
       orders: result.orders as VendorPackageOrder[],
       stats: result.stats as VendorOrderStats,
@@ -257,19 +278,44 @@ export default function VendorSection({
 
   useEffect(() => {
     let active = true;
-    fetchVendorPackageOrders()
-      .then(({ orders, stats }) => {
+    let requestInProgress = false;
+
+    async function loadOrders(initial = false) {
+      if (requestInProgress) return;
+      requestInProgress = true;
+      try {
+        const { orders, stats } = await fetchVendorPackageOrders();
         if (!active) return;
         setPackageOrders(orders);
         setOrderStats(stats);
-      })
-      .catch((error: unknown) => {
-        if (active) setOrderLoadError(error instanceof Error ? error.message : "Gagal memuat pesanan.");
-      })
-      .finally(() => {
-        if (active) setOrdersLoading(false);
-      });
-    return () => { active = false; };
+        setOrderLoadError("");
+      } catch (error) {
+        if (active) {
+          setOrderLoadError(
+            error instanceof Error ? error.message : "Gagal memuat pesanan.",
+          );
+        }
+      } finally {
+        requestInProgress = false;
+        if (active && initial) setOrdersLoading(false);
+      }
+    }
+
+    void loadOrders(true);
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadOrders();
+    };
+    const refreshInterval = window.setInterval(refreshWhenVisible, 15_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
 
   async function refreshPackageOrders() {
@@ -673,6 +719,19 @@ export default function VendorSection({
             {["Semua", "PENDING", "ACCEPTED", "REJECTED"].map((tab) => (
               <button key={tab} type="button" onClick={() => setOrderTab(tab)} className={`shrink-0 border-b-2 px-3 pb-3 text-[9px] font-semibold ${orderTab === tab ? "border-electric text-electric" : "border-transparent text-muted"}`}>{tab === "Semua" ? tab : orderStatusLabel(tab as VendorPackageOrder["status"])}</button>
             ))}
+            <button
+              type="button"
+              onClick={() => void refreshPackageOrders()}
+              disabled={ordersLoading}
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 px-3 pb-3 text-[9px] font-semibold text-electric hover:text-navy disabled:cursor-wait disabled:opacity-60"
+            >
+              <RefreshCw
+                size={12}
+                className={ordersLoading ? "animate-spin" : ""}
+                aria-hidden="true"
+              />
+              Muat ulang
+            </button>
           </div>
           {orderLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
           {ordersLoading ? <p className="mt-4 rounded-xl border border-line bg-white p-8 text-center text-[11px] text-muted">Memuat pesanan…</p> : (

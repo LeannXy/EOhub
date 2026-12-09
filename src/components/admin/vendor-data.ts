@@ -1,4 +1,7 @@
-import { catalogPackages } from "@/components/pages/packages/catalog-data";
+import {
+  catalogPackages,
+  getPublishedVerifiedReviews,
+} from "@/components/pages/packages/catalog-data";
 
 export type VendorStatus = "Aktif" | "Menunggu" | "Nonaktif";
 
@@ -20,6 +23,12 @@ type VendorAccumulator = Omit<AdminVendor, "rating" | "status"> & {
 const vendorsByName = new Map<string, VendorAccumulator>();
 
 for (const item of catalogPackages) {
+  const publishedReviews = getPublishedVerifiedReviews(item);
+  const reviewCount = publishedReviews.length;
+  const ratingTotal = publishedReviews.reduce(
+    (total, review) => total + review.rating,
+    0,
+  );
   const existing = vendorsByName.get(item.vendor);
   if (existing) {
     if (!existing.categories.includes(item.category)) {
@@ -29,8 +38,8 @@ for (const item of catalogPackages) {
       existing.locations.push(item.location);
     }
     existing.packageCount += 1;
-    existing.ratingTotal += item.rating * item.reviewCount;
-    existing.reviewCount += item.reviewCount;
+    existing.ratingTotal += ratingTotal;
+    existing.reviewCount += reviewCount;
   } else {
     vendorsByName.set(item.vendor, {
       id: item.slug,
@@ -38,8 +47,8 @@ for (const item of catalogPackages) {
       categories: [item.category],
       locations: [item.location],
       packageCount: 1,
-      ratingTotal: item.rating * item.reviewCount,
-      reviewCount: item.reviewCount,
+      ratingTotal,
+      reviewCount,
     });
   }
 }
