@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import CustomerManagement from "@/components/admin/customer-management";
+import AdminUsers from "@/components/admin/admin-users";
 
 export const metadata: Metadata = {
-  title: "Klien Personal - EOHub Admin",
-  description: "Kelola klien personal EOHub.",
+  title: "Users & Partners - EOHub Admin",
+  description: "Pantau akun user dan partner dari database EOHub.",
 };
 
-export default function PersonalClientsPage() {
-  return <CustomerManagement view="personal" />;
+export default function UsersPage() {
+  return <AdminUsers />;
 }

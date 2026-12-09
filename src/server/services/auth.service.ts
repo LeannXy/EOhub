@@ -14,7 +14,6 @@ import {
   type RegisterInput,
   type Role,
   type UpdateProfileInput,
-  type VerificationStatus,
 } from '@/types/auth';
 
 export class AuthError extends Error {
@@ -223,21 +222,6 @@ export async function getAdminDashboardOverview(): Promise<{
 
   const accounts = await authRepository.listAllProfiles();
   return { admin, accounts };
-}
-
-export async function reviewBusinessApplication(
-  userId: string,
-  status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
-): Promise<void> {
-  await requireRole(['ADMIN']);
-  const updated = await authRepository.updateBusinessVerification(userId, status);
-  if (!updated) {
-    throw new AuthError(
-      'Pendaftaran tidak ditemukan atau sudah diproses sebelumnya.',
-      409,
-      'APPLICATION_ALREADY_REVIEWED'
-    );
-  }
 }
 
 /**
