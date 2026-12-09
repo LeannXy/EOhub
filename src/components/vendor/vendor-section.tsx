@@ -9,12 +9,15 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleDollarSign,
+  Camera,
   Download,
+  MessageCircle,
   MapPin,
   Package,
   RefreshCw,
   Search,
   Star,
+  ThumbsUp,
   Users,
   X,
 } from "lucide-react";
@@ -37,6 +40,95 @@ type Section =
   | "profil";
 
 type OrderAction = "accept" | "reject";
+type ReviewFilter = "recent" | "highest" | "photos";
+type ReviewCategory = "professionalism" | "quality" | "timeliness" | "communication";
+
+type VendorReview = {
+  id: string;
+  name: string;
+  date: string;
+  service: string;
+  content: string;
+  rating: number;
+  helpfulCount: number;
+  hasPhoto: boolean;
+  categoryRatings: Record<ReviewCategory, number>;
+};
+
+const reviewCategories: { key: ReviewCategory; label: string; average: number }[] = [
+  { key: "professionalism", label: "Profesionalisme", average: 4.9 },
+  { key: "quality", label: "Kualitas kerja", average: 4.8 },
+  { key: "timeliness", label: "Ketepatan waktu", average: 4.7 },
+  { key: "communication", label: "Komunikasi", average: 4.8 },
+];
+
+const ratingBreakdown = [
+  { stars: 5, count: 112 },
+  { stars: 4, count: 8 },
+  { stars: 3, count: 5 },
+  { stars: 2, count: 1 },
+  { stars: 1, count: 1 },
+];
+
+const reviewFilterTabs: { id: ReviewFilter; label: string }[] = [
+  { id: "recent", label: "Ulasan terbaru" },
+  { id: "highest", label: "Rating tertinggi" },
+  { id: "photos", label: "Dengan foto" },
+];
+
+const vendorReviews: VendorReview[] = [
+  {
+    id: "rina-bima",
+    name: "Rina & Bima",
+    date: "12 Des 2025",
+    service: "Dekorasi pernikahan",
+    content:
+      "Dekorasinya sesuai tema dan ditata dengan sangat rapi. Tim datang tepat waktu, komunikatif, dan membantu acara kami berjalan lancar.",
+    rating: 5,
+    helpfulCount: 8,
+    hasPhoto: true,
+    categoryRatings: {
+      professionalism: 5,
+      quality: 5,
+      timeliness: 5,
+      communication: 5,
+    },
+  },
+  {
+    id: "dimas-prasetyo",
+    name: "Dimas Prasetyo",
+    date: "8 Des 2025",
+    service: "Backdrop & photo booth",
+    content:
+      "Hasilnya sesuai brief dan proses pemasangannya cepat. Tim juga responsif saat ada perubahan kecil menjelang acara.",
+    rating: 5,
+    helpfulCount: 5,
+    hasPhoto: false,
+    categoryRatings: {
+      professionalism: 5,
+      quality: 5,
+      timeliness: 4,
+      communication: 5,
+    },
+  },
+  {
+    id: "nadia-putri",
+    name: "Nadia Putri",
+    date: "2 Des 2025",
+    service: "Koordinasi acara",
+    content:
+      "Koordinator membantu menjaga rundown tetap sesuai jadwal. Komunikasi selama persiapan juga jelas dan mudah dihubungi.",
+    rating: 4,
+    helpfulCount: 3,
+    hasPhoto: true,
+    categoryRatings: {
+      professionalism: 5,
+      quality: 4,
+      timeliness: 4,
+      communication: 4,
+    },
+  },
+];
 
 type VendorPackageOrder = {
   id: string;
@@ -243,7 +335,11 @@ export default function VendorSection({
     ),
   );
   const [transactionDetail, setTransactionDetail] = useState<(typeof transactions)[number] | null>(null);
-  const [reviewReply, setReviewReply] = useState<Record<string, string>>({});
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("recent");
+  const [reviewReplyDrafts, setReviewReplyDrafts] = useState<Record<string, string>>({});
+  const [reviewReplies, setReviewReplies] = useState<Record<string, string>>({});
+  const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
+  const [helpfulReviewIds, setHelpfulReviewIds] = useState<string[]>([]);
   const [profileEditing, setProfileEditing] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState("");
@@ -431,6 +527,15 @@ export default function VendorSection({
   const searchText = (query || globalQuery).trim().toLowerCase();
   const matches = (...values: (string | number)[]) =>
     !searchText || values.join(" ").toLowerCase().includes(searchText);
+  const visibleReviews = vendorReviews
+    .filter(
+      (review) =>
+        (reviewFilter !== "photos" || review.hasPhoto) &&
+        matches(review.name, review.service, review.content),
+    )
+    .sort((first, second) =>
+      reviewFilter === "highest" ? second.rating - first.rating : 0,
+    );
   const calendarYear = calendarDate.getFullYear();
   const calendarMonthIndex = calendarDate.getMonth();
   const calendarMonthLabel = new Intl.DateTimeFormat("id-ID", {
@@ -1095,14 +1200,353 @@ export default function VendorSection({
       )}
 
       {activeSection === "ulasan" && (
-        <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[240px_1fr]">
-          <aside className="h-fit rounded-xl border border-line bg-white p-5"><p className="text-[9px] text-muted">Rating rata-rata</p><p className="mt-2 text-[34px] font-bold">4.8</p><div className="mt-2 flex text-gold">{[1,2,3,4,5].map((star) => <Star key={star} size={14} fill="currentColor" />)}</div><p className="mt-3 text-[9px] text-muted">32 ulasan demo</p></aside>
-          <div className="grid gap-3">{[
-            ["Rina & Bima", "Dekorasi Wedding · Premium", "Desainnya rapi dan tim datang tepat waktu.", "5", "0"],
-            ["Dimas Prasetyo", "Backdrop & Photo Booth", "Hasil sesuai brief, komunikasinya responsif.", "4", "1"],
-          ].filter((item) => matches(...item)).map(([name, service, review, rating]) => (
-            <article key={name} className="rounded-xl border border-line bg-white p-5"><div className="flex items-start justify-between"><div><h2 className="text-[12px] font-bold">{name}</h2><p className="mt-1 text-[8px] text-muted">{service}</p></div><div className="flex items-center gap-1 text-gold"><Star size={13} fill="currentColor" /><strong className="text-[10px] text-navy">{rating}</strong></div></div><p className="mt-4 text-[10px] leading-relaxed text-muted">{review}</p>{reviewReply[name] ? <p className="mt-4 rounded-lg bg-canvas p-3 text-[9px]"><strong>Balasan Svara:</strong> {reviewReply[name]}</p> : <div className="mt-4 flex gap-2"><input value={reviewReply[name] ?? ""} onChange={(event) => setReviewReply((current) => ({ ...current, [name]: event.target.value }))} aria-label={`Balas ulasan ${name}`} placeholder="Tulis balasan..." className="h-9 min-w-0 flex-1 rounded-lg border border-line px-3 text-[9px] outline-none" /><button type="button" onClick={() => showToast("Balasan ulasan ditambahkan.")} className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white">Balas</button></div>}</article>
-          ))}</div>
+        <section className="mt-6 space-y-4">
+          <div className="grid grid-cols-2 gap-3 min-[901px]:grid-cols-4">
+            {[
+              {
+                label: "Rating rata-rata",
+                value: "4.8",
+                detail: "Berdasarkan 127 ulasan",
+                stars: true,
+              },
+              {
+                label: "Total ulasan",
+                value: "127",
+                detail: "+17% dari bulan lalu",
+              },
+              {
+                label: "Ulasan positif",
+                value: "95%",
+                detail: "Rating 4–5 bintang",
+              },
+              {
+                label: "Bulan ini",
+                value: "4.9",
+                detail: "+0.1 dari bulan lalu",
+                stars: true,
+              },
+            ].map((stat) => (
+              <article
+                key={stat.label}
+                className="rounded-xl border border-line bg-white p-3 min-[621px]:p-4"
+              >
+                <h2 className="text-[9px] font-medium text-muted min-[621px]:text-[10px]">
+                  {stat.label}
+                </h2>
+                <p className="mt-1 text-[21px] font-bold leading-tight text-navy min-[621px]:text-[24px]">
+                  {stat.value}
+                </p>
+                {stat.stars && (
+                  <div
+                    className="mt-1 flex text-gold"
+                    aria-label={`${stat.value} dari 5 bintang`}
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <Star
+                        key={index}
+                        size={11}
+                        fill="currentColor"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                )}
+                <p className="mt-2 text-[8px] text-muted min-[621px]:text-[9px]">
+                  {stat.detail}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <div className="grid gap-4 min-[901px]:grid-cols-[250px_minmax(0,1fr)]">
+            <aside className="grid h-fit gap-4">
+              <section className="rounded-xl border border-line bg-white p-4">
+                <h2 className="text-[11px] font-bold text-navy">Distribusi rating</h2>
+                <div className="mt-4 space-y-2.5">
+                  {ratingBreakdown.map((item) => (
+                    <div
+                      key={item.stars}
+                      className="grid grid-cols-[27px_minmax(0,1fr)_24px] items-center gap-2"
+                    >
+                      <span className="flex items-center gap-1 text-[9px] font-medium">
+                        {item.stars}
+                        <Star
+                          size={9}
+                          className="fill-current text-gold"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <div
+                        className="h-1.5 overflow-hidden rounded-full bg-[#f0f1f3]"
+                        role="progressbar"
+                        aria-label={`${item.stars} bintang`}
+                        aria-valuemin={0}
+                        aria-valuemax={ratingBreakdown[0].count}
+                        aria-valuenow={item.count}
+                      >
+                        <div
+                          className="h-full rounded-full bg-electric"
+                          style={{
+                            width: `${(item.count / ratingBreakdown[0].count) * 100}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="text-right text-[9px] text-muted">
+                        {item.count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-xl border border-line bg-white p-4">
+                <h2 className="text-[11px] font-bold text-navy">Rating per kategori</h2>
+                <div className="mt-4 space-y-3">
+                  {reviewCategories.map((category) => (
+                    <div
+                      key={category.key}
+                      className="grid grid-cols-[minmax(0,1fr)_25px_auto] items-center gap-1.5"
+                    >
+                      <span className="truncate text-[9px] text-muted">
+                        {category.label}
+                      </span>
+                      <span className="text-right text-[9px] font-semibold text-navy">
+                        {category.average.toFixed(1)}
+                      </span>
+                      <span
+                        className="flex text-gold"
+                        aria-label={`${category.average} dari 5 bintang`}
+                      >
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <Star
+                            key={index}
+                            size={8}
+                            fill="currentColor"
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </aside>
+
+            <div className="min-w-0">
+              <div
+                className="flex flex-wrap gap-2 border-b border-line pb-3"
+                role="tablist"
+                aria-label="Filter ulasan"
+              >
+                {reviewFilterTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={reviewFilter === tab.id}
+                    onClick={() => setReviewFilter(tab.id)}
+                    className={`rounded-full px-3 py-2 text-[9px] font-semibold transition-colors ${
+                      reviewFilter === tab.id
+                        ? "bg-[#f0f1f3] text-navy"
+                        : "text-muted hover:bg-canvas hover:text-navy"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-3 grid gap-3">
+                {visibleReviews.length === 0 ? (
+                  <div className="rounded-xl border border-line bg-white px-4 py-10 text-center text-[10px] text-muted">
+                    Tidak ada ulasan yang cocok dengan filter ini.
+                  </div>
+                ) : (
+                  visibleReviews.map((review) => {
+                    const isHelpful = helpfulReviewIds.includes(review.id);
+                    const draft = reviewReplyDrafts[review.id] ?? "";
+
+                    return (
+                      <article
+                        key={review.id}
+                        className="rounded-xl border border-line bg-white p-4 min-[621px]:p-5"
+                      >
+                        <header className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f2eee7] text-[10px] font-bold text-navy">
+                              {getInitials(review.name)}
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="truncate text-[10px] font-bold text-navy min-[621px]:text-[11px]">
+                                {review.name}
+                              </h3>
+                              <p className="mt-1 text-[8px] text-muted">
+                                {review.date} · {review.service}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <div
+                              className="flex justify-end text-gold"
+                              aria-label={`${review.rating} dari 5 bintang`}
+                            >
+                              {Array.from({ length: 5 }, (_, index) => (
+                                <Star
+                                  key={index}
+                                  size={11}
+                                  className={
+                                    index < review.rating
+                                      ? "fill-current"
+                                      : "text-[#dedee3]"
+                                  }
+                                  aria-hidden="true"
+                                />
+                              ))}
+                            </div>
+                            {review.hasPhoto && (
+                              <span className="mt-1 inline-flex items-center gap-1 text-[8px] text-muted">
+                                <Camera size={10} aria-hidden="true" />
+                                Foto
+                              </span>
+                            )}
+                          </div>
+                        </header>
+
+                        <p className="mt-3 text-[9px] leading-relaxed text-[#45464d] min-[621px]:text-[10px]">
+                          {review.content}
+                        </p>
+
+                        <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+                          {reviewCategories.map((category) => (
+                            <div
+                              key={category.key}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="text-[8px] font-medium text-muted min-[621px]:text-[9px]">
+                                {category.label}
+                              </span>
+                              <span
+                                className="flex shrink-0 text-gold"
+                                aria-label={`${review.categoryRatings[category.key]} dari 5 bintang`}
+                              >
+                                {Array.from({ length: 5 }, (_, index) => (
+                                  <Star
+                                    key={index}
+                                    size={9}
+                                    className={
+                                      index < review.categoryRatings[category.key]
+                                        ? "fill-current"
+                                        : "text-[#dedee3]"
+                                    }
+                                    aria-hidden="true"
+                                  />
+                                ))}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f1f3] pt-3">
+                          <button
+                            type="button"
+                            aria-pressed={isHelpful}
+                            onClick={() =>
+                              setHelpfulReviewIds((current) =>
+                                isHelpful
+                                  ? current.filter((id) => id !== review.id)
+                                  : [...current, review.id],
+                              )
+                            }
+                            className={`inline-flex items-center gap-1.5 text-[8px] ${
+                              isHelpful
+                                ? "font-semibold text-electric"
+                                : "text-muted hover:text-navy"
+                            }`}
+                          >
+                            <ThumbsUp size={11} aria-hidden="true" />
+                            {review.helpfulCount + (isHelpful ? 1 : 0)} orang merasa terbantu
+                          </button>
+                          <button
+                            type="button"
+                            aria-expanded={activeReplyId === review.id}
+                            onClick={() =>
+                              setActiveReplyId((current) =>
+                                current === review.id ? null : review.id,
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 text-[8px] font-semibold text-navy hover:text-electric"
+                          >
+                            <MessageCircle size={11} aria-hidden="true" />
+                            {reviewReplies[review.id] ? "Ubah balasan" : "Balas"}
+                          </button>
+                        </footer>
+
+                        {reviewReplies[review.id] && (
+                          <div className="mt-3 rounded-lg bg-canvas p-3">
+                            <p className="text-[8px] font-bold text-navy">Balasan Anda</p>
+                            <p className="mt-1 text-[9px] leading-relaxed text-muted">
+                              {reviewReplies[review.id]}
+                            </p>
+                          </div>
+                        )}
+
+                        {activeReplyId === review.id && (
+                          <form
+                            className="mt-3 space-y-2"
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              const reply = draft.trim();
+                              if (!reply) return;
+                              setReviewReplies((current) => ({
+                                ...current,
+                                [review.id]: reply,
+                              }));
+                              setReviewReplyDrafts((current) => ({
+                                ...current,
+                                [review.id]: "",
+                              }));
+                              setActiveReplyId(null);
+                              showToast("Balasan ulasan disimpan pada simulasi.");
+                            }}
+                          >
+                            <textarea
+                              value={draft}
+                              onChange={(event) =>
+                                setReviewReplyDrafts((current) => ({
+                                  ...current,
+                                  [review.id]: event.target.value,
+                                }))
+                              }
+                              aria-label={`Balas ulasan ${review.name}`}
+                              placeholder="Tulis balasan..."
+                              rows={2}
+                              className="w-full resize-y rounded-lg border border-line px-3 py-2 text-[9px] outline-none focus:border-electric"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setActiveReplyId(null)}
+                                className="h-8 rounded-lg border border-line px-3 text-[8px] font-semibold text-muted"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={!draft.trim()}
+                                className="h-8 rounded-lg bg-navy px-3 text-[8px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Kirim balasan
+                              </button>
+                            </div>
+                          </form>
+                        )}
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
         </section>
       )}
 
