@@ -188,9 +188,15 @@ export default function PublicVendorProfilePage({
           <div className="px-3">
             <p className="flex items-center gap-1 text-[14px] font-semibold tracking-[-.02em] text-navy">
               <Star size={14} className="shrink-0 text-[#f0b429]" aria-hidden="true" />
-              Belum ada
+              {profile.averageRating === null
+                ? "Belum ada"
+                : profile.averageRating.toFixed(1)}
             </p>
-            <p className="mt-1 text-[9px] text-muted">Rata-rata rating paket</p>
+            <p className="mt-1 text-[9px] text-muted">
+              {profile.reviewCount > 0
+                ? `Rata-rata dari ${profile.reviewCount} ulasan`
+                : "Belum ada ulasan"}
+            </p>
           </div>
         </section>
 
@@ -251,6 +257,66 @@ export default function PublicVendorProfilePage({
           packages={profile.packages}
           portfolio={portfolio}
         />
+        {profile.reviews.length > 0 && (
+          <section className="mt-10">
+            <div className="mb-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-electric">
+                Pengalaman client
+              </p>
+              <h2 className="mt-1 text-[18px] font-semibold tracking-[-.02em] text-navy">
+                Ulasan untuk {profile.businessName}
+              </h2>
+            </div>
+            <div className="grid gap-3 min-[901px]:grid-cols-2">
+              {profile.reviews.map((review) => (
+                <article
+                  key={review.id}
+                  className="rounded-[12px] border border-line bg-white p-4 min-[621px]:p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-semibold text-navy">
+                        {review.customerName}
+                      </p>
+                      <p className="mt-1 text-[9px] text-muted">
+                        {review.packageName} · {review.eventName}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-navy">
+                      <Star
+                        size={13}
+                        fill="#f8bd45"
+                        className="text-gold"
+                        aria-hidden="true"
+                      />
+                      {review.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  <p className="mt-3 whitespace-pre-wrap text-[11px] leading-[1.7] text-muted">
+                    {review.review}
+                  </p>
+                  {review.vendorReply && (
+                    <div className="mt-3 rounded-[9px] bg-canvas px-3 py-2.5">
+                      <p className="text-[9px] font-semibold text-navy">
+                        Balasan vendor
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap text-[10px] leading-[1.65] text-muted">
+                        {review.vendorReply}
+                      </p>
+                    </div>
+                  )}
+                  <p className="mt-3 text-[9px] text-muted">
+                    {new Date(review.createdAt).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </Container>
     </main>
   );

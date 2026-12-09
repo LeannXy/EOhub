@@ -236,16 +236,18 @@ export default function ClientEventsDashboard() {
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#edf0f4] pt-4">
                     <Link
-                      href={`/dashboard/pesan?orderId=${encodeURIComponent(order.id)}`}
+                      href={`/dashboard/acara/${encodeURIComponent(order.id)}`}
                       className="inline-flex h-9 items-center justify-center rounded-md border border-[#aeb5c0] px-2 text-center text-[10px] font-semibold text-[#101a31] hover:bg-[#f6f8fb]"
                     >
                       Lihat Detail
                     </Link>
                     <Link
-                      href="/packages"
+                      href={order.status === "ACCEPTED"
+                        ? `/dashboard/pembayaran/${encodeURIComponent(order.id)}`
+                        : `/dashboard/pesan?orderId=${encodeURIComponent(order.id)}`}
                       className="inline-flex h-9 items-center justify-center rounded-md bg-[#101a31] px-2 text-center text-[10px] font-semibold text-white hover:bg-[#24375d]"
                     >
-                      Pilih Layanan
+                      {order.status === "ACCEPTED" ? "Pembayaran" : "Hubungi Vendor"}
                     </Link>
                   </div>
                 </article>

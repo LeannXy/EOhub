@@ -53,7 +53,7 @@ export const dashboardSections = {
   },
   pembayaran: {
     title: "Pembayaran",
-    description: "Ringkasan tagihan, jatuh tempo, dan bukti pembayaran.",
+    description: "Lihat tagihan dari pesanan yang telah dikonfirmasi vendor dan riwayat pembayaran.",
   },
   dokumen: {
     title: "Dokumen",

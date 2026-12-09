@@ -11,6 +11,7 @@ import {
   MapPin,
   PackageCheck,
   Search,
+  Star,
   Users,
 } from "lucide-react";
 import {
@@ -214,7 +215,7 @@ function toSavedPackage(item: PublicVendorPackage): SavedPackage {
     price: item.price,
     imageUrl: item.thumbnailUrl || "/images/packages/package-recommended.jpg",
     href,
-    bookingHref: `${href}/booking`,
+    ...(!item.isDemo ? { bookingHref: `${href}/booking` } : {}),
   };
 }
 
@@ -273,22 +274,32 @@ function CatalogCard({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="min-h-10 text-[15px] font-semibold leading-[1.4] text-navy">{item.name}</h2>
-            <Link
-              href={`/vendors/${encodeURIComponent(item.vendorUsername)}`}
-              className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] text-muted transition-colors hover:text-electric"
-              aria-label={`Lihat profil ${item.vendorName}`}
-            >
+            <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] text-muted">
               <span
                 aria-hidden="true"
                 className="grid size-6 shrink-0 place-items-center rounded-full border border-[#e1e5eb] bg-[#f3f5f8] text-[8px] font-semibold text-navy"
               >
                 {getInitials(item.vendorName, "VN")}
               </span>
-              <span className="truncate hover:underline">{item.vendorName}</span>
-            </Link>
+              {item.isDemo ? (
+                <span className="truncate">{item.vendorName}</span>
+              ) : (
+                <Link
+                  href={`/vendors/${encodeURIComponent(item.vendorUsername)}`}
+                  className="truncate transition-colors hover:text-electric hover:underline"
+                  aria-label={`Lihat profil ${item.vendorName}`}
+                >
+                  {item.vendorName}
+                </Link>
+              )}
+            </div>
           </div>
-          <span className="shrink-0 rounded-full bg-[#edf7ef] px-2.5 py-1 text-[9px] font-semibold text-[#397247]">
-            Vendor terverifikasi
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${
+            item.isDemo
+              ? "bg-[#fff4df] text-[#855600]"
+              : "bg-[#edf7ef] text-[#397247]"
+          }`}>
+            {item.isDemo ? "Paket simulasi" : "Vendor terverifikasi"}
           </span>
         </div>
         <p className="mt-3 min-h-[37px] line-clamp-2 text-[11px] leading-[1.65] text-muted">
@@ -304,6 +315,17 @@ function CatalogCard({
             Hingga {item.capacity.toLocaleString("id-ID")}
           </span>
         </div>
+        {item.isDemo && item.demoRating !== undefined ? (
+          <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-navy">
+            <Star size={13} fill="#f8bd45" className="text-gold" aria-hidden="true" />
+            {item.demoRating.toFixed(1)} · {item.demoReviewCount ?? 0} ulasan simulasi
+          </p>
+        ) : item.reviewCount ? (
+          <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-navy">
+            <Star size={13} fill="#f8bd45" className="text-gold" aria-hidden="true" />
+            {item.averageRating?.toFixed(1)} · {item.reviewCount} ulasan
+          </p>
+        ) : null}
         <div className="mt-auto flex items-end justify-between gap-3 pt-3">
           <div>
             <p className="text-[9px] text-muted">Harga paket</p>

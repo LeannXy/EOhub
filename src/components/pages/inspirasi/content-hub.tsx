@@ -5,25 +5,26 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
-  Mail,
   Search,
   TrendingUp,
   UserRound,
 } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Container } from "../../site/ui";
 import SiteLayout from "../../site/site-layout";
 import { articles, articleCategories } from "./data";
+
+const ARTICLES_PER_PAGE = 3;
 
 export default function ContentHub() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<(typeof articleCategories)[number]>(
     "Semua",
   );
-  const [visibleCount, setVisibleCount] = useState(3);
-  const [email, setEmail] = useState("");
-  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase().trim();
@@ -43,17 +44,17 @@ export default function ContentHub() {
   const featured =
     articles.find((article) => article.featured) ?? articles[0];
   const trending = articles.filter((article) => article.trending);
-
-  function subscribe(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setNewsletterMessage("Masukkan alamat email yang valid.");
-      return;
-    }
-    setNewsletterMessage(
-      "Berhasil divalidasi secara lokal. Belum ada email yang dikirim.",
-    );
-  }
+  const totalPages = Math.ceil(filtered.length / ARTICLES_PER_PAGE);
+  const pageStart = (currentPage - 1) * ARTICLES_PER_PAGE;
+  const visibleArticles = filtered.slice(
+    pageStart,
+    pageStart + ARTICLES_PER_PAGE,
+  );
+  const firstVisibleArticle = filtered.length ? pageStart + 1 : 0;
+  const lastVisibleArticle = Math.min(
+    pageStart + ARTICLES_PER_PAGE,
+    filtered.length,
+  );
 
   return (
     <SiteLayout activeHref="/inspirasi">
@@ -80,7 +81,10 @@ export default function ContentHub() {
                 />
                 <input
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Cari artikel, panduan, atau tips"
                   className="h-11 w-full rounded-[10px] border border-line bg-white pl-10 pr-4 text-[12px] text-navy outline-none placeholder:text-[#949ba7] focus:border-electric"
                 />
@@ -93,11 +97,14 @@ export default function ContentHub() {
                   type="button"
                   key={item}
                   aria-pressed={category === item}
-                  onClick={() => setCategory(item)}
-                  className={`h-9 shrink-0 rounded-full border px-4 text-[10px] font-semibold transition ${
+                  onClick={() => {
+                    setCategory(item);
+                    setCurrentPage(1);
+                  }}
+                  className={`h-9 shrink-0 rounded-[6px] border px-3 text-[10px] font-semibold transition-colors ${
                     category === item
                       ? "border-navy bg-navy text-white"
-                      : "border-line bg-white text-navy hover:border-navy"
+                      : "border-[#cbd3df] bg-white text-navy hover:border-navy"
                   }`}
                 >
                   {item}
@@ -176,21 +183,23 @@ export default function ContentHub() {
               <h2 className="text-[22px] font-bold tracking-[-.03em] text-navy">
                 Artikel Terbaru
               </h2>
-              <span className="text-[10px] text-muted">
-                {filtered.length} artikel
+              <span className="text-[10px] text-muted" aria-live="polite">
+                {filtered.length
+                  ? `Menampilkan ${firstVisibleArticle}–${lastVisibleArticle} dari ${filtered.length} artikel`
+                  : "0 artikel"}
               </span>
             </div>
 
             {filtered.length ? (
               <div className="grid gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
-                {filtered.slice(0, visibleCount).map((article) => (
+                {visibleArticles.map((article) => (
                   <article
                     key={article.id}
-                    className="overflow-hidden rounded-[14px] border border-line bg-white"
+                    className="overflow-hidden rounded-[6px] border border-[#d4dbe5] bg-white transition-colors hover:border-[#9daabd]"
                   >
                     <Link
                       href={`/inspirasi/${article.slug}`}
-                      className="relative block h-42.5"
+                      className="relative block h-[200px] bg-[#e6e9ee]"
                     >
                       <Image
                         src={article.coverImage}
@@ -209,7 +218,7 @@ export default function ContentHub() {
                           {article.title}
                         </h3>
                       </Link>
-                      <p className="mt-2 line-clamp-2 text-[11px] leading-[1.65] text-muted">
+                      <p className="mt-2 min-h-[37px] line-clamp-2 text-[11px] leading-[1.65] text-muted">
                         {article.excerpt}
                       </p>
                       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-[9px] text-muted">
@@ -244,78 +253,80 @@ export default function ContentHub() {
               </div>
             )}
 
-            {visibleCount < filtered.length && (
-              <div className="mt-7 text-center">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((count) => count + 3)}
-                  className="h-10 rounded-[9px] border border-line bg-white px-5 text-[10px] font-semibold text-navy hover:border-navy"
-                >
-                  Muat lebih banyak
-                </button>
-              </div>
+            {totalPages > 1 && (
+              <nav
+                aria-label="Navigasi halaman inspirasi"
+                className="mt-8 flex justify-center"
+              >
+                <div className="inline-flex items-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((page) => Math.max(1, page - 1))
+                    }
+                    disabled={currentPage === 1}
+                    aria-label="Halaman sebelumnya"
+                    className="inline-flex size-10 items-center justify-center rounded-l-[6px] border border-[#d1d5db] bg-white text-navy transition-colors hover:bg-[#f5f6f8] disabled:cursor-not-allowed disabled:text-[#aeb4bd]"
+                  >
+                    <ChevronLeft size={17} aria-hidden="true" />
+                  </button>
+                  {Array.from({ length: totalPages }, (_, index) => {
+                    const page = index + 1;
+                    return (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => setCurrentPage(page)}
+                        aria-label={`Halaman ${page}`}
+                        aria-current={
+                          currentPage === page ? "page" : undefined
+                        }
+                        className={`${page > 1 ? "-ml-px" : ""} inline-flex size-10 items-center justify-center border border-[#d1d5db] text-[13px] transition-colors ${
+                          currentPage === page
+                            ? "z-[1] border-[#9ca3af] bg-[#f3f4f6] font-semibold text-navy"
+                            : "bg-white text-[#4b5563] hover:bg-[#f5f6f8]"
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((page) => Math.min(totalPages, page + 1))
+                    }
+                    disabled={currentPage === totalPages}
+                    aria-label="Halaman berikutnya"
+                    className="-ml-px inline-flex size-10 items-center justify-center rounded-r-[6px] border border-[#d1d5db] bg-white text-navy transition-colors hover:bg-[#f5f6f8] disabled:cursor-not-allowed disabled:text-[#aeb4bd]"
+                  >
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
+              </nav>
             )}
           </Container>
         </section>
 
-        <section className="pb-12">
-          <Container className="grid gap-5 min-[901px]:grid-cols-2">
-            <div className="rounded-[18px] border border-navy bg-navy p-6 text-white">
-              <h2 className="text-[20px] font-bold tracking-[-.03em]">
-                Butuh Bantuan Merencanakan Acara?
-              </h2>
-              <p className="mt-2 max-w-120 text-[11px] leading-[1.7] text-[#cfd6e4]">
-                Temukan layanan dan vendor yang sesuai dengan kebutuhan acara
-                Anda.
-              </p>
+        <section className="bg-canvas pb-12">
+          <Container>
+            <div className="flex flex-col gap-4 rounded-[8px] border border-[#d4dbe5] bg-white p-5 min-[621px]:flex-row min-[621px]:items-center min-[621px]:justify-between min-[621px]:p-6">
+              <div>
+                <h2 className="text-[17px] font-semibold tracking-[-.02em] text-navy">
+                  Siap merencanakan acara?
+                </h2>
+                <p className="mt-1.5 max-w-[560px] text-[11px] leading-[1.7] text-muted">
+                  Lanjutkan dari inspirasi ke pilihan paket dan layanan yang
+                  sesuai.
+                </p>
+              </div>
               <Link
                 href="/packages"
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-[9px] bg-electric px-4 text-[10px] font-semibold text-white"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[10px] font-semibold text-white transition-colors hover:bg-electric"
               >
-                Jelajahi Paket Acara
+                Jelajahi paket
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
-            </div>
-
-            <div className="rounded-[18px] border border-line bg-white p-6">
-              <h2 className="text-[17px] font-bold text-navy">
-                Dapatkan panduan EOHub
-              </h2>
-              <p className="mt-2 text-[11px] leading-[1.7] text-muted">
-                Masukkan email untuk pratinjau newsletter lokal. Tidak ada
-                pengiriman data ke layanan email.
-              </p>
-              <form className="mt-5 flex gap-2" onSubmit={subscribe} noValidate>
-                <label className="relative flex-1">
-                  <span className="sr-only">Email newsletter</span>
-                  <Mail
-                    size={15}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="Alamat email"
-                    className="h-11 w-full rounded-[9px] border border-line pl-9 pr-3 text-[11px] outline-none focus:border-electric"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="h-11 shrink-0 rounded-[9px] bg-gold px-4 text-[10px] font-semibold text-navy"
-                >
-                  Berlangganan
-                </button>
-              </form>
-              {newsletterMessage && (
-                <p
-                  role="status"
-                  className="mt-3 text-[10px] font-medium text-electric"
-                >
-                  {newsletterMessage}
-                </p>
-              )}
             </div>
           </Container>
         </section>
