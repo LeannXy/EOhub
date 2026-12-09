@@ -47,25 +47,26 @@ function SectionHeader({
   setQuery: (value: string) => void;
 }) {
   const meta = dashboardSections[section];
+  const isInvitationSection = section === "undangan";
   return (
-    <div className="flex flex-col gap-4 min-[621px]:flex-row min-[621px]:items-end min-[621px]:justify-between">
-      <div>
-        <p className="text-[9px] font-bold uppercase tracking-[.16em] text-electric">
+    <div className={`flex flex-col gap-4 min-[621px]:flex-row min-[621px]:items-end min-[621px]:justify-between ${isInvitationSection ? "min-[621px]:gap-6" : ""}`}>
+      <div className={isInvitationSection ? "min-w-0" : undefined}>
+        <p className={isInvitationSection ? "text-[12px] font-medium capitalize tracking-[.04em] text-[var(--pd-text-3)]" : "text-[9px] font-bold uppercase tracking-[.16em] text-electric"}>
           Ruang acara
         </p>
-        <h1 className="mt-1 text-[28px] font-bold tracking-[-.04em] text-navy">
+        <h1 className={isInvitationSection ? "mt-2 text-[36px] font-semibold leading-tight tracking-[-.02em] text-[var(--pd-ink)] min-[901px]:text-[40px]" : "mt-1 text-[28px] font-bold tracking-[-.04em] text-navy"}>
           {meta.title}
         </h1>
-        <p className="mt-1 text-[11px] text-muted">{meta.description}</p>
+        <p className={isInvitationSection ? "mt-2 text-[14px] text-[var(--pd-text-2)]" : "mt-1 text-[11px] text-muted"}>{meta.description}</p>
       </div>
-      <label className="relative block min-[621px]:w-[220px]">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+      <label className={`relative block ${isInvitationSection ? "w-full min-[621px]:w-[260px] min-[901px]:w-[320px] min-[621px]:shrink-0" : "min-[621px]:w-[220px]"}`}>
+        <Search size={isInvitationSection ? 16 : 14} className={`absolute top-1/2 -translate-y-1/2 ${isInvitationSection ? "left-4 text-[var(--pd-text-3)]" : "left-3 text-muted"}`} />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label={`Cari ${meta.title.toLowerCase()}`}
           placeholder={`Cari ${meta.title.toLowerCase()}`}
-          className="h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"
+          className={isInvitationSection ? "h-11 w-full rounded-full border border-[var(--pd-line)] bg-[var(--pd-surface)] pl-11 pr-4 text-[14px] text-[var(--pd-ink)] outline-none placeholder:text-[var(--pd-text-3)] focus:border-[var(--pd-ink)] focus-visible:ring-2 focus-visible:ring-[var(--pd-ink)] focus-visible:ring-offset-2" : "h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"}
         />
       </label>
     </div>
@@ -464,18 +465,37 @@ export default function DashboardSection({
       )}
 
       {section === "undangan" && (
-        <section className="mt-6 grid gap-4 min-[901px]:grid-cols-[1fr_280px]">
+        <section className="mt-6 grid grid-cols-1 gap-5 min-[621px]:grid-cols-2 min-[1200px]:grid-cols-3">
           {[
             ["Undangan utama", "248 dibagikan", "Aktif"],
             ["Undangan keluarga", "Belum dibagikan", "Draf"],
           ].filter((item) => matches(...item)).map(([title, reach, status]) => (
-            <article key={title} className="rounded-[14px] border border-line bg-white p-5">
-              <div className="flex items-start justify-between"><span className="grid size-11 place-items-center rounded-full bg-[#edf3ff] text-electric"><Mail size={18} /></span><Status label={status} /></div>
-              <h2 className="mt-5 text-[15px] font-bold">{title}</h2><p className="mt-1 text-[10px] text-muted">{reach}</p>
-              <div className="mt-5 grid grid-cols-2 gap-2"><button type="button" className="flex h-9 items-center justify-center gap-2 rounded-[8px] bg-navy text-[9px] font-semibold text-white"><Send size={13} /> Kirim</button><button type="button" className="flex h-9 items-center justify-center gap-2 rounded-[8px] border border-line text-[9px] font-semibold"><Link2 size={13} /> Salin tautan</button></div>
+            <article key={title} className="flex h-full flex-col rounded-[var(--pd-radius-card)] border border-[var(--pd-line)] bg-[var(--pd-surface)] p-6">
+              <div className="flex items-start justify-between">
+                <span className="grid size-12 place-items-center rounded-full bg-[var(--pd-canvas)] text-[var(--pd-ink)]">
+                  <Mail size={20} strokeWidth={1.75} />
+                </span>
+                <span className={`inline-flex h-7 items-center rounded-full px-3 text-[12px] font-medium ${status === "Aktif" ? "bg-[var(--pd-st-paid-bg)] text-[var(--pd-st-paid-text)]" : "bg-[var(--pd-st-neutral-bg)] text-[var(--pd-st-neutral-text)]"}`}>
+                  {status}
+                </span>
+              </div>
+              <h2 className="mt-5 text-[20px] font-semibold tracking-[-.01em] text-[var(--pd-ink)]">{title}</h2>
+              <p className="mt-1 text-[14px] text-[var(--pd-text-3)]">{reach}</p>
+              <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                <button type="button" className="flex h-11 min-w-0 flex-1 basis-[110px] items-center justify-center gap-2 rounded-full bg-[var(--pd-ink)] px-3 text-[13px] font-semibold text-white transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]">
+                  <Send size={16} strokeWidth={1.75} /> Kirim
+                </button>
+                <button type="button" className="flex h-11 min-w-0 flex-1 basis-[110px] items-center justify-center gap-2 rounded-full border border-[var(--pd-line)] bg-[var(--pd-surface)] px-3 text-[13px] font-semibold text-[var(--pd-ink)] transition-colors hover:bg-[var(--pd-canvas)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]">
+                  <Link2 size={16} strokeWidth={1.75} /> Salin tautan
+                </button>
+              </div>
             </article>
           ))}
-          <aside className="rounded-[14px] bg-navy p-5 text-white"><p className="text-[9px] text-[#bdc8dc]">Ringkasan undangan</p><p className="mt-4 text-[28px] font-bold">248</p><p className="mt-1 text-[9px] text-gold">64 konfirmasi hadir</p></aside>
+          <aside className="flex h-full flex-col justify-between rounded-[var(--pd-radius-card)] bg-[var(--pd-ink)] p-6 text-white min-[621px]:col-span-2 min-[1200px]:col-span-1">
+            <p className="text-[13px] text-white/70">Ringkasan undangan</p>
+            <p className="mt-6 text-[48px] font-semibold leading-none tracking-[-.03em]">248</p>
+            <p className="mt-3 text-[13px] font-medium text-[var(--pd-accent)]">64 konfirmasi hadir</p>
+          </aside>
         </section>
       )}
 

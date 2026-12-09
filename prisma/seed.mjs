@@ -1,5 +1,8 @@
 import { randomBytes, scryptSync } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
+import nextEnv from '@next/env';
+
+nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production');
 
 const prisma = new PrismaClient();
 

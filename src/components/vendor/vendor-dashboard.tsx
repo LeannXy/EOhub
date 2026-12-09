@@ -124,7 +124,9 @@ export default function VendorDashboard({
   const title =
     activeSection === "ringkasan"
       ? "Ringkasan Bisnis"
-      : vendorSections[activeSection].title;
+      : activeSection === "kalender"
+        ? ""
+        : vendorSections[activeSection].title;
 
   return (
     <main className={`${plusJakartaSans.variable} min-h-screen bg-canvas font-eohub text-navy`}>
@@ -162,7 +164,7 @@ export default function VendorDashboard({
           <button type="button" onClick={() => setMenuOpen(true)} className="mr-3 grid size-10 place-items-center rounded-[9px] border border-line min-[901px]:hidden" aria-label="Buka menu vendor">
             <Menu size={19} />
           </button>
-          <h1 className="text-[15px] font-semibold">{title}</h1>
+          {title && <h1 className="text-[15px] font-semibold">{title}</h1>}
           <div className="ml-auto flex items-center gap-2">
             <label className="relative hidden min-[621px]:block">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
