@@ -147,7 +147,12 @@ function validateBusinessProfile(
   const rawBusinessPhone =
     typeof profile.businessPhone === 'string' ? normalizePhone(profile.businessPhone) : '';
   const country = typeof profile.country === 'string' ? profile.country.trim() : 'Indonesia';
-  const city = typeof profile.city === 'string' ? profile.city.trim() : '';
+  const provinceCode = typeof profile.provinceCode === 'string' ? profile.provinceCode.trim() : '';
+  const province = typeof profile.province === 'string' ? profile.province.trim() : '';
+  const regencyCode = typeof profile.regencyCode === 'string' ? profile.regencyCode.trim() : '';
+  const regency = typeof profile.regency === 'string' ? profile.regency.trim() : '';
+  const districtCode = typeof profile.districtCode === 'string' ? profile.districtCode.trim() : '';
+  const district = typeof profile.district === 'string' ? profile.district.trim() : '';
   const postalCode = typeof profile.postalCode === 'string' ? profile.postalCode.trim() : '';
   const businessAddress =
     typeof profile.businessAddress === 'string' ? profile.businessAddress.trim() : '';
@@ -180,8 +185,14 @@ function validateBusinessProfile(
   if (!country) {
     fieldErrors.country = 'Negara wajib dipilih.';
   }
-  if (city.length < 2) {
-    fieldErrors.city = 'Daerah / kota wajib diisi.';
+  if (
+    province.length < 2 || regency.length < 2 ||
+    !/^\d{2}$/.test(provinceCode) || !/^\d{2}\.\d{2}$/.test(regencyCode) ||
+    !regencyCode.startsWith(`${provinceCode}.`) ||
+    (districtCode && (!/^\d{2}\.\d{2}\.\d{2}$/.test(districtCode) || !districtCode.startsWith(`${regencyCode}.`))) ||
+    (districtCode && district.length < 2)
+  ) {
+    fieldErrors.district = 'Pilih kecamatan atau kabupaten/kota yang valid.';
   }
   if (postalCode && !POSTAL_CODE_REGEX.test(postalCode)) {
     fieldErrors.postalCode = 'Kode pos harus berupa 4-10 digit angka.';
@@ -207,7 +218,13 @@ function validateBusinessProfile(
     includedServices,
     businessPhone: rawBusinessPhone || undefined,
     country,
-    city,
+    city: regency,
+    provinceCode,
+    province,
+    regencyCode,
+    regency,
+    districtCode: districtCode || undefined,
+    district: district || undefined,
     postalCode: postalCode || undefined,
     businessAddress: businessAddress || undefined,
     website: rawWebsite ? normalizeWebsiteUrl(rawWebsite) : undefined,

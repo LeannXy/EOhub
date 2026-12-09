@@ -1,175 +1,128 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { Suspense } from 'react';
-import { LogoutButton } from '@/components/auth/LogoutButton';
-import { plusJakartaSans } from '@/components/site/fonts';
+import { redirect } from 'next/navigation';
 import { AuthError, getAdminDashboardOverview } from '@/server/services/auth.service';
-import { ROLE_DEFAULT_REDIRECT, ROLES } from '@/types/auth';
+import { getAdminOverview } from '@/server/services/admin.service';
+
+export const instant = false;
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard - EOHub',
-  description: 'Ringkasan akun dan profil bisnis terdaftar EOHub.',
+  title: 'Overview - EOHub Super Admin',
+  description: 'Ringkasan operasional marketplace EOHub.',
 };
+
+function DashboardFallback() {
+  return (
+    <section className="space-y-6" aria-busy="true">
+      <div className="h-16 w-72 animate-pulse rounded-lg bg-white" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="h-28 animate-pulse rounded-xl border border-line bg-white" />
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <div className="h-48 animate-pulse rounded-xl border border-line bg-white" />
+        <div className="h-48 animate-pulse rounded-xl border border-line bg-white" />
+      </div>
+    </section>
+  );
+}
 
 async function AdminDashboardContent() {
   let overview;
+  let accountOverview;
   try {
-    overview = await getAdminDashboardOverview();
+    [overview, accountOverview] = await Promise.all([
+      getAdminOverview(),
+      getAdminDashboardOverview(),
+    ]);
   } catch (error) {
-    if (error instanceof AuthError && error.statusCode === 403) {
-      redirect('/');
-    }
+    if (error instanceof AuthError && error.statusCode === 403) redirect('/');
     redirect('/login');
   }
 
-  const { admin, accounts } = overview;
-  const countsByRole = ROLES.map((role) => ({
-    role,
-    total: accounts.filter((acc) => acc.role === role).length,
-  }));
+  const activeUsers = overview.usersByRole
+    .filter((item) => item.isActive)
+    .reduce((total, item) => total + item.count, 0);
+  const totalOrders = overview.ordersByStatus.reduce((total, item) => total + item.count, 0);
+  const activePackages = overview.packagesByStatus.find((item) => item.isActive)?.count ?? 0;
 
   return (
-    <main className={`${plusJakartaSans.variable} min-h-screen bg-canvas font-eohub text-navy`}>
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 sm:px-7">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.12em] text-electric">
-              EOHub Admin Console
-            </p>
-            <h1 className="text-[18px] font-bold text-navy">
-              Manajemen Akun &amp; Profil Bisnis
-            </h1>
-            <p className="text-[11px] text-muted">
-              Masuk sebagai <strong>{admin.username}</strong> ({admin.email})
-            </p>
-          </div>
-          <LogoutButton />
-        </div>
+    <section className="space-y-6">
+      <header>
+        <p className="mb-2 text-sm font-semibold text-electric">Executive Overview</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[#191c1e] md:text-4xl">Super Admin Dashboard</h1>
+        <p className="mt-2 text-sm text-muted">
+          Masuk sebagai <strong>{accountOverview.admin.username}</strong> · {accountOverview.admin.email}
+        </p>
       </header>
 
-      <div className="mx-auto max-w-[1180px] space-y-6 px-4 py-6 sm:px-7">
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {countsByRole.map((item) => (
-            <div
-              key={item.role}
-              className="rounded-[12px] border border-line bg-white p-4"
-            >
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                Total {item.role}
-              </p>
-              <p className="mt-2 text-[26px] font-bold text-navy">{item.total}</p>
-            </div>
-          ))}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ['Akun aktif', activeUsers, '/admin/customers'],
+          ['Menunggu verifikasi', overview.pendingVerifications, '/admin/verifications'],
+          ['Pesanan marketplace', totalOrders, '/admin/transactions'],
+          ['Paket aktif', activePackages, '/admin/vendors'],
+        ].map(([label, value, href]) => (
+          <Link key={String(label)} href={String(href)} className="rounded-xl border border-line bg-white p-5 transition-colors hover:border-[#c5d3ff]">
+            <p className="text-sm text-muted">{label}</p>
+            <p className="mt-2 text-3xl font-bold text-navy">{value}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-bold text-navy">Status pesanan</h2>
+          <div className="mt-4 space-y-3">
+            {overview.ordersByStatus.map((item) => (
+              <div key={item.status} className="flex items-center justify-between border-b border-line pb-3 text-sm last:border-0">
+                <span className="text-muted">{item.status}</span>
+                <strong className="text-navy">{item.count}</strong>
+              </div>
+            ))}
+          </div>
         </section>
 
-        <section className="overflow-hidden rounded-[14px] border border-line bg-white">
-          <div className="border-b border-line px-5 py-4">
-            <h2 className="text-[14px] font-bold text-navy">Daftar Akun Terdaftar</h2>
-            <p className="mt-0.5 text-[11px] text-muted">
-              Data langsung dari PostgreSQL (`users` &amp; `business_profiles`).
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left text-[12px]">
-              <thead className="border-b border-line bg-canvas text-[10px] font-bold uppercase text-muted">
-                <tr>
-                  <th className="px-5 py-3">Akun</th>
-                  <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Bisnis / Kategori utama</th>
-                  <th className="px-5 py-3">Kota &amp; Harga</th>
-                  <th className="px-5 py-3">Referral</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {accounts.map((acc) => {
-                  const biz = acc.businessProfile;
-                  const categoryLabel = biz
-                    ? biz.businessCategory === 'Lainnya' && biz.customCategory
-                      ? `Lainnya (${biz.customCategory})`
-                      : biz.businessCategory
-                    : '-';
-                  return (
-                    <tr key={acc.id} className="hover:bg-canvas/60">
-                      <td className="px-5 py-3.5">
-                        <p className="font-semibold text-navy">{acc.username}</p>
-                        <p className="text-[11px] text-muted">
-                          {acc.email} · {acc.phone}
-                        </p>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <span className="rounded-full bg-[#edf3ff] px-2.5 py-1 text-[10px] font-bold text-electric">
-                          {acc.role}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {biz ? (
-                          <>
-                            <p className="font-semibold text-navy">{biz.businessName}</p>
-                            <p className="text-[11px] text-muted">{categoryLabel}</p>
-                          </>
-                        ) : (
-                          <span className="text-muted">-</span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {biz ? (
-                          <>
-                            <p className="text-navy">
-                              {[biz.city, biz.country].filter(Boolean).join(', ') || '-'}
-                            </p>
-                            <p className="text-[11px] text-muted">{biz.priceRange ?? '-'}</p>
-                          </>
-                        ) : (
-                          <span className="text-muted">-</span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-[11px] text-muted">
-                        {biz?.referralSource
-                          ? `${biz.referralSource}${biz.referralDetail ? ` (${biz.referralDetail})` : ''}`
-                          : '-'}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {biz ? (
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                              biz.verificationStatus === 'VERIFIED'
-                                ? 'bg-[#edf7ef] text-[#397247]'
-                                : biz.verificationStatus === 'REJECTED'
-                                  ? 'bg-[#fff1ef] text-[#9d3127]'
-                                  : 'bg-[#fff4df] text-[#9a6500]'
-                            }`}
-                          >
-                            {biz.verificationStatus}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-muted">
-                            {ROLE_DEFAULT_REDIRECT[acc.role]}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-bold text-navy">Akun terdaftar</h2>
+          <div className="mt-4 space-y-3">
+            {overview.usersByRole.map((item) => (
+              <div key={`${item.role}-${item.isActive}`} className="flex items-center justify-between border-b border-line pb-3 text-sm last:border-0">
+                <span className="text-muted">{item.role} · {item.isActive ? 'Aktif' : 'Nonaktif'}</span>
+                <strong className="text-navy">{item.count}</strong>
+              </div>
+            ))}
           </div>
         </section>
       </div>
-    </main>
+
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div>
+            <h2 className="text-base font-bold text-navy">Antrean verifikasi</h2>
+            <p className="text-xs text-muted">Vendor dan partner yang menunggu keputusan Super Admin.</p>
+          </div>
+          <Link href="/admin/verifications" className="text-sm font-semibold text-electric">Kelola</Link>
+        </div>
+        {overview.pendingVerifications === 0 ? (
+          <p className="p-8 text-center text-sm text-muted">Tidak ada antrean verifikasi.</p>
+        ) : (
+          <p className="p-5 text-sm text-navy"><strong>{overview.pendingVerifications}</strong> pengajuan memerlukan tinjauan.</p>
+        )}
+      </section>
+
+      <p className="text-xs text-muted">
+        {accountOverview.accounts.length} akun tersedia pada sumber akun PostgreSQL. GMV, escrow, dan payout belum tersedia sampai model transaksi ditambahkan.
+      </p>
+    </section>
   );
 }
 
 export default function AdminDashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="flex min-h-screen items-center justify-center bg-canvas font-eohub text-sm text-muted">
-          Memuat dashboard admin...
-        </main>
-      }
-    >
+    <Suspense fallback={<DashboardFallback />}>
       <AdminDashboardContent />
     </Suspense>
   );
