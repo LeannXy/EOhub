@@ -3,7 +3,7 @@ export const navigation = [
   { label: "Cara Kerja", href: "/how-it-works" },
   { label: "Paket & Layanan", href: "/packages" },
   { label: "Inspirasi", href: "/inspirasi" },
-  { label: "Vendor", href: "/vendors" },
+  { label: "Vendor & Partner", href: "/vendors" },
 ] as const;
 
 export type NavigationItem = (typeof navigation)[number];
@@ -19,7 +19,7 @@ export const footerGroups = [
     links: [
       { label: "Buat rencana acara", href: "/planner" },
       { label: "Paket acara", href: "/packages" },
-      { label: "Cari vendor", href: "/vendors" },
+      { label: "Cari Vendor & Partner", href: "/vendors" },
     ],
   },
   {
