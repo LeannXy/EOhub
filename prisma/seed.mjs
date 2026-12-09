@@ -9,23 +9,11 @@ function hashPassword(password) {
   return `${salt}:${derivedKey}`;
 }
 
-function buildVendorPackages(templates, vendorNumber, packageCount = 10) {
-  return Array.from({ length: packageCount }, (_, index) => {
-    const template = templates[index % templates.length];
-    const keepOriginalName = vendorNumber <= 3 && index < templates.length;
-    const suffix = `Vendor ${String(vendorNumber).padStart(3, '0')} - Paket ${String(index + 1).padStart(2, '0')}`;
-
-    return {
-      ...template,
-      name: keepOriginalName ? template.name : `${template.name} (${suffix})`,
-      price: Math.round(template.price * (1 + ((vendorNumber + index) % 7) * 0.035)),
-      contents: [...template.contents],
-    };
-  });
-}
-
 async function main() {
   // Hapus seluruh data lama agar database bersih sebelum diisi data dummy baru
+  await prisma.adminAuditLog.deleteMany();
+  await prisma.packageOrderMessage.deleteMany();
+  await prisma.packageOrder.deleteMany();
   await prisma.businessDocument.deleteMany();
   await prisma.vendorPackage.deleteMany();
   await prisma.businessProfile.deleteMany();
@@ -38,32 +26,6 @@ async function main() {
       phone: '+6281200000001',
       role: 'USER',
       passwordHash: hashPassword('client12345'),
-    },
-    {
-      username: 'partner_allinone',
-      email: 'partner@eohub.test',
-      phone: '+6281200000002',
-      role: 'PARTNER',
-      passwordHash: hashPassword('partner12345'),
-      businessProfile: {
-        businessName: 'Harmoni Event Partner',
-        businessCategory: 'All in One',
-        customCategory: null,
-        includedServices: [],
-        businessPhone: '+6281200000002',
-        country: 'Indonesia',
-        city: 'Jakarta Selatan',
-        postalCode: '12190',
-        businessAddress: 'Jl. Senopati No. 18, Kebayoran Baru, Jakarta Selatan',
-        website: 'https://harmonipartner.eohub.test',
-        priceRange: 'Rp 40.000.000 - Rp 80.000.000',
-        referralSource: 'Dari media sosial kami',
-        referralDetail: 'Instagram',
-        dataCollectionConsent: true,
-        termsAcceptedAt: new Date(),
-        marketingOptIn: true,
-        verificationStatus: 'VERIFIED',
-      },
     },
     {
       username: 'vendor_catering',
@@ -346,81 +308,120 @@ async function main() {
     },
   ];
 
-  const verifiedVendorTemplates = accounts.filter((account) => account.role === 'VENDOR');
-  const locations = [
-    ['Jakarta', 'DKI Jakarta', '10110'],
-    ['Bandung', 'Jawa Barat', '40111'],
-    ['Yogyakarta', 'DI Yogyakarta', '55281'],
-    ['Surabaya', 'Jawa Timur', '60231'],
-    ['Semarang', 'Jawa Tengah', '50134'],
-    ['Denpasar', 'Bali', '80119'],
-    ['Medan', 'Sumatera Utara', '20111'],
-    ['Makassar', 'Sulawesi Selatan', '90111'],
-    ['Malang', 'Jawa Timur', '65119'],
-    ['Bogor', 'Jawa Barat', '16111'],
-  ];
-
-  for (const [index, account] of verifiedVendorTemplates.entries()) {
-    account.businessProfile.packages.create = buildVendorPackages(
-      account.businessProfile.packages.create,
-      index + 1,
-    );
-  }
-
-  // 50 vendor terverifikasi x 10 paket = 500 paket untuk pengujian katalog.
-  for (let vendorNumber = verifiedVendorTemplates.length + 1; vendorNumber <= 50; vendorNumber += 1) {
-    const templateIndex = (vendorNumber - verifiedVendorTemplates.length - 1) % verifiedVendorTemplates.length;
-    const template = verifiedVendorTemplates[templateIndex];
-    const location = locations[(vendorNumber - 1) % locations.length];
-    const phoneSuffix = String(vendorNumber).padStart(3, '0');
-    const account = {
-      username: `vendor_demo_${phoneSuffix}`,
-      email: `vendor${phoneSuffix}@eohub.test`,
-      phone: `+6281200001${phoneSuffix}`,
+  accounts.push(
+    {
+      username: 'partner_harmoni',
+      email: 'partner.harmoni@eohub.test',
+      phone: '+6281200000010',
+      role: 'PARTNER',
+      passwordHash: hashPassword('partner12345'),
+      businessProfile: {
+        businessName: 'Harmoni Creative Partner',
+        businessCategory: 'All in One',
+        customCategory: null,
+        includedServices: ['Dekorasi', 'Entertainment'],
+        businessPhone: '+6281200000010',
+        country: 'Indonesia',
+        city: 'Surabaya',
+        postalCode: '60231',
+        businessAddress: 'Jl. Darmo No. 28, Surabaya',
+        website: 'https://harmoni.eohub.test',
+        priceRange: 'Rp 40.000.000 - Rp 80.000.000',
+        referralSource: 'Referensi mitra',
+        referralDetail: null,
+        dataCollectionConsent: true,
+        termsAcceptedAt: new Date(),
+        marketingOptIn: true,
+        verificationStatus: 'VERIFIED',
+        verifiedAt: new Date(),
+      },
+    },
+    {
+      username: 'partner_gala',
+      email: 'partner.gala@eohub.test',
+      phone: '+6281200000011',
+      role: 'PARTNER',
+      passwordHash: hashPassword('partner12345'),
+      businessProfile: {
+        businessName: 'Gala Mandiri Partner',
+        businessCategory: 'All in One',
+        customCategory: null,
+        includedServices: ['Venue', 'Production'],
+        businessPhone: '+6281200000011',
+        country: 'Indonesia',
+        city: 'Jakarta',
+        postalCode: '10110',
+        businessAddress: 'Jl. Sudirman No. 88, Jakarta',
+        website: 'https://galamandiri.eohub.test',
+        priceRange: 'Di atas Rp 80.000.000',
+        referralSource: 'Dari media sosial kami',
+        referralDetail: 'LinkedIn',
+        dataCollectionConsent: true,
+        termsAcceptedAt: new Date(),
+        marketingOptIn: true,
+        verificationStatus: 'VERIFIED',
+        verifiedAt: new Date(),
+      },
+    },
+    {
+      username: 'vendor_pending_sound',
+      email: 'vendor.pending.sound@eohub.test',
+      phone: '+6281200001999',
       role: 'VENDOR',
       passwordHash: hashPassword('vendor12345'),
       businessProfile: {
-        ...template.businessProfile,
-        businessName: `${template.businessProfile.businessName} Demo ${phoneSuffix}`,
-        businessPhone: `+6281200001${phoneSuffix}`,
+        businessName: 'Suara Nuansa Production',
+        businessCategory: 'Entertainment',
+        customCategory: 'Sound & Lighting',
+        includedServices: ['Sound System', 'Lighting'],
+        businessPhone: '+6281200001999',
         country: 'Indonesia',
-        city: location[0],
-        postalCode: location[2],
-        businessAddress: `Jl. Contoh Acara No. ${vendorNumber}, ${location[0]}`,
-        website: `https://vendor-${phoneSuffix}.eohub.test`,
-        verificationStatus: 'VERIFIED',
-        verifiedAt: new Date(),
-        packages: {
-          create: buildVendorPackages(
-            template.businessProfile.packages.create,
-            vendorNumber,
-          ),
-        },
+        city: 'Jakarta',
+        postalCode: '10110',
+        businessAddress: 'Jl. Gatot Subroto No. 77, Jakarta',
+        website: null,
+        priceRange: 'Rp 20.000.000 - Rp 40.000.000',
+        referralSource: 'Dari media sosial kami',
+        referralDetail: 'Instagram',
+        dataCollectionConsent: true,
+        termsAcceptedAt: new Date(),
+        marketingOptIn: false,
+        verificationStatus: 'PENDING',
       },
-    };
-    accounts.push(account);
-  }
-
-  const pendingVendorTemplate = verifiedVendorTemplates[0];
-  const pendingBusinessProfile = Object.fromEntries(
-    Object.entries(pendingVendorTemplate.businessProfile).filter(([key]) => key !== 'packages'),
-  );
-  accounts.push({
-    username: 'vendor_pending_demo',
-    email: 'vendor.pending@eohub.test',
-    phone: '+6281200001999',
-    role: 'VENDOR',
-    passwordHash: hashPassword('vendor12345'),
-    businessProfile: {
-      ...pendingBusinessProfile,
-      businessName: 'Vendor Demo Menunggu Verifikasi',
-      businessPhone: '+6281200001999',
-      city: 'Jakarta',
-      postalCode: '10110',
-      verificationStatus: 'PENDING',
-      verifiedAt: null,
     },
-  });
+    {
+      username: 'vendor_pending_florist',
+      email: 'vendor.pending.florist@eohub.test',
+      phone: '+6281200002000',
+      role: 'VENDOR',
+      passwordHash: hashPassword('vendor12345'),
+      businessProfile: {
+        businessName: 'Bunga Biru Florist',
+        businessCategory: 'Dekorasi & Florist',
+        customCategory: null,
+        includedServices: ['Florist'],
+        businessPhone: '+6281200002000',
+        country: 'Indonesia',
+        city: 'Bandung',
+        postalCode: '40111',
+        businessAddress: 'Jl. Riau No. 15, Bandung',
+        website: null,
+        priceRange: 'Di bawah Rp 20.000.000',
+        referralSource: 'Dari iklan EOHub',
+        referralDetail: null,
+        dataCollectionConsent: true,
+        termsAcceptedAt: new Date(),
+        marketingOptIn: false,
+        verificationStatus: 'PENDING',
+      },
+    },
+  );
+
+  for (const acc of accounts) {
+    if (acc.businessProfile?.packages?.create) {
+      acc.businessProfile.packages.create = acc.businessProfile.packages.create.slice(0, 3);
+    }
+  }
 
   for (const acc of accounts) {
     await prisma.user.create({
@@ -442,8 +443,13 @@ async function main() {
     });
   }
 
-  console.log(`Reset database & seeded ${accounts.length} accounts (${accounts.filter((account) => account.role === 'VENDOR').length} vendors, including 1 pending).`);
-  console.log('Seeded 500 vendor service packages across 50 verified vendor accounts (10 each).');
+  const vendorCount = accounts.filter((account) => account.role === 'VENDOR').length;
+  const partnerCount = accounts.filter((account) => account.role === 'PARTNER').length;
+  const clientCount = accounts.filter((account) => account.role === 'USER').length;
+  const pendingCount = accounts.filter((account) => account.businessProfile?.verificationStatus === 'PENDING').length;
+  const packageCount = await prisma.vendorPackage.count();
+
+  console.log(`Reset database & seeded ${accounts.length} accounts: ${clientCount} client, ${partnerCount} partners, ${vendorCount} vendors (${pendingCount} pending), and ${packageCount} packages.`);
 }
 
 main()

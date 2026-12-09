@@ -61,13 +61,14 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
           </span>
           <input
             id="register-phone"
-            type="tel"
+            type="text"
             name="phone"
-            inputMode="tel"
+            inputMode="numeric"
+            pattern="[0-9]*"
             autoComplete="tel"
             required
             value={values.phone}
-            onChange={(e) => onChange('phone', e.target.value)}
+            onChange={(e) => onChange('phone', e.target.value.replace(/\D/g, ''))}
             placeholder="81234567890"
             aria-invalid={Boolean(fieldErrors.phone)}
             className="w-full bg-transparent px-3 text-[12px] text-navy outline-none placeholder:text-[#9aa1ad]"
@@ -83,17 +84,6 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
           <label htmlFor="register-business-phone" className="text-[12px] font-semibold text-navy">
             Nomor Telepon Perusahaan
           </label>
-          <button
-            type="button"
-            onClick={() => onChange('useSamePhone', !values.useSamePhone)}
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-              values.useSamePhone
-                ? 'bg-electric text-white'
-                : 'bg-[#edf3ff] text-electric hover:bg-electric/15'
-            }`}
-          >
-            {values.useSamePhone ? '✓ Disamakan dengan nomor ponsel' : 'Samakan nomor ponsel saya'}
-          </button>
         </div>
         <div
           className={`flex h-[39px] overflow-hidden rounded-[4px] border bg-white transition focus-within:ring-2 ${
@@ -107,13 +97,14 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
           </span>
           <input
             id="register-business-phone"
-            type="tel"
+            type="text"
             name="businessPhone"
-            inputMode="tel"
+            inputMode="numeric"
+            pattern="[0-9]*"
             autoComplete="tel"
             disabled={values.useSamePhone}
             value={effectiveBusinessPhone}
-            onChange={(e) => onChange('businessPhone', e.target.value)}
+            onChange={(e) => onChange('businessPhone', e.target.value.replace(/\D/g, ''))}
             placeholder="Masukkan nomor telepon perusahaan"
             aria-invalid={Boolean(fieldErrors.businessPhone)}
             className="w-full bg-transparent px-3 text-[12px] text-navy outline-none placeholder:text-[#9aa1ad] disabled:cursor-not-allowed disabled:bg-canvas/70 disabled:text-muted"
@@ -122,6 +113,15 @@ export function AccountStep({ values, fieldErrors, onChange, onNext }: AccountSt
         {fieldErrors.businessPhone && (
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.businessPhone}</p>
         )}
+        <label className="flex cursor-pointer items-center gap-2 text-[11px] text-muted">
+          <input
+            type="checkbox"
+            checked={values.useSamePhone}
+            onChange={(e) => onChange('useSamePhone', e.target.checked)}
+            className="size-4 accent-electric"
+          />
+          Samakan dengan nomor ponsel saya
+        </label>
       </div>
 
       <AuthField label="Alamat Email *" htmlFor="register-email">
