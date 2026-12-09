@@ -10,6 +10,7 @@ import {
   Home,
   Sparkles,
   Settings,
+  Star,
   UserRound,
 } from "lucide-react";
 import { getInitials } from "@/types/auth";
@@ -18,6 +19,7 @@ const desktopNavigation = [
   { label: "Dashboard", href: "/dashboard", icon: Home },
   { label: "Pesanan Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
+  { label: "Rating & Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
 ];
 
@@ -25,6 +27,7 @@ const mobileNavigation = [
   { label: "Beranda", href: "/dashboard", icon: Home },
   { label: "Acara Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
+  { label: "Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Profil", href: "/dashboard/profil", icon: UserRound },
 ];
 
@@ -107,7 +110,7 @@ export default function ClientDashboardShell({
         {children}
       </main>
 
-      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-4 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
+      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-5 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
         {mobileNavigation.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
           return (

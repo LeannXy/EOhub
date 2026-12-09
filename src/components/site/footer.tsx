@@ -98,6 +98,10 @@ export default function Footer() {
           <p className="m-0">Platform perencanaan acara di Indonesia.</p>
         </div>
       </Container>
+      <div
+        aria-hidden="true"
+        className="h-[calc(64px+env(safe-area-inset-bottom))] min-[901px]:hidden"
+      />
     </footer>
   );
 }
