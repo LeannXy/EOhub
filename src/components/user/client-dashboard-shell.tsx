@@ -8,7 +8,9 @@ import {
   ClipboardList,
   Heart,
   Home,
+  Sparkles,
   Settings,
+  Star,
   UserRound,
 } from "lucide-react";
 import { getInitials } from "@/types/auth";
@@ -17,6 +19,7 @@ const desktopNavigation = [
   { label: "Dashboard", href: "/dashboard", icon: Home },
   { label: "Pesanan Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
+  { label: "Rating & Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
 ];
 
@@ -24,6 +27,7 @@ const mobileNavigation = [
   { label: "Beranda", href: "/dashboard", icon: Home },
   { label: "Acara Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
+  { label: "Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Profil", href: "/dashboard/profil", icon: UserRound },
 ];
 
@@ -77,6 +81,14 @@ export default function ClientDashboardShell({
         </nav>
 
         <Link
+          href="/dashboard/premium"
+          className="mt-4 flex h-10 items-center gap-3 rounded-md px-3 text-[12px] text-[#4d5564] hover:bg-[#f1f4f9]"
+        >
+          <Sparkles size={16} aria-hidden="true" />
+          Dashboard premium
+        </Link>
+
+        <Link
           href="/how-it-works"
           className="mt-auto flex h-10 items-center gap-3 rounded-md px-3 text-[12px] text-[#4d5564] hover:bg-[#f1f4f9]"
         >
@@ -86,10 +98,19 @@ export default function ClientDashboardShell({
       </aside>
 
       <main className="min-h-screen px-4 pb-24 pt-5 min-[621px]:px-7 min-[621px]:pt-8 min-[900px]:ml-[220px] min-[900px]:px-8 min-[900px]:pb-10">
+        <div className="mb-4 flex justify-end min-[900px]:hidden">
+          <Link
+            href="/dashboard/premium"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#dce2eb] bg-white px-3 text-[10px] font-medium text-[#4d5564]"
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            Dashboard premium
+          </Link>
+        </div>
         {children}
       </main>
 
-      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-4 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
+      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-5 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
         {mobileNavigation.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
           return (

@@ -9,14 +9,19 @@ import {
   Bell,
   CalendarDays,
   CircleHelp,
-  Headset,
+  Clock3,
   LayoutDashboard,
   Menu,
+  PackageCheck,
   Search,
   Settings,
+  ShieldCheck,
+  ShoppingBag,
   Store,
   UsersRound,
+  WalletCards,
   X,
+  Headset,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,16 +30,23 @@ const navigation: {
   href?: string;
   exact?: boolean;
   icon: LucideIcon;
+  badge?: string;
 }[] = [
-  { label: "Dashboard", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
-  { label: "Customers", href: "/admin/customers", icon: UsersRound },
+  { label: "Overview", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
+  { label: "Verifikasi Vendor", href: "/admin/verifications", icon: ShieldCheck },
+  { label: "Orders & Disputes", href: "/admin/transactions", icon: ShoppingBag },
+  { label: "Vendors & Partners", href: "/admin/vendors", icon: Store },
+  { label: "Catalog", href: "/admin/vendors", icon: PackageCheck, badge: "Vendor" },
+  { label: "Users", href: "/admin/customers", icon: UsersRound },
   {
     label: "Events",
     href: "/admin/events/gala-dinner-2024/package-builder",
     icon: CalendarDays,
   },
-  { label: "Vendors", href: "/admin/vendors", icon: Store },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { label: "Escrow & Payout", href: undefined, icon: WalletCards, badge: "Segera" },
+  { label: "Audit Log", href: "/admin/super/audit-logs", icon: Clock3 },
+  { label: "Pengaturan Sistem", href: undefined, icon: Settings, badge: "Segera" },
 ];
 
 function Sidebar({
@@ -45,7 +57,7 @@ function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full w-64 flex-col bg-[#0e1b35] text-white shadow-2xl">
+    <aside className="flex h-dvh w-64 flex-col overflow-hidden bg-[#0e1b35] text-white shadow-2xl">
       <Link
         href="/admin/dashboard"
         onClick={onNavigate}
@@ -56,9 +68,9 @@ function Sidebar({
           Enterprise Suite
         </span>
       </Link>
-      <nav aria-label="Navigasi admin" className="flex-1 px-3 py-6">
+      <nav aria-label="Navigasi admin" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-6 [scrollbar-gutter:stable]">
         <ul className="space-y-1">
-          {navigation.map(({ label, href, exact, icon: Icon }) => {
+          {navigation.map(({ label, href, exact, icon: Icon, badge }) => {
             const active = href
               ? exact
                 ? pathname === href
@@ -79,6 +91,11 @@ function Sidebar({
                   >
                     <Icon size={19} aria-hidden="true" />
                     {label}
+                    {badge && (
+                      <span className="ml-auto rounded-full bg-[#dbe1ff] px-2 py-0.5 text-[10px] font-medium text-[#003ea7]">
+                        {badge}
+                      </span>
+                    )}
                   </Link>
                 ) : (
                   <span
@@ -99,7 +116,7 @@ function Sidebar({
         </ul>
       </nav>
 
-      <div className="mx-3 space-y-1 border-t border-white/10 pt-4">
+      <div className="mx-3 shrink-0 space-y-1 border-t border-white/10 pt-4 pb-3">
         <span className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#7885a2]">
           <Headset size={19} aria-hidden="true" />
           Bantuan

@@ -27,13 +27,13 @@ export default function AuthConsentDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/55 p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy/55 p-4 min-[621px]:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-title"
     >
-      <div className="max-h-[min(720px,calc(100dvh-32px))] w-full max-w-[620px] overflow-hidden rounded-[18px] bg-white shadow-[0_24px_64px_rgb(0_10_36_/_22%)]">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 min-[621px]:px-6">
+      <div className="flex max-h-[min(720px,calc(100dvh-32px))] w-full max-w-[620px] flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_24px_64px_rgb(0_10_36_/_22%)]">
+        <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4 min-[621px]:px-6">
           <h2
             id="consent-title"
             className="text-[17px] font-bold text-navy"
@@ -50,7 +50,7 @@ export default function AuthConsentDialog({
           </button>
         </div>
 
-        <div className="max-h-[calc(100dvh-210px)] overflow-y-auto px-5 py-5 text-[12px] leading-[1.75] text-muted min-[621px]:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 text-[12px] leading-[1.75] text-muted min-[621px]:px-6">
           <section>
             <h3 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-navy">
               <ShieldCheck
@@ -122,7 +122,7 @@ export default function AuthConsentDialog({
           </label>
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4 min-[621px]:px-6">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-5 py-4 min-[621px]:px-6">
           <button
             type="button"
             onClick={onClose}

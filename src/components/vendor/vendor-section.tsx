@@ -12,6 +12,7 @@ import {
   Download,
   MapPin,
   Package,
+  RefreshCw,
   Search,
   Star,
   Users,
@@ -233,18 +234,42 @@ export default function VendorSection({
     customCategory: user?.businessProfile?.customCategory ?? "",
     includedServices: user?.businessProfile?.includedServices ?? [],
     email: user?.email ?? "",
-    businessPhone: user?.businessProfile?.businessPhone ?? user?.phone ?? "",
+    businessPhone: user?.businessProfile?.businessPhone ?? "",
     city: user?.businessProfile?.city ?? "",
     postalCode: user?.businessProfile?.postalCode ?? "",
     businessAddress: user?.businessProfile?.businessAddress ?? "",
     website: user?.businessProfile?.website ?? "",
+    instagramUrl: user?.businessProfile?.instagramUrl ?? "",
+    facebookUrl: user?.businessProfile?.facebookUrl ?? "",
+    tiktokUrl: user?.businessProfile?.tiktokUrl ?? "",
+    youtubeUrl: user?.businessProfile?.youtubeUrl ?? "",
   });
   const [settings, setSettings] = useState({ orders: true, payments: true, messages: true, marketing: false });
 
   async function fetchVendorPackageOrders() {
     const response = await fetch("/api/vendor/package-orders", { cache: "no-store" });
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error(result.error ?? "Gagal memuat pesanan.");
+    const result: unknown = await response.json();
+    if (
+      !response.ok ||
+      !result ||
+      typeof result !== "object" ||
+      !("ok" in result) ||
+      result.ok !== true
+    ) {
+      const message =
+        result &&
+        typeof result === "object" &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : "Gagal memuat pesanan.";
+      throw new Error(message);
+    }
+
+    if (!("orders" in result) || !Array.isArray(result.orders) || !("stats" in result)) {
+      throw new Error("Respons daftar pesanan tidak valid.");
+    }
+
     return {
       orders: result.orders as VendorPackageOrder[],
       stats: result.stats as VendorOrderStats,
@@ -253,19 +278,44 @@ export default function VendorSection({
 
   useEffect(() => {
     let active = true;
-    fetchVendorPackageOrders()
-      .then(({ orders, stats }) => {
+    let requestInProgress = false;
+
+    async function loadOrders(initial = false) {
+      if (requestInProgress) return;
+      requestInProgress = true;
+      try {
+        const { orders, stats } = await fetchVendorPackageOrders();
         if (!active) return;
         setPackageOrders(orders);
         setOrderStats(stats);
-      })
-      .catch((error: unknown) => {
-        if (active) setOrderLoadError(error instanceof Error ? error.message : "Gagal memuat pesanan.");
-      })
-      .finally(() => {
-        if (active) setOrdersLoading(false);
-      });
-    return () => { active = false; };
+        setOrderLoadError("");
+      } catch (error) {
+        if (active) {
+          setOrderLoadError(
+            error instanceof Error ? error.message : "Gagal memuat pesanan.",
+          );
+        }
+      } finally {
+        requestInProgress = false;
+        if (active && initial) setOrdersLoading(false);
+      }
+    }
+
+    void loadOrders(true);
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadOrders();
+    };
+    const refreshInterval = window.setInterval(refreshWhenVisible, 15_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
 
   async function refreshPackageOrders() {
@@ -327,6 +377,10 @@ export default function VendorSection({
             postalCode: vendorProfile.postalCode,
             businessAddress: vendorProfile.businessAddress,
             website: vendorProfile.website,
+            instagramUrl: vendorProfile.instagramUrl,
+            facebookUrl: vendorProfile.facebookUrl,
+            tiktokUrl: vendorProfile.tiktokUrl,
+            youtubeUrl: vendorProfile.youtubeUrl,
           },
         }),
       });
@@ -487,7 +541,7 @@ export default function VendorSection({
           </p>
         )}
         <h1 className={activeSection === "ringkasan"
-          ? "mt-1 text-[32px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[901px]:text-[48px]"
+          ? "mt-1 text-[28px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[621px]:text-[32px]"
           : "mt-1 text-[28px] font-bold tracking-[-.04em] text-navy"}
         >
           {activeSection === "ringkasan"
@@ -507,7 +561,7 @@ export default function VendorSection({
                         : "Profil & Pengaturan"}
         </h1>
         {activeSection === "ringkasan" && (
-          <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#45464d] min-[621px]:text-[18px]">
+          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-[#45464d] min-[621px]:text-[14px]">
             Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
           </p>
         )}
@@ -547,35 +601,20 @@ export default function VendorSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-7">
-            {overviewStats.map(({ label, value, detail, icon: Icon, wide }) => (
-              <article key={label} className={`rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md min-[621px]:p-6 ${wide ? "xl:col-span-2" : ""}`}>
-                <div className="mb-5 flex items-center gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {overviewStats.map(({ label, value, detail, icon: Icon }) => (
+              <article key={label} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md min-[621px]:p-5">
+                <div className="mb-4 flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
                     <Icon size={19} aria-hidden="true" />
                   </span>
-                  <h2 className="text-[12px] font-semibold leading-tight text-[#45464d]">{label}</h2>
+                  <h2 className="text-[11px] font-semibold leading-tight text-[#45464d] min-[621px]:text-[12px]">{label}</h2>
                 </div>
-                <p className={`font-bold leading-none text-[#191c1e] ${wide ? "text-[24px] min-[621px]:text-[30px]" : "text-[32px]"}`}>{value}</p>
-                <p className="mt-3 text-[10px] text-muted">{detail}</p>
+                <p className="break-words text-[23px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[26px]">{value}</p>
+                <p className="mt-2 text-[10px] text-muted">{detail}</p>
               </article>
             ))}
 
-            <article className="flex items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-5 min-[621px]:p-6">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-full bg-gold/20 text-[#ab7b00]">
-                  <Star size={18} fill="currentColor" aria-hidden="true" />
-                </span>
-                <h2 className="text-[12px] font-semibold text-[#45464d]">Rating vendor</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[32px] font-bold leading-none text-[#191c1e]">4.8</span>
-                <span className="hidden text-[13px] text-muted min-[621px]:inline">/ 5.0</span>
-                <div className="ml-1 flex gap-0.5 text-gold" aria-label="Rating 4,8 dari 5">
-                  {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={16} fill="none" aria-hidden="true" />)}
-                </div>
-              </div>
-            </article>
           </div>
 
           <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-3">
@@ -591,31 +630,31 @@ export default function VendorSection({
             {orderLoadError && <p role="alert" className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
             {ordersLoading && <p className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center text-[12px] text-muted">Memuat pesanan masuk…</p>}
             {!ordersLoading && !orderLoadError && newRequestOrders.length > 0 ? newRequestOrders.slice(0, 3).map((order) => (
-              <article key={order.id} className="rounded-3xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-5 shadow-sm min-[621px]:p-8">
+              <article key={order.id} className="rounded-xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-4 shadow-sm min-[621px]:p-5">
                 <div className="flex flex-col gap-6 min-[901px]:flex-row min-[901px]:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
                       <Status value={orderStatusLabel(order.status)} />
                       <span className="text-[11px] text-muted">{order.customerName} · {order.id.slice(-8)}</span>
                     </div>
-                    <h3 className="mt-4 text-[22px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[28px]">
+                    <h3 className="mt-3 text-[18px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[22px]">
                       {order.eventName}
                     </h3>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       <div className="flex items-start gap-3">
-                        <MapPin size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Lokasi</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.location}</p></div>
+                        <MapPin size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Lokasi</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.location}</p></div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <CalendarDays size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
+                        <CalendarDays size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <Users size={18} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[11px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[13px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
+                        <Users size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                        <div><p className="text-[10px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
                       </div>
                     </div>
-                    <p className="mt-5 text-[14px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
+                    <p className="mt-4 text-[13px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
                   </div>
                   <div className="grid w-full shrink-0 content-end gap-2 min-[901px]:w-64">
                     <button type="button" onClick={() => setOrderDetail(order)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#346cef]">
@@ -648,14 +687,14 @@ export default function VendorSection({
             ) : null}
           </div>
 
-          <section className="mt-12">
+          <section className="mt-8">
             <div className="mb-5 flex items-center justify-between gap-4">
               <h2 className="text-[18px] font-bold text-[#191c1e] min-[621px]:text-[20px]">Agenda mendatang</h2>
               <Link href="/vendor/dashboard/kalender" className="text-[11px] font-semibold text-electric hover:underline">Buka kalender</Link>
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {upcomingEvents.map((event) => (
-                <article key={event.id} className="rounded-3xl border border-[#e6e8ea] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <article key={event.id} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-[13px] font-bold text-[#191c1e]">{event.eventName}</h3>
@@ -680,6 +719,19 @@ export default function VendorSection({
             {["Semua", "PENDING", "ACCEPTED", "REJECTED"].map((tab) => (
               <button key={tab} type="button" onClick={() => setOrderTab(tab)} className={`shrink-0 border-b-2 px-3 pb-3 text-[9px] font-semibold ${orderTab === tab ? "border-electric text-electric" : "border-transparent text-muted"}`}>{tab === "Semua" ? tab : orderStatusLabel(tab as VendorPackageOrder["status"])}</button>
             ))}
+            <button
+              type="button"
+              onClick={() => void refreshPackageOrders()}
+              disabled={ordersLoading}
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 px-3 pb-3 text-[9px] font-semibold text-electric hover:text-navy disabled:cursor-wait disabled:opacity-60"
+            >
+              <RefreshCw
+                size={12}
+                className={ordersLoading ? "animate-spin" : ""}
+                aria-hidden="true"
+              />
+              Muat ulang
+            </button>
           </div>
           {orderLoadError && <p role="alert" className="mt-4 rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
           {ordersLoading ? <p className="mt-4 rounded-xl border border-line bg-white p-8 text-center text-[11px] text-muted">Memuat pesanan…</p> : (
@@ -791,7 +843,11 @@ export default function VendorSection({
 
       {activeSection === "pelanggan" && (
         <div className="mt-6">
-          {ordersLoading
+          {user?.businessProfile?.verificationStatus !== "VERIFIED" ? (
+            <div role="alert" className="rounded-xl border border-[#f0d59a] bg-[#fff8e8] p-5 text-[10px] leading-relaxed text-[#805a0b]">
+              Percakapan dan pesan pelanggan dinonaktifkan selama akun vendor masih menunggu verifikasi.
+            </div>
+          ) : ordersLoading
             ? <p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar client…</p>
             : <Suspense fallback={<p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><VendorOrderInbox orders={packageOrders.filter((order) => matches(order.customerName, order.eventName, order.packageName))} /></Suspense>}
         </div>
@@ -1017,12 +1073,13 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Nomor telepon perusahaan
+                Nomor telepon perusahaan (opsional)
                 <input
                   type="tel"
                   value={vendorProfile.businessPhone}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessPhone: e.target.value }))}
                   disabled={!profileEditing}
+                  placeholder="Nomor yang dapat dihubungi pembeli"
                   className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
                 />
               </label>
@@ -1036,7 +1093,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Kode pos
+                Kode pos (opsional)
                 <input
                   value={vendorProfile.postalCode}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, postalCode: e.target.value.replace(/\D/g, "") }))}
@@ -1045,7 +1102,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Alamat kantor
+                Alamat kantor (opsional)
                 <input
                   value={vendorProfile.businessAddress}
                   onChange={(e) => setVendorProfile((p) => ({ ...p, businessAddress: e.target.value }))}
@@ -1054,7 +1111,7 @@ export default function VendorSection({
                 />
               </label>
               <label className="grid gap-2 text-[10px] font-semibold">
-                Situs
+                Situs (opsional)
                 <input
                   type="url"
                   value={vendorProfile.website}
@@ -1064,6 +1121,39 @@ export default function VendorSection({
                   className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
                 />
               </label>
+              <div className="grid gap-3 min-[621px]:col-span-2">
+                <div>
+                  <h3 className="text-[10px] font-semibold">Media sosial</h3>
+                  <p className="mt-1 text-[9px] font-normal text-muted">
+                    Isi tautan yang ingin ditampilkan di profil publik. Semuanya opsional.
+                  </p>
+                </div>
+                <div className="grid gap-4 min-[621px]:grid-cols-2">
+                  {([
+                    ["instagramUrl", "Instagram", "https://instagram.com/username"],
+                    ["facebookUrl", "Facebook", "https://facebook.com/halaman"],
+                    ["tiktokUrl", "TikTok", "https://tiktok.com/@username"],
+                    ["youtubeUrl", "YouTube", "https://youtube.com/@channel"],
+                  ] as const).map(([field, label, placeholder]) => (
+                    <label className="grid gap-2 text-[10px] font-semibold" key={field}>
+                      {label}
+                      <input
+                        type="url"
+                        value={vendorProfile[field]}
+                        onChange={(event) =>
+                          setVendorProfile((profile) => ({
+                            ...profile,
+                            [field]: event.target.value,
+                          }))
+                        }
+                        disabled={!profileEditing}
+                        placeholder={placeholder}
+                        className="h-11 rounded-[9px] border border-line px-3 text-[11px] disabled:bg-canvas"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
             </div>
             <div className="border-t border-line p-5"><h3 className="text-[11px] font-bold">Preferensi notifikasi</h3><div className="mt-3 grid gap-2">{[
               ["orders","Pesanan baru"],["payments","Pembayaran"],["messages","Pesan pelanggan"],["marketing","Rekomendasi EOHub"]

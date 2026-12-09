@@ -14,7 +14,6 @@ import {
   type RegisterInput,
   type Role,
   type UpdateProfileInput,
-  type VerificationStatus,
 } from '@/types/auth';
 
 export class AuthError extends Error {
@@ -40,9 +39,9 @@ function toPublicUser(record: AuthUserRecord): AuthUser {
   };
 }
 
-function isBusinessAccountVerified(record: AuthUserRecord): boolean {
+function isBusinessAccountEligible(record: AuthUserRecord): boolean {
   if (record.role !== 'VENDOR' && record.role !== 'PARTNER') return true;
-  return record.businessProfile?.verificationStatus === 'VERIFIED';
+  return record.businessProfile?.verificationStatus !== 'REJECTED';
 }
 
 export async function loginWithPortal(input: LoginInput): Promise<{
@@ -56,18 +55,19 @@ export async function loginWithPortal(input: LoginInput): Promise<{
     throw new AuthError('Email/nomor atau kata sandi salah.', 401, 'INVALID_CREDENTIALS');
   }
 
-  if (!isBusinessAccountVerified(userRecord)) {
-    const isRejected = userRecord.businessProfile?.verificationStatus === 'REJECTED';
+  if (!isBusinessAccountEligible(userRecord)) {
     throw new AuthError(
-      isRejected
-        ? 'Pendaftaran bisnis Anda belum disetujui. Silakan hubungi administrator EOHub.'
-        : 'Pendaftaran bisnis Anda sedang menunggu verifikasi admin.',
+      'Pendaftaran bisnis Anda belum disetujui. Silakan hubungi administrator EOHub.',
       403,
-      isRejected ? 'VERIFICATION_REJECTED' : 'VERIFICATION_PENDING'
+      'VERIFICATION_REJECTED'
     );
   }
 
-  if (!userRecord.isActive) {
+  const isPendingBusinessAccount =
+    (userRecord.role === 'VENDOR' || userRecord.role === 'PARTNER') &&
+    userRecord.businessProfile?.verificationStatus === 'PENDING';
+
+  if (!userRecord.isActive && !isPendingBusinessAccount) {
     throw new AuthError('Akun tidak aktif.', 403, 'ACCOUNT_INACTIVE');
   }
 
@@ -123,25 +123,16 @@ export async function registerUser(input: RegisterInput): Promise<{
     email: input.email,
     phone: input.phone,
     role: input.role,
-    isActive: !requiresApproval,
+    isActive: true,
     passwordHash: await hashPassword(input.password),
     businessProfile: input.businessProfile,
   });
 
   const user = toPublicUser(createdRecord);
-  if (requiresApproval) {
-    return {
-      user,
-      token: null,
-      redirectTo: '/register/submitted',
-      requiresApproval: true,
-    };
-  }
-
   const token = await signSessionToken(user);
   const redirectTo = ROLE_DEFAULT_REDIRECT[user.role];
 
-  return { user, token, redirectTo, requiresApproval: false };
+  return { user, token, redirectTo, requiresApproval };
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
@@ -149,7 +140,12 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session) return null;
 
   const userRecord = await authRepository.findById(session.sub);
-  if (!userRecord || !userRecord.isActive || !isBusinessAccountVerified(userRecord)) return null;
+  if (!userRecord || !isBusinessAccountEligible(userRecord)) return null;
+
+  const isPendingBusinessAccount =
+    (userRecord.role === 'VENDOR' || userRecord.role === 'PARTNER') &&
+    userRecord.businessProfile?.verificationStatus === 'PENDING';
+  if (!userRecord.isActive && !isPendingBusinessAccount) return null;
 
   return toPublicUser(userRecord);
 }
@@ -159,13 +155,12 @@ export async function getCurrentUserWithProfile(): Promise<AuthUserWithProfile |
   if (!session) return null;
 
   const profile = await authRepository.findProfileById(session.sub);
-  if (!profile || !profile.isActive) return null;
-  if (
+  if (!profile) return null;
+
+  const isPendingBusinessAccount =
     (profile.role === 'VENDOR' || profile.role === 'PARTNER') &&
-    profile.businessProfile?.verificationStatus !== 'VERIFIED'
-  ) {
-    return null;
-  }
+    profile.businessProfile?.verificationStatus === 'PENDING';
+  if (!profile.isActive && !isPendingBusinessAccount) return null;
 
   return profile;
 }
@@ -223,21 +218,6 @@ export async function getAdminDashboardOverview(): Promise<{
 
   const accounts = await authRepository.listAllProfiles();
   return { admin, accounts };
-}
-
-export async function reviewBusinessApplication(
-  userId: string,
-  status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
-): Promise<void> {
-  await requireRole(['ADMIN']);
-  const updated = await authRepository.updateBusinessVerification(userId, status);
-  if (!updated) {
-    throw new AuthError(
-      'Pendaftaran tidak ditemukan atau sudah diproses sebelumnya.',
-      409,
-      'APPLICATION_ALREADY_REVIEWED'
-    );
-  }
 }
 
 /**

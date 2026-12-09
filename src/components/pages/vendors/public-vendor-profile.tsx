@@ -1,25 +1,47 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Package, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  Globe2,
+  MapPin,
+  Package,
+  Phone,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import { Container } from "@/components/site/ui";
 import type { PublicVendorProfile } from "@/types/vendor-package";
+import VendorProfileCatalogTabs from "./vendor-profile-catalog-tabs";
 
-const FALLBACK_IMAGE = "/images/packages/package-recommended.jpg";
-
-function formatPrice(price: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
-
-function getWebsiteHref(website: string | null) {
-  if (!website) return null;
+function getSocialHref(value: string | null, hosts: readonly string[]) {
+  if (!value) return null;
 
   try {
-    const url = new URL(website.startsWith("http") ? website : `https://${website}`);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+    const url = new URL(value);
+    const allowedHost = hosts.some(
+      (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
+    );
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      allowedHost &&
+      !url.username &&
+      !url.password
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getWebsiteHref(value: string | null) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password
+      ? url.toString()
+      : null;
   } catch {
     return null;
   }
@@ -38,9 +60,29 @@ export default function PublicVendorProfilePage({
       ]),
     ),
   ).slice(0, 12);
-  const websiteHref = getWebsiteHref(profile.website);
+  const socialLinks = [
+    { label: "Instagram", href: getSocialHref(profile.instagramUrl, ["instagram.com"]) },
+    { label: "Facebook", href: getSocialHref(profile.facebookUrl, ["facebook.com", "fb.com"]) },
+    { label: "TikTok", href: getSocialHref(profile.tiktokUrl, ["tiktok.com"]) },
+    { label: "YouTube", href: getSocialHref(profile.youtubeUrl, ["youtube.com", "youtu.be"]) },
+  ].filter((social): social is { label: string; href: string } => social.href !== null);
   const category = profile.customCategory || profile.businessCategory;
   const location = [profile.city, profile.country].filter(Boolean).join(", ");
+  const businessLocation = profile.businessAddress
+    ? [
+        profile.businessAddress,
+        profile.city,
+        profile.postalCode,
+        profile.country,
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : null;
+  const websiteHref = getWebsiteHref(profile.website);
+  const phoneHref = profile.businessPhone
+    ? `tel:${profile.businessPhone.replace(/[^\d+]/g, "")}`
+    : null;
+  const joinedYear = new Date(profile.joinedAt).getFullYear();
   const initials = profile.businessName
     .trim()
     .split(/\s+/)
@@ -57,7 +99,7 @@ export default function PublicVendorProfilePage({
           <nav aria-label="Breadcrumb" className="mb-5 text-[10px] text-muted">
             <Link href="/" className="hover:text-electric">Beranda</Link>
             <span className="mx-2">/</span>
-            <Link href="/vendors" className="hover:text-electric">Vendor</Link>
+            <Link href="/vendors" className="hover:text-electric">Vendor &amp; Partner</Link>
             <span className="mx-2">/</span>
             <span className="font-medium text-navy">{profile.businessName}</span>
           </nav>
@@ -87,40 +129,116 @@ export default function PublicVendorProfilePage({
                   )}
                   <span className="inline-flex items-center gap-1">
                     <Package size={13} aria-hidden="true" />
-                    {profile.packages.length} paket aktif
+                    {profile.activePackageCount} paket aktif
                   </span>
                 </div>
               </div>
             </div>
 
-            {websiteHref && (
-              <a
-                href={websiteHref}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-md border border-line px-3.5 text-[11px] font-medium text-navy transition-colors hover:border-navy"
-              >
-                Kunjungi situs
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
+            {socialLinks.length > 0 && (
+              <nav aria-label="Media sosial usaha" className="flex flex-wrap gap-2">
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Kunjungi ${social.label} ${profile.businessName}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-[10px] font-medium text-navy transition-colors hover:border-navy"
+                  >
+                    {social.label}
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
             )}
           </section>
 
-          <nav aria-label="Navigasi profil" className="mt-6 flex gap-6 border-t border-line pt-4 text-[11px] font-medium text-muted">
-            <a href="#paket" className="transition-colors hover:text-electric">Paket</a>
-            {portfolio.length > 0 && (
-              <a href="#portofolio" className="transition-colors hover:text-electric">Portofolio</a>
-            )}
-            {profile.description && (
-              <a href="#tentang" className="transition-colors hover:text-electric">Tentang</a>
-            )}
-          </nav>
         </Container>
       </div>
 
       <Container className="py-7 min-[621px]:py-9">
+        <section
+          aria-label="Aktivitas usaha di EOHub"
+          className="mb-7 grid grid-cols-2 gap-y-4 border-b border-line pb-5 min-[901px]:grid-cols-4 min-[901px]:divide-x min-[901px]:divide-line"
+        >
+          <div className="px-3 first:pl-0">
+            <p className="text-[17px] font-semibold tracking-[-.02em] text-navy">
+              {joinedYear}
+            </p>
+            <p className="mt-1 text-[9px] text-muted">Bergabung di EOHub</p>
+          </div>
+          <div className="px-3">
+            <p className="text-[17px] font-semibold tracking-[-.02em] text-navy">
+              {profile.activePackageCount}
+            </p>
+            <p className="mt-1 text-[9px] text-muted">Paket aktif</p>
+          </div>
+          <div className="px-3">
+            <p className="text-[17px] font-semibold tracking-[-.02em] text-navy">
+              {profile.acceptedOrderCount}
+            </p>
+            <p
+              className="mt-1 text-[9px] text-muted"
+              title="Jumlah pesanan yang diterima vendor; bukan jumlah transaksi selesai."
+            >
+              Pesanan diterima
+            </p>
+          </div>
+          <div className="px-3">
+            <p className="flex items-center gap-1 text-[14px] font-semibold tracking-[-.02em] text-navy">
+              <Star size={14} className="shrink-0 text-[#f0b429]" aria-hidden="true" />
+              Belum ada
+            </p>
+            <p className="mt-1 text-[9px] text-muted">Rata-rata rating paket</p>
+          </div>
+        </section>
+
+        {(phoneHref || websiteHref || businessLocation) && (
+          <section
+            aria-labelledby="vendor-contact-heading"
+            className="mb-8 rounded-[12px] border border-line bg-white p-5"
+          >
+            <h2
+              id="vendor-contact-heading"
+              className="text-[14px] font-semibold text-navy"
+            >
+              Informasi vendor
+            </h2>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-[11px]">
+              {phoneHref && (
+                <a
+                  href={phoneHref}
+                  className="inline-flex items-center gap-2 text-muted transition-colors hover:text-electric"
+                >
+                  <Phone size={14} className="text-electric" aria-hidden="true" />
+                  {profile.businessPhone}
+                </a>
+              )}
+              {businessLocation && (
+                <span className="inline-flex items-start gap-2 text-muted">
+                  <Building2 size={14} className="mt-0.5 shrink-0 text-electric" aria-hidden="true" />
+                  {businessLocation}
+                </span>
+              )}
+              {websiteHref && (
+                <a
+                  href={websiteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-muted transition-colors hover:text-electric"
+                >
+                  <Globe2 size={14} className="text-electric" aria-hidden="true" />
+                  Situs web
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
         {profile.description && (
-          <section id="tentang" className="mb-8 max-w-3xl scroll-mt-24">
+          <section className="mb-8 max-w-3xl">
             <h2 className="text-[15px] font-semibold text-navy">Tentang {profile.businessName}</h2>
             <p className="mt-2 whitespace-pre-line text-[12px] leading-7 text-muted">
               {profile.description}
@@ -128,79 +246,11 @@ export default function PublicVendorProfilePage({
           </section>
         )}
 
-        {portfolio.length > 0 && (
-          <section id="portofolio" className="mb-9 scroll-mt-24">
-            <div className="mb-4 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-electric">Pilihan karya</p>
-                <h2 className="mt-1 text-[18px] font-semibold tracking-[-.02em] text-navy">Portofolio</h2>
-              </div>
-              <span className="text-[10px] text-muted">{portfolio.length} foto</span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 min-[621px]:grid-cols-3 min-[901px]:grid-cols-4">
-              {portfolio.map((image, index) => (
-                <div key={image} className="relative aspect-[4/3] overflow-hidden rounded-md bg-[#e6e9ee]">
-                  <Image
-                    src={image}
-                    alt={`${profile.businessName} - portofolio ${index + 1}`}
-                    fill
-                    sizes="(max-width: 620px) 50vw, (max-width: 900px) 33vw, 25vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section id="paket" className="scroll-mt-24">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-electric">Layanan tersedia</p>
-              <h2 className="mt-1 text-[18px] font-semibold tracking-[-.02em] text-navy">
-                Paket dari {profile.businessName}
-              </h2>
-            </div>
-            <span className="text-[10px] text-muted">{profile.packages.length} paket</span>
-          </div>
-          <div className="grid gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
-            {profile.packages.map((item) => (
-              <article key={item.id} className="overflow-hidden rounded-md border border-line bg-white transition-colors hover:border-[#9daabd]">
-                <Link
-                  href={`/packages/${encodeURIComponent(item.id)}`}
-                  className="group block"
-                  aria-label={`Lihat paket ${item.name}`}
-                >
-                  <div className="relative aspect-[16/10] bg-[#e6e9ee]">
-                    <Image
-                      src={item.thumbnailUrl || item.supportingImageUrls[0] || FALLBACK_IMAGE}
-                      alt={item.name}
-                      fill
-                      sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute left-3 top-3 bg-white px-2.5 py-1 text-[9px] font-medium text-navy">
-                      {item.category}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="line-clamp-1 text-[13px] font-semibold text-navy">{item.name}</h3>
-                    <p className="mt-1 line-clamp-2 min-h-9 text-[10px] leading-5 text-muted">
-                      {item.description || "Lihat detail layanan dan isi paket."}
-                    </p>
-                    <div className="mt-3 flex items-end justify-between gap-3 border-t border-line pt-3">
-                      <div>
-                        <p className="text-[9px] text-muted">Mulai dari</p>
-                        <p className="mt-0.5 text-[13px] font-semibold text-navy">{formatPrice(item.price)}</p>
-                      </div>
-                      <span className="text-[9px] text-muted">Hingga {item.capacity.toLocaleString("id-ID")} tamu</span>
-                    </div>
-                  </div>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
+        <VendorProfileCatalogTabs
+          businessName={profile.businessName}
+          packages={profile.packages}
+          portfolio={portfolio}
+        />
       </Container>
     </main>
   );

@@ -10,14 +10,20 @@ import {
   selectInputClass,
 } from '../constants';
 import { VENDOR_SERVICE_OPTIONS } from '@/types/vendor-services';
+import { LocationFields } from './LocationFields';
+import { useRef } from 'react';
 
 export interface BusinessStepValues {
   businessCategory: string;
   customCategory: string;
   includedServices: string[];
   businessName: string;
-  country: string;
-  city: string;
+  provinceCode: string;
+  province: string;
+  regencyCode: string;
+  regency: string;
+  districtCode: string;
+  district: string;
   postalCode: string;
   businessAddress: string;
   website: string;
@@ -41,6 +47,11 @@ export function BusinessStep({
   onNext,
   showVendorServices,
 }: BusinessStepProps) {
+  const selectedServicesRef = useRef<string[]>(values.includedServices);
+  const automaticallySelectedRef = useRef<string | null>(null);
+  const manuallySelectedRef = useRef<Set<string>>(new Set());
+  const manuallyDeselectedRef = useRef<Set<string>>(new Set());
+
   return (
     <div className="space-y-4">
       <div>
@@ -57,7 +68,30 @@ export function BusinessStep({
           value={values.businessCategory}
           onChange={(e) => {
             const next = e.target.value;
+            let nextServices = [...selectedServicesRef.current];
+
+            if (automaticallySelectedRef.current) {
+              const previousAutomatic = automaticallySelectedRef.current;
+              if (!manuallySelectedRef.current.has(previousAutomatic)) {
+                nextServices = nextServices.filter((service) => service !== previousAutomatic);
+              }
+            }
+
+            if (
+              showVendorServices &&
+              VENDOR_SERVICE_OPTIONS.includes(next as (typeof VENDOR_SERVICE_OPTIONS)[number])
+            ) {
+              if (!manuallyDeselectedRef.current.has(next) && !nextServices.includes(next)) {
+                nextServices.push(next);
+              }
+              automaticallySelectedRef.current = next;
+            } else {
+              automaticallySelectedRef.current = null;
+            }
+
+            selectedServicesRef.current = nextServices;
             onChange('businessCategory', next);
+            onChange('includedServices', nextServices);
             if (next !== 'Lainnya') {
               onChange('customCategory', '');
             }
@@ -92,9 +126,22 @@ export function BusinessStep({
                   type="checkbox"
                   checked={values.includedServices.includes(service)}
                   onChange={(event) => {
-                    const next = event.target.checked
-                      ? [...values.includedServices, service]
-                      : values.includedServices.filter((item) => item !== service);
+                    const checked = event.target.checked;
+                    const next = checked
+                      ? [...selectedServicesRef.current, service].filter(
+                          (item, index, items) => items.indexOf(item) === index,
+                        )
+                      : selectedServicesRef.current.filter((item) => item !== service);
+
+                    if (checked) {
+                      manuallySelectedRef.current.add(service);
+                      manuallyDeselectedRef.current.delete(service);
+                    } else {
+                      manuallyDeselectedRef.current.add(service);
+                      manuallySelectedRef.current.delete(service);
+                    }
+
+                    selectedServicesRef.current = next;
                     onChange('includedServices', next);
                   }}
                   className="mt-0.5 size-3.5 shrink-0 accent-electric"
@@ -152,39 +199,7 @@ export function BusinessStep({
         )}
       </AuthField>
 
-      <div className="grid gap-[10px] lg:grid-cols-2">
-        <AuthField label="Negara *" htmlFor="register-country">
-          <AuthSelect
-            id="register-country"
-            name="country"
-            value={values.country}
-            onChange={(e) => onChange('country', e.target.value)}
-            className={selectInputClass()}
-          >
-            <option value="Indonesia">Indonesia</option>
-            <option value="Singapura">Singapura</option>
-            <option value="Malaysia">Malaysia</option>
-          </AuthSelect>
-        </AuthField>
-
-        <AuthField label="Daerah / Kota *" htmlFor="register-city">
-          <AuthInput
-            id="register-city"
-            type="text"
-            name="city"
-            required
-            autoComplete="address-level2"
-            value={values.city}
-            onChange={(e) => onChange('city', e.target.value)}
-            placeholder="Contoh: Jakarta Selatan / Bandung"
-            aria-invalid={Boolean(fieldErrors.city)}
-            className={fieldInputClass(fieldErrors.city)}
-          />
-          {fieldErrors.city && (
-            <p className="text-[11px] font-medium text-red-600">{fieldErrors.city}</p>
-          )}
-        </AuthField>
-      </div>
+      <LocationFields values={values} fieldErrors={fieldErrors} onChange={onChange} />
 
       <div className="grid gap-[10px] lg:grid-cols-2">
         <AuthField label="Kode Pos" htmlFor="register-postal-code">
@@ -193,6 +208,7 @@ export function BusinessStep({
             type="text"
             name="postalCode"
             inputMode="numeric"
+            pattern="[0-9]*"
             maxLength={10}
             autoComplete="postal-code"
             value={values.postalCode}

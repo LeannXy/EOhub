@@ -70,6 +70,7 @@ model User {
   businessProfile BusinessProfile?
   packageOrders   PackageOrder[]
   packageOrderMessages PackageOrderMessage[]
+  adminAuditLogs  AdminAuditLog[] @relation("AdminAuditActor")
 
   @@map("users")
 }
@@ -84,9 +85,19 @@ model BusinessProfile {
   businessPhone         String?            @map("business_phone")
   country               String             @default("Indonesia")
   city                  String?
+  provinceCode          String?            @map("province_code")
+  province              String?
+  regencyCode           String?            @map("regency_code")
+  regency               String?
+  districtCode          String?            @map("district_code")
+  district              String?
   postalCode            String?            @map("postal_code")
   businessAddress       String?            @map("business_address")
   website               String?
+  instagramUrl          String?            @map("instagram_url")
+  facebookUrl           String?            @map("facebook_url")
+  tiktokUrl             String?            @map("tiktok_url")
+  youtubeUrl            String?            @map("youtube_url")
   priceRange            String?            @map("price_range")
   referralSource        String?            @map("referral_source")
   referralDetail        String?            @map("referral_detail")
@@ -108,6 +119,8 @@ model BusinessProfile {
   receivedPackageOrders PackageOrder[]
 
   @@index([verificationStatus])
+  @@index([referralSource])
+  @@index([provinceCode, regencyCode, districtCode])
   @@map("business_profiles")
 }
 
@@ -188,4 +201,22 @@ model PackageOrderMessage {
 
   @@index([orderId, createdAt])
   @@map("package_order_messages")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  reason      String?
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor User? @relation("AdminAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt, id])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("admin_audit_logs")
 }

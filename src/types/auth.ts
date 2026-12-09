@@ -88,9 +88,19 @@ export interface BusinessProfileSummary {
   businessPhone: string | null;
   country: string;
   city: string | null;
+  provinceCode: string | null;
+  province: string | null;
+  regencyCode: string | null;
+  regency: string | null;
+  districtCode: string | null;
+  district: string | null;
   postalCode: string | null;
   businessAddress: string | null;
   website: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  tiktokUrl: string | null;
+  youtubeUrl: string | null;
   priceRange: string | null;
   referralSource: string | null;
   referralDetail: string | null;
@@ -113,9 +123,19 @@ export interface UpdateProfileInput {
     includedServices?: string[];
     businessPhone?: string | null;
     city?: string | null;
+    provinceCode?: string | null;
+    province?: string | null;
+    regencyCode?: string | null;
+    regency?: string | null;
+    districtCode?: string | null;
+    district?: string | null;
     postalCode?: string | null;
     businessAddress?: string | null;
     website?: string | null;
+    instagramUrl?: string | null;
+    facebookUrl?: string | null;
+    tiktokUrl?: string | null;
+    youtubeUrl?: string | null;
   };
 }
 
@@ -164,6 +184,12 @@ export interface BusinessProfileInput {
   businessPhone?: string;
   country: string;
   city: string;
+  provinceCode: string;
+  province: string;
+  regencyCode: string;
+  regency: string;
+  districtCode?: string;
+  district?: string;
   postalCode?: string;
   businessAddress?: string;
   website?: string;

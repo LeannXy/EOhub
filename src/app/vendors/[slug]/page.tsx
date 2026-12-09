@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MapPin, ShieldCheck, Star } from "lucide-react";
-import { catalogPackages } from "@/components/pages/packages/catalog-data";
+import {
+  catalogPackages,
+  getPublishedVerifiedReviews,
+} from "@/components/pages/packages/catalog-data";
 import PublicVendorProfilePage from "@/components/pages/vendors/public-vendor-profile";
 import SiteLayout from "@/components/site/site-layout";
 import { Container } from "@/components/site/ui";
@@ -27,18 +30,43 @@ async function VendorRoute({ params }: { params: Promise<{ slug: string }> }) {
     );
   }
 
+  const publishedReviews = getPublishedVerifiedReviews(item);
+  const averageRating =
+    publishedReviews.length > 0
+      ? publishedReviews.reduce((total, review) => total + review.rating, 0) /
+        publishedReviews.length
+      : 0;
+
   return (
     <SiteLayout activeHref="/vendors">
       <main className="bg-canvas">
         <Container className="py-6 min-[621px]:py-10">
-          <nav className="mb-5 text-[10px] text-muted"><Link href="/vendors" className="hover:text-electric">Direktori Vendor</Link><span> / </span><span className="font-semibold text-navy">{item.vendor}</span></nav>
+          <nav className="mb-5 text-[10px] text-muted"><Link href="/vendors" className="hover:text-electric">Direktori Vendor &amp; Partner</Link><span> / </span><span className="font-semibold text-navy">{item.vendor}</span></nav>
           <div className="grid gap-6 min-[901px]:grid-cols-[1.45fr_.55fr]">
             <div>
               <div className="relative h-[300px] overflow-hidden rounded-[18px] min-[621px]:h-[440px]"><Image src={item.images[0]} alt={item.vendor} fill priority sizes="70vw" className="object-cover" /></div>
               <section className="mt-6 rounded-[16px] border border-line bg-white p-5 min-[621px]:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">{item.category}</p>
                 <h1 className="mt-2 text-[28px] font-bold tracking-[-.04em] text-navy">{item.vendor}</h1>
-                <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted"><span className="flex items-center gap-1"><MapPin size={14} />{item.location}</span><span className="flex items-center gap-1"><Star size={14} fill="#F8BD45" className="text-gold" />{item.rating} · {item.reviewCount} ulasan</span></div>
+                <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted">
+                  <span className="flex items-center gap-1">
+                    <MapPin size={14} aria-hidden="true" />
+                    {item.location}
+                  </span>
+                  {publishedReviews.length > 0 ? (
+                    <span className="flex items-center gap-1">
+                      <Star
+                        size={14}
+                        fill="#F8BD45"
+                        className="text-gold"
+                        aria-hidden="true"
+                      />
+                      {averageRating.toFixed(1)} · {publishedReviews.length} ulasan
+                    </span>
+                  ) : (
+                    <span className="text-muted">Belum ada rating pembeli</span>
+                  )}
+                </div>
                 <p className="mt-5 text-[12px] leading-[1.8] text-muted">{item.vendorDescription} {item.description}</p>
               </section>
               <section className="mt-5 rounded-[16px] border border-line bg-white p-5">
