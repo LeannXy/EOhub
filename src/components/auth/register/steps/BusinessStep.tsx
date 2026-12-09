@@ -11,6 +11,7 @@ import {
 } from '../constants';
 import { VENDOR_SERVICE_OPTIONS } from '@/types/vendor-services';
 import { LocationFields } from './LocationFields';
+import { useRef } from 'react';
 
 export interface BusinessStepValues {
   businessCategory: string;
@@ -46,6 +47,11 @@ export function BusinessStep({
   onNext,
   showVendorServices,
 }: BusinessStepProps) {
+  const selectedServicesRef = useRef<string[]>(values.includedServices);
+  const automaticallySelectedRef = useRef<string | null>(null);
+  const manuallySelectedRef = useRef<Set<string>>(new Set());
+  const manuallyDeselectedRef = useRef<Set<string>>(new Set());
+
   return (
     <div className="space-y-4">
       <div>
@@ -62,12 +68,30 @@ export function BusinessStep({
           value={values.businessCategory}
           onChange={(e) => {
             const next = e.target.value;
-            onChange('businessCategory', next);
-            if (showVendorServices && VENDOR_SERVICE_OPTIONS.includes(next as (typeof VENDOR_SERVICE_OPTIONS)[number])) {
-              onChange('includedServices', values.includedServices.includes(next)
-                ? values.includedServices
-                : [...values.includedServices, next]);
+            let nextServices = [...selectedServicesRef.current];
+
+            if (automaticallySelectedRef.current) {
+              const previousAutomatic = automaticallySelectedRef.current;
+              if (!manuallySelectedRef.current.has(previousAutomatic)) {
+                nextServices = nextServices.filter((service) => service !== previousAutomatic);
+              }
             }
+
+            if (
+              showVendorServices &&
+              VENDOR_SERVICE_OPTIONS.includes(next as (typeof VENDOR_SERVICE_OPTIONS)[number])
+            ) {
+              if (!manuallyDeselectedRef.current.has(next) && !nextServices.includes(next)) {
+                nextServices.push(next);
+              }
+              automaticallySelectedRef.current = next;
+            } else {
+              automaticallySelectedRef.current = null;
+            }
+
+            selectedServicesRef.current = nextServices;
+            onChange('businessCategory', next);
+            onChange('includedServices', nextServices);
             if (next !== 'Lainnya') {
               onChange('customCategory', '');
             }
@@ -102,9 +126,22 @@ export function BusinessStep({
                   type="checkbox"
                   checked={values.includedServices.includes(service)}
                   onChange={(event) => {
-                    const next = event.target.checked
-                      ? [...values.includedServices, service]
-                      : values.includedServices.filter((item) => item !== service);
+                    const checked = event.target.checked;
+                    const next = checked
+                      ? [...selectedServicesRef.current, service].filter(
+                          (item, index, items) => items.indexOf(item) === index,
+                        )
+                      : selectedServicesRef.current.filter((item) => item !== service);
+
+                    if (checked) {
+                      manuallySelectedRef.current.add(service);
+                      manuallyDeselectedRef.current.delete(service);
+                    } else {
+                      manuallyDeselectedRef.current.add(service);
+                      manuallySelectedRef.current.delete(service);
+                    }
+
+                    selectedServicesRef.current = next;
                     onChange('includedServices', next);
                   }}
                   className="mt-0.5 size-3.5 shrink-0 accent-electric"

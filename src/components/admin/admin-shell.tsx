@@ -60,7 +60,7 @@ function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full w-64 flex-col bg-[#0e1b35] text-white shadow-2xl">
+    <aside className="flex h-dvh w-64 flex-col overflow-hidden bg-[#0e1b35] text-white shadow-2xl">
       <Link
         href="/admin/dashboard"
         onClick={onNavigate}
@@ -71,7 +71,7 @@ function Sidebar({
           Enterprise Suite
         </span>
       </Link>
-      <nav aria-label="Navigasi admin" className="flex-1 px-3 py-6">
+      <nav aria-label="Navigasi admin" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-6 [scrollbar-gutter:stable]">
         <ul className="space-y-1">
           {navigation.map(({ label, href, exact, icon: Icon, badge }) => {
             const active = href
@@ -119,7 +119,7 @@ function Sidebar({
         </ul>
       </nav>
 
-      <div className="mx-3 space-y-1 border-t border-white/10 pt-4">
+      <div className="mx-3 shrink-0 space-y-1 border-t border-white/10 pt-4 pb-3">
         <span className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#7885a2]">
           <Headset size={19} aria-hidden="true" />
           Bantuan
