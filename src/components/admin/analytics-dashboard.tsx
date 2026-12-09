@@ -12,7 +12,10 @@ import {
   type ClientStatus,
 } from "./customer-data";
 import { initialVendors } from "./vendor-data";
-import { catalogPackages } from "@/components/pages/packages/catalog-data";
+import {
+  catalogPackages,
+  getPublishedVerifiedReviews,
+} from "@/components/pages/packages/catalog-data";
 
 type ChartItem = {
   label: string;
@@ -39,17 +42,12 @@ const packageCategories = countItems(
 const packageLocations = countItems(
   catalogPackages.map((packageItem) => packageItem.location),
 );
-const reviewCount = catalogPackages.reduce(
-  (total, packageItem) => total + packageItem.reviewCount,
-  0,
-);
+const publishedReviews = catalogPackages.flatMap(getPublishedVerifiedReviews);
+const reviewCount = publishedReviews.length;
 const averageRating =
   reviewCount > 0
-    ? catalogPackages.reduce(
-        (total, packageItem) =>
-          total + packageItem.rating * packageItem.reviewCount,
-        0,
-      ) / reviewCount
+    ? publishedReviews.reduce((total, review) => total + review.rating, 0) /
+      reviewCount
     : null;
 
 const customerStatusData = customerStatuses.map((status) => ({
@@ -130,7 +128,7 @@ export default function AnalyticsDashboard() {
           icon={Star}
           label="Rating rata-rata"
           value={averageRating === null ? "—" : averageRating.toFixed(1)}
-          detail={`${reviewCount} ulasan pada paket katalog`}
+          detail={`${reviewCount} ulasan pembelian terverifikasi`}
         />
       </div>
 

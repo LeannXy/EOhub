@@ -23,6 +23,10 @@ export const dashboardSections = {
     title: "Favorit",
     description: "Vendor dan paket yang Anda simpan untuk dipertimbangkan.",
   },
+  ulasan: {
+    title: "Rating & Ulasan",
+    description: "Lihat paket yang pernah dipesan dan ulasan yang Anda simpan.",
+  },
   rencana: {
     title: "Rencana Tersimpan",
     description: "Lanjutkan konsep acara yang belum diselesaikan.",
