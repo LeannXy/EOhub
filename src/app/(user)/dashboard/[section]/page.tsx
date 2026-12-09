@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import PersonalDashboard from "@/components/user/personal-dashboard";
+import ClientEventsDashboard from "@/components/user/client-events-dashboard";
+import ClientDashboardShell from "@/components/user/client-dashboard-shell";
+import DashboardSection from "@/components/user/dashboard-section";
+import EventPlannerWizard from "@/components/shared/event-planner-wizard";
 import {
   dashboardSections,
   type DashboardSectionId,
@@ -37,10 +40,15 @@ async function UserSectionLoader({
   const user = await requireRolePage(["USER"]);
 
   return (
-    <PersonalDashboard
-      activeSection={section as DashboardSectionId}
-      user={user}
-    />
+    <ClientDashboardShell displayName={user.username}>
+      {section === "acara-saya" ? (
+        <ClientEventsDashboard />
+      ) : section === "planner" ? (
+        <EventPlannerWizard embedded />
+      ) : (
+        <DashboardSection section={section as DashboardSectionId} user={user} />
+      )}
+    </ClientDashboardShell>
   );
 }
 

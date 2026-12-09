@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   Globe2,
+  Heart,
   Link2,
   LockKeyhole,
   Mail,
@@ -196,6 +197,24 @@ export default function DashboardSection({
   return (
     <div>
       <SectionHeader section={section} query={query} setQuery={setQuery} />
+
+      {section === "favorit" && (
+        <section className="mt-6 flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-line bg-white px-5 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-canvas text-muted">
+            <Heart size={20} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-[14px] font-semibold">Belum ada favorit</h2>
+          <p className="mt-2 max-w-[280px] text-[10px] leading-relaxed text-muted">
+            Vendor dan paket yang Anda simpan akan muncul di sini.
+          </p>
+          <Link
+            href="/vendors"
+            className="mt-4 inline-flex h-9 items-center rounded-md bg-navy px-4 text-[10px] font-semibold text-white"
+          >
+            Jelajahi vendor
+          </Link>
+        </section>
+      )}
 
       {section === "profil" && (
         <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[260px_1fr]">
