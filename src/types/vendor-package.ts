@@ -49,8 +49,14 @@ export interface PublicVendorProfile {
   customCategory: string | null;
   city: string | null;
   country: string;
-  website: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  tiktokUrl: string | null;
+  youtubeUrl: string | null;
   description: string | null;
   verifiedAt: string | null;
+  joinedAt: string;
+  activePackageCount: number;
+  acceptedOrderCount: number;
   packages: PublicVendorPackage[];
 }

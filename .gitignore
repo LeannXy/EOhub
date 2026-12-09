@@ -40,12 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-<<<<<<< Updated upstream
 
 # local progress notes
 progress.md
 progress_step.md
 
 /src/generated/prisma
-=======
->>>>>>> Stashed changes

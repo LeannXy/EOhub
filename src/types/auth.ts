@@ -91,6 +91,10 @@ export interface BusinessProfileSummary {
   postalCode: string | null;
   businessAddress: string | null;
   website: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  tiktokUrl: string | null;
+  youtubeUrl: string | null;
   priceRange: string | null;
   referralSource: string | null;
   referralDetail: string | null;
@@ -116,6 +120,10 @@ export interface UpdateProfileInput {
     postalCode?: string | null;
     businessAddress?: string | null;
     website?: string | null;
+    instagramUrl?: string | null;
+    facebookUrl?: string | null;
+    tiktokUrl?: string | null;
+    youtubeUrl?: string | null;
   };
 }
 

@@ -42,6 +42,22 @@ export function isValidWebsiteUrl(value: string): boolean {
   }
 }
 
+function isValidSocialUrl(value: string, allowedHosts: readonly string[]): boolean {
+  try {
+    const url = new URL(normalizeWebsiteUrl(value));
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !url.username &&
+      !url.password &&
+      allowedHosts.some(
+        (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function isValidEmail(value: string): boolean {
   return EMAIL_REGEX.test(value);
 }
@@ -409,6 +425,23 @@ export function validateUpdateProfileInput(
         fieldErrors.website = 'Format URL situs tidak valid.';
       } else {
         bpUpdate.website = site ? normalizeWebsiteUrl(site) : null;
+      }
+    }
+
+    const socialFields = [
+      ['instagramUrl', 'Instagram', ['instagram.com']],
+      ['facebookUrl', 'Facebook', ['facebook.com', 'fb.com']],
+      ['tiktokUrl', 'TikTok', ['tiktok.com']],
+      ['youtubeUrl', 'YouTube', ['youtube.com', 'youtu.be']],
+    ] as const;
+
+    for (const [field, label, allowedHosts] of socialFields) {
+      if (typeof bp[field] !== 'string') continue;
+      const value = bp[field].trim();
+      if (value && !isValidSocialUrl(value, allowedHosts)) {
+        fieldErrors[field] = `Masukkan tautan ${label} yang valid.`;
+      } else {
+        bpUpdate[field] = value ? normalizeWebsiteUrl(value) : null;
       }
     }
 
