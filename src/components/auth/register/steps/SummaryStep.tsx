@@ -120,7 +120,8 @@ export function SummaryStep({
             <span className="text-muted">Nama Bisnis:</span> {business.businessName}
           </p>
           <p>
-            <span className="text-muted">Daerah / Kota:</span> {business.city}, {business.country}
+            <span className="text-muted">Daerah usaha:</span>{' '}
+            {[business.district, business.regency, business.province].filter(Boolean).join(', ')}
             {business.postalCode ? ` (${business.postalCode})` : ''}
           </p>
           <p>

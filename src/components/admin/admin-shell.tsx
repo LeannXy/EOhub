@@ -9,14 +9,19 @@ import {
   Bell,
   CalendarDays,
   CircleHelp,
-  Headset,
+  Clock3,
   LayoutDashboard,
   Menu,
+  PackageCheck,
   Search,
   Settings,
+  ShieldCheck,
+  ShoppingBag,
   Store,
   UsersRound,
+  WalletCards,
   X,
+  Headset,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,16 +30,23 @@ const navigation: {
   href?: string;
   exact?: boolean;
   icon: LucideIcon;
+  badge?: string;
 }[] = [
-  { label: "Dashboard", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
-  { label: "Customers", href: "/admin/customers", icon: UsersRound },
+  { label: "Overview", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
+  { label: "Verifikasi Vendor", href: "/admin/verifications", icon: ShieldCheck },
+  { label: "Orders & Disputes", href: "/admin/transactions", icon: ShoppingBag },
+  { label: "Vendors & Partners", href: "/admin/vendors", icon: Store },
+  { label: "Catalog", href: "/admin/vendors", icon: PackageCheck, badge: "Vendor" },
+  { label: "Users", href: "/admin/customers", icon: UsersRound },
   {
     label: "Events",
     href: "/admin/events/gala-dinner-2024/package-builder",
     icon: CalendarDays,
   },
-  { label: "Vendor & Partner", href: "/admin/vendors", icon: Store },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { label: "Escrow & Payout", href: undefined, icon: WalletCards, badge: "Segera" },
+  { label: "Audit Log", href: "/admin/super/audit-logs", icon: Clock3 },
+  { label: "Pengaturan Sistem", href: undefined, icon: Settings, badge: "Segera" },
 ];
 
 function Sidebar({
@@ -58,7 +70,7 @@ function Sidebar({
       </Link>
       <nav aria-label="Navigasi admin" className="flex-1 px-3 py-6">
         <ul className="space-y-1">
-          {navigation.map(({ label, href, exact, icon: Icon }) => {
+          {navigation.map(({ label, href, exact, icon: Icon, badge }) => {
             const active = href
               ? exact
                 ? pathname === href
@@ -79,6 +91,11 @@ function Sidebar({
                   >
                     <Icon size={19} aria-hidden="true" />
                     {label}
+                    {badge && (
+                      <span className="ml-auto rounded-full bg-[#dbe1ff] px-2 py-0.5 text-[10px] font-medium text-[#003ea7]">
+                        {badge}
+                      </span>
+                    )}
                   </Link>
                 ) : (
                   <span
