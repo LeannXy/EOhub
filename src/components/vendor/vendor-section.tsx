@@ -1162,7 +1162,11 @@ export default function VendorSection({
 
       {activeSection === "pelanggan" && (
         <div className="mt-6">
-          {ordersLoading
+          {user?.businessProfile?.verificationStatus !== "VERIFIED" ? (
+            <div role="alert" className="rounded-xl border border-[#f0d59a] bg-[#fff8e8] p-5 text-[10px] leading-relaxed text-[#805a0b]">
+              Percakapan dan pesan pelanggan dinonaktifkan selama akun vendor masih menunggu verifikasi.
+            </div>
+          ) : ordersLoading
             ? <p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat daftar client…</p>
             : <Suspense fallback={<p className="rounded-xl border border-line bg-white p-5 text-[10px] text-muted">Memuat percakapan…</p>}><VendorOrderInbox orders={packageOrders.filter((order) => matches(order.customerName, order.eventName, order.packageName))} /></Suspense>}
         </div>

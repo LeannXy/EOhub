@@ -133,6 +133,7 @@ export default function PartnerWorkspace({
   const [orgSaving, setOrgSaving] = useState(false);
   const [orgError, setOrgError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const isPendingVerification = account?.businessProfile?.verificationStatus === "PENDING";
   const [orgContact, setOrgContact] = useState({
     email: account?.email ?? "",
     phone: account?.businessProfile?.businessPhone ?? account?.phone ?? "",
@@ -670,10 +671,16 @@ export default function PartnerWorkspace({
                   <p className="max-w-[320px] rounded-[10px] rounded-tl-none bg-canvas p-3 text-[9px] leading-relaxed">{selectedConversation === "maya" ? "Halo, apakah palet sage dan putih masih dapat disiapkan untuk tanggal acara kami?" : "Kami mengirimkan kebutuhan untuk gathering tahunan. Mohon kabari jika ada yang perlu dilengkapi."}</p>
                   {sentMessages.map((message, index) => <p key={`${index}-${message}`} className="ml-auto max-w-[320px] rounded-[10px] rounded-tr-none bg-navy p-3 text-[9px] leading-relaxed text-white">{message}</p>)}
                 </div>
-                <form onSubmit={(event) => { event.preventDefault(); if (!messageDraft.trim()) return; setSentMessages((current) => [...current, messageDraft.trim()]); setMessageDraft(""); notify("Pesan ditambahkan pada simulasi lokal."); }} className="flex gap-2">
-                  <input value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} aria-label="Tulis pesan" placeholder="Tulis pesan..." className="h-10 min-w-0 flex-1 rounded-[9px] border border-line px-3 text-[9px] outline-none focus:border-electric" />
-                  <button type="submit" className="grid size-10 place-items-center rounded-[9px] bg-navy text-white" aria-label="Kirim pesan"><Send size={14} /></button>
-                </form>
+                {isPendingVerification ? (
+                  <div role="alert" className="rounded-[9px] border border-[#f0d59a] bg-[#fff8e8] px-4 py-3 text-[9px] leading-relaxed text-[#805a0b]">
+                    Percakapan dinonaktifkan saat akun masih berstatus menunggu verifikasi.
+                  </div>
+                ) : (
+                  <form onSubmit={(event) => { event.preventDefault(); if (!messageDraft.trim()) return; setSentMessages((current) => [...current, messageDraft.trim()]); setMessageDraft(""); notify("Pesan ditambahkan pada simulasi lokal."); }} className="flex gap-2">
+                    <input value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} aria-label="Tulis pesan" placeholder="Tulis pesan..." className="h-10 min-w-0 flex-1 rounded-[9px] border border-line px-3 text-[9px] outline-none focus:border-electric" />
+                    <button type="submit" className="grid size-10 place-items-center rounded-[9px] bg-navy text-white" aria-label="Kirim pesan"><Send size={14} /></button>
+                  </form>
+                )}
               </div>
             </div>
           ) : (
