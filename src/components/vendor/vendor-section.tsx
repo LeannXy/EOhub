@@ -18,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type CSSProperties } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { BUSINESS_CATEGORIES } from "@/components/auth/register/constants";
 import VendorPackageManager from "@/components/vendor/vendor-package-manager";
@@ -109,6 +109,26 @@ const vendorPayouts = [
 function getDateKey(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
+
+const vendorCalendarTokens = {
+  "--pd-canvas": "#F4F3EF",
+  "--pd-surface": "#FFFFFF",
+  "--pd-line": "#E7E5E0",
+  "--pd-ink": "#111111",
+  "--pd-text": "#111111",
+  "--pd-text-2": "#52525B",
+  "--pd-text-3": "#6B6B75",
+  "--pd-st-confirmed-bg": "#E7EEFB",
+  "--pd-st-confirmed-text": "#244A8F",
+  "--pd-st-pending-bg": "#FFF4DD",
+  "--pd-st-pending-text": "#8A5A00",
+  "--pd-st-paid-bg": "#E7F5EC",
+  "--pd-st-paid-text": "#1F6B3A",
+  "--pd-st-rejected-bg": "#FCE9E7",
+  "--pd-st-rejected-text": "#9B2C22",
+  "--pd-st-neutral-bg": "#EEEDE8",
+  "--pd-st-neutral-text": "#55555C",
+} as CSSProperties;
 
 const statusClass: Record<string, string> = {
   Menunggu: "bg-[#fff4df] text-[#9a6500]",
@@ -413,18 +433,34 @@ export default function VendorSection({
     !searchText || values.join(" ").toLowerCase().includes(searchText);
   const calendarYear = calendarDate.getFullYear();
   const calendarMonthIndex = calendarDate.getMonth();
-  const calendarMonthLabel = calendarDate.toLocaleDateString("id-ID", {
+  const calendarMonthLabel = new Intl.DateTimeFormat("id-ID", {
     month: "long",
+  }).format(calendarDate);
+  const calendarYearLabel = new Intl.DateTimeFormat("id-ID", {
     year: "numeric",
-  });
+  }).format(calendarDate);
   const calendarDayCount = new Date(calendarYear, calendarMonthIndex + 1, 0).getDate();
   const calendarStartOffset =
     (new Date(calendarYear, calendarMonthIndex, 1).getDay() + 6) % 7;
-  const calendarCells: (number | null)[] = [
-    ...Array.from({ length: calendarStartOffset }, () => null),
-    ...Array.from({ length: calendarDayCount }, (_, index) => index + 1),
-  ];
+  const calendarCellCount = Math.ceil((calendarStartOffset + calendarDayCount) / 7) * 7;
+  const calendarCells = Array.from(
+    { length: calendarCellCount },
+    (_, index) =>
+      new Date(calendarYear, calendarMonthIndex, index - calendarStartOffset + 1),
+  );
   const selectedDateKey = getDateKey(calendarYear, calendarMonthIndex, selectedDay);
+  const selectedDate = new Date(calendarYear, calendarMonthIndex, selectedDay);
+  const selectedDateLabel = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(selectedDate);
+  const today = new Date();
+  const todayDateKey = getDateKey(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
   const selectedEvents = packageOrders.filter((order) =>
     order.status === "ACCEPTED" && order.eventDate === selectedDateKey,
   );
@@ -541,7 +577,7 @@ export default function VendorSection({
           </p>
         )}
         <h1 className={activeSection === "ringkasan"
-          ? "mt-1 text-[28px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[621px]:text-[32px]"
+          ? "mt-1 text-[32px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[901px]:text-[48px]"
           : "mt-1 text-[28px] font-bold tracking-[-.04em] text-navy"}
         >
           {activeSection === "ringkasan"
@@ -559,25 +595,25 @@ export default function VendorSection({
                       : activeSection === "ulasan"
                         ? "Ulasan"
                         : "Profil & Pengaturan"}
-        </h1>
-        {activeSection === "ringkasan" && (
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-[#45464d] min-[621px]:text-[14px]">
-            Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
-          </p>
+          </h1>
+          {activeSection === "ringkasan" && (
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#45464d] min-[621px]:text-[18px]">
+              Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
+            </p>
+          )}
+        </div>
+        {activeSection !== "ringkasan" && (
+          <label className="relative block min-[621px]:w-55">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label={`Cari ${activeSection}`}
+              placeholder="Cari..."
+              className="h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"
+            />
+          </label>
         )}
-      </div>
-      {activeSection !== "ringkasan" && (
-        <label className="relative block min-[621px]:w-55">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={`Cari ${activeSection}`}
-            placeholder="Cari..."
-            className="h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"
-          />
-        </label>
-      )}
     </div>
   );
 
@@ -750,94 +786,243 @@ export default function VendorSection({
       )}
 
       {activeSection === "kalender" && (
-        <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[1fr_280px]">
-          <article className="rounded-xl border border-line bg-white p-4 min-[621px]:p-5">
-            <div className="flex items-center justify-between">
-              <button type="button" onClick={() => moveCalendarMonth(-1)} className="grid size-9 place-items-center rounded-lg border border-line" aria-label="Bulan sebelumnya"><ArrowLeft size={14} /></button>
-              <h2 className="text-[13px] font-bold capitalize">{calendarMonthLabel}</h2>
-              <button type="button" onClick={() => moveCalendarMonth(1)} className="grid size-9 place-items-center rounded-lg border border-line" aria-label="Bulan berikutnya"><ArrowRight size={14} /></button>
-            </div>
-            <div className="mt-5 grid grid-cols-7 gap-1 text-center">
-              {["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map((day) => <span key={day} className="py-2 text-[8px] font-bold text-muted">{day}</span>)}
-              {calendarCells.map((day, index) => {
-                if (day === null) return <span key={`empty-${index}`} aria-hidden="true" />;
-                const dateKey = getDateKey(calendarYear, calendarMonthIndex, day);
-                const events = packageOrders.filter((order) => order.status === "ACCEPTED" && order.eventDate === dateKey);
-                const blocked = blockedDates.includes(dateKey);
-                const selected = selectedDay === day;
-                return (
+        <section
+          style={vendorCalendarTokens}
+          className="mt-6 overflow-hidden rounded-[24px] border border-[var(--pd-line)] bg-[var(--pd-surface)]"
+        >
+          <div className="grid min-[900px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            <div className="p-4 min-[640px]:p-6">
+              <header className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="whitespace-nowrap text-[20px] font-semibold leading-tight text-[var(--pd-ink)] min-[640px]:text-[24px]">
+                  <span className="capitalize">{calendarMonthLabel}</span>{" "}
+                  <span className="font-medium text-[var(--pd-text-3)]">{calendarYearLabel}</span>
+                </h2>
+                <div className="flex shrink-0 items-center gap-2">
                   <button
-                    key={day}
                     type="button"
-                    aria-label={`${day} ${calendarMonthLabel}${events.length > 1 ? ", bentrok jadwal" : ""}${blocked ? ", tidak tersedia" : ""}`}
-                    aria-pressed={selected}
-                    onClick={() => setSelectedDay(day)}
-                    className={`relative aspect-square min-h-10 rounded-lg text-[9px] ${
-                      selected
-                        ? "bg-navy text-white"
-                        : blocked
-                          ? "bg-[#fff0f0] text-[#b54b4b]"
-                          : events.length
-                            ? "bg-[#edf3ff] text-electric"
-                            : "hover:bg-canvas"
-                    }`}
+                    onClick={() => {
+                      setCalendarDate(new Date(today.getFullYear(), today.getMonth(), 1));
+                      setSelectedDay(today.getDate());
+                    }}
+                    className="h-9 rounded-full border border-[var(--pd-line)] px-3 text-[11px] font-semibold text-[var(--pd-text-2)] transition-colors hover:bg-[var(--pd-canvas)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]"
                   >
-                    {day}
-                    {(events.length > 0 || blocked) && (
-                      <span className={`absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full ${
-                        events.length > 1 ? "bg-[#b54b4b]" : blocked ? "bg-[#b54b4b]" : "bg-electric"
-                      }`} />
-                    )}
+                    Hari ini
                   </button>
-                );
-              })}
-            </div>
-            <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-4 text-[8px] text-muted">
-              <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-electric" /> Ada acara</span>
-              <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#b54b4b]" /> Bentrok / tidak tersedia</span>
-            </div>
-          </article>
-          <aside className="grid content-start gap-3">
-            <article className="rounded-xl border border-line bg-white p-4">
-              <p className="text-[8px] uppercase tracking-[.12em] text-muted">Jadwal tanggal</p>
-              <h2 className="mt-2 text-[18px] font-bold">{selectedDay} {calendarMonthLabel}</h2>
-              {selectedEvents.length > 1 && (
-                <p role="status" className="mt-3 rounded-lg bg-[#fff0f0] px-3 py-2 text-[8px] font-bold text-[#b54b4b]">
-                  Bentrok: ada {selectedEvents.length} acara pada tanggal ini.
-                </p>
-              )}
-              {selectedEvents.length ? (
-                <div className="mt-3 grid gap-2">
-                  {selectedEvents.map((event) => (
-                    <div key={event.id} className="rounded-lg bg-canvas p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[10px] font-bold">{event.eventName}</p>
-                        <Status value={orderStatusLabel(event.status)} />
-                      </div>
-                      <p className="mt-1 text-[8px] text-muted">{event.customerName} · {event.packageName}</p>
-                      <p className="mt-1 text-[8px] text-muted">{event.location} · {event.guestCount} tamu</p>
-                      <div className="mt-3 border-t border-line pt-3">
-                        <p className="text-[8px] font-bold uppercase tracking-[.1em] text-muted">Kegiatan & layanan</p>
-                        <ul className="mt-2 grid gap-1.5 text-[8px] text-navy">
-                          <li>• Persiapan layanan {event.packageName}</li>
-                          <li>• Pelaksanaan {event.eventType}: {event.eventName}</li>
-                          <li>• Koordinasi vendor di lokasi acara</li>
-                        </ul>
-                      </div>
-                      <Link href={`/vendor/dashboard/pelanggan?orderId=${encodeURIComponent(event.id)}`} className="mt-3 inline-flex text-[8px] font-semibold text-electric">Buka percakapan client</Link>
-                    </div>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => moveCalendarMonth(-1)}
+                    className="grid size-9 place-items-center rounded-full border border-[var(--pd-line)] text-[var(--pd-text-2)] transition-colors hover:bg-[var(--pd-canvas)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]"
+                    aria-label="Bulan sebelumnya"
+                  >
+                    <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveCalendarMonth(1)}
+                    className="grid size-9 place-items-center rounded-full border border-[var(--pd-line)] text-[var(--pd-text-2)] transition-colors hover:bg-[var(--pd-canvas)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]"
+                    aria-label="Bulan berikutnya"
+                  >
+                    <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
                 </div>
-              ) : (
-                <p className="mt-3 text-[9px] text-muted">
-                  {selectedDateBlocked ? "Tanggal ini ditandai tidak tersedia." : "Belum ada pesanan yang diterima pada tanggal ini."}
-                </p>
-              )}
-            </article>
-            <button type="button" onClick={toggleSelectedAvailability} className={`h-10 rounded-[9px] border bg-white text-[9px] font-semibold ${selectedDateBlocked ? "border-[#cfe6d3] text-[#397247]" : "border-line"}`}>
-              {selectedDateBlocked ? "Aktifkan ketersediaan" : "Tandai tidak tersedia"}
-            </button>
-          </aside>
+              </header>
+              <div className="mt-6 grid grid-cols-7 gap-1 text-center min-[640px]:gap-1.5">
+                {Array.from({ length: 7 }, (_, index) => {
+                  const date = new Date(2026, 0, 5 + index);
+                  const weekday = new Intl.DateTimeFormat("id-ID", {
+                    weekday: "short",
+                  }).format(date);
+                  return (
+                    <span
+                      key={weekday}
+                      className="rounded-full bg-[var(--pd-canvas)] py-2 text-[14px] font-semibold text-[var(--pd-text-2)]"
+                    >
+                      {weekday.replace(/\.$/, "")}
+                    </span>
+                  );
+                })}
+                {calendarCells.map((date) => {
+                  const dateKey = getDateKey(
+                    date.getFullYear(),
+                    date.getMonth(),
+                    date.getDate(),
+                  );
+                  const events = packageOrders.filter(
+                    (order) => order.status === "ACCEPTED" && order.eventDate === dateKey,
+                  );
+                  const blocked = blockedDates.includes(dateKey);
+                  const selected = dateKey === selectedDateKey;
+                  const currentMonth = date.getMonth() === calendarMonthIndex;
+                  const isToday = dateKey === todayDateKey;
+                  const dateLabel = new Intl.DateTimeFormat("id-ID", {
+                    dateStyle: "full",
+                  }).format(date);
+                  const dotColor = selected
+                    ? "bg-[var(--pd-surface)]"
+                    : events.length
+                      ? "bg-[var(--pd-ink)]"
+                      : "bg-[var(--pd-st-rejected-text)]";
+                  const dateTone = selected
+                    ? "border-transparent bg-[var(--pd-ink)] !text-[var(--pd-surface)]"
+                    : blocked
+                      ? "border-transparent bg-[var(--pd-st-rejected-bg)] text-[var(--pd-st-rejected-text)] hover:bg-[var(--pd-st-rejected-bg)]"
+                      : `bg-[var(--pd-canvas)] ${currentMonth ? "" : "!text-[var(--pd-text-3)] opacity-50"} ${isToday ? "border-[var(--pd-ink)]" : "border-transparent"} hover:bg-[var(--pd-line)]`;
+                  return (
+                    <button
+                      key={dateKey}
+                      type="button"
+                      aria-label={`${dateLabel}, ${events.length} acara${events.length > 1 ? ", bentrok jadwal" : ""}${blocked ? ", tidak tersedia" : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (!currentMonth) {
+                          setCalendarDate(new Date(date.getFullYear(), date.getMonth(), 1));
+                        }
+                        setSelectedDay(date.getDate());
+                      }}
+                      className={`relative grid min-h-[36px] place-items-center rounded-[16px] border text-[14px] font-medium text-[var(--pd-text)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)] min-[640px]:min-h-[44px] ${dateTone}`}
+                    >
+                      {events.length > 0 || blocked ? (
+                        <span
+                          className={`absolute top-1.5 size-1 rounded-full ${dotColor}`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      {date.getDate()}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--pd-line)] pt-4 text-[12px] text-[var(--pd-text-2)]">
+                <span className="flex items-center gap-2">
+                  <i className="size-2 rounded-full bg-[var(--pd-ink)]" aria-hidden="true" />
+                  Ada acara
+                </span>
+                <span className="flex items-center gap-2">
+                  <i className="size-2 rounded-full bg-[var(--pd-st-rejected-text)]" aria-hidden="true" />
+                  Bentrok / tidak tersedia
+                </span>
+              </div>
+            </div>
+            <aside className="grid content-start gap-4 border-t border-[var(--pd-line)] p-4 min-[640px]:p-6 min-[900px]:max-h-[560px] min-[900px]:overflow-y-auto min-[900px]:border-l min-[900px]:border-t-0">
+              <article className="grid content-start gap-3">
+                <div>
+                  <p className="text-[12px] font-medium uppercase tracking-[.12em] text-[var(--pd-text-3)]">
+                    Jadwal tanggal
+                  </p>
+                  <h2 className="mt-1 text-[18px] font-semibold text-[var(--pd-ink)]">
+                    {selectedDateLabel}
+                  </h2>
+                  {selectedDateKey === todayDateKey && (
+                    <span className="mt-2 inline-flex rounded-full bg-[var(--pd-canvas)] px-3 py-1 text-[11px] font-medium text-[var(--pd-text-2)]">
+                      Hari ini
+                    </span>
+                  )}
+                </div>
+                {selectedEvents.length > 1 && (
+                  <p
+                    role="status"
+                    className="rounded-xl bg-[var(--pd-st-rejected-bg)] px-3 py-2 text-[12px] font-medium text-[var(--pd-st-rejected-text)]"
+                  >
+                    Bentrok: ada {selectedEvents.length} acara pada tanggal ini.
+                  </p>
+                )}
+                {selectedEvents.length ? (
+                  <div className="grid gap-3">
+                    {selectedEvents.map((event) => {
+                      const eventDate = new Date(`${event.eventDate}T12:00:00`);
+                      const eventDay = new Intl.DateTimeFormat("id-ID", {
+                        day: "numeric",
+                      }).format(eventDate);
+                      const eventWeekday = new Intl.DateTimeFormat("id-ID", {
+                        weekday: "short",
+                      }).format(eventDate).replace(/\.$/, "");
+                      const statusTone = event.status === "ACCEPTED"
+                        ? "bg-[var(--pd-st-confirmed-bg)] text-[var(--pd-st-confirmed-text)]"
+                        : event.status === "PENDING"
+                          ? "bg-[var(--pd-st-pending-bg)] text-[var(--pd-st-pending-text)]"
+                          : event.status === "REJECTED"
+                            ? "bg-[var(--pd-st-rejected-bg)] text-[var(--pd-st-rejected-text)]"
+                            : "bg-[var(--pd-st-neutral-bg)] text-[var(--pd-st-neutral-text)]";
+                      return (
+                        <article
+                          key={event.id}
+                          className={`grid grid-cols-[42px_minmax(0,1fr)] gap-3 rounded-[20px] border p-4 ${
+                            event.eventDate === selectedDateKey
+                              ? "border-[var(--pd-ink)]"
+                              : "border-[var(--pd-line)]"
+                          }`}
+                        >
+                          <div className="border-r border-[var(--pd-line)] pr-2 text-center">
+                            <p className="text-[20px] font-semibold leading-tight text-[var(--pd-ink)]">
+                              {eventDay}
+                            </p>
+                            <p className="mt-1 text-[12px] font-medium uppercase text-[var(--pd-text-3)]">
+                              {eventWeekday}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-[16px] font-semibold leading-snug text-[var(--pd-ink)]">
+                              {event.eventName}
+                            </h3>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <span className={`inline-flex h-6 items-center rounded-full px-3 text-[12px] font-medium ${statusTone}`}>
+                                {orderStatusLabel(event.status)}
+                              </span>
+                              <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-[var(--pd-canvas)] px-3 py-1 text-[12px] text-[var(--pd-text-2)]">
+                                <CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />
+                                {formatEventDate(event.eventDate)}
+                              </span>
+                              <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-[var(--pd-canvas)] px-3 py-1 text-[12px] text-[var(--pd-text-2)]">
+                                <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+                                {event.location}
+                              </span>
+                            </div>
+                            <p className="mt-2 text-[12px] text-[var(--pd-text-2)]">
+                              {event.customerName} · {event.packageName}
+                            </p>
+                            <p className="mt-1 text-[12px] text-[var(--pd-text-2)]">
+                              {event.guestCount} tamu
+                            </p>
+                            <div className="mt-3 border-t border-[var(--pd-line)] pt-3">
+                              <p className="text-[12px] font-semibold uppercase tracking-[.1em] text-[var(--pd-text-3)]">
+                                Kegiatan & layanan
+                              </p>
+                              <ul className="mt-2 grid gap-1.5 text-[12px] text-[var(--pd-text)]">
+                                <li>• Persiapan layanan {event.packageName}</li>
+                                <li>• Pelaksanaan {event.eventType}: {event.eventName}</li>
+                                <li>• Koordinasi vendor di lokasi acara</li>
+                              </ul>
+                            </div>
+                            <Link
+                              href={`/vendor/dashboard/pelanggan?orderId=${encodeURIComponent(event.id)}`}
+                              className="mt-3 inline-flex rounded-sm text-[12px] font-semibold text-[var(--pd-ink)] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)]"
+                            >
+                              Buka percakapan client
+                            </Link>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[12px] text-[var(--pd-text-2)]">
+                    {selectedDateBlocked ? "Tanggal ini ditandai tidak tersedia." : "Belum ada pesanan yang diterima pada tanggal ini."}
+                  </p>
+                )}
+              </article>
+              <button
+                type="button"
+                onClick={toggleSelectedAvailability}
+                className={`min-h-10 rounded-full border px-4 text-[12px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-ink)] ${
+                  selectedDateBlocked
+                    ? "border-[var(--pd-st-paid-text)] bg-[var(--pd-st-paid-bg)] text-[var(--pd-st-paid-text)]"
+                    : "border-[var(--pd-line)] bg-[var(--pd-surface)] text-[var(--pd-ink)] hover:bg-[var(--pd-canvas)]"
+                }`}
+              >
+                {selectedDateBlocked ? "Aktifkan ketersediaan" : "Tandai tidak tersedia"}
+              </button>
+            </aside>
+          </div>
         </section>
       )}
 

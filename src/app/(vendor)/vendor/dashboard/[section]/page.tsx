@@ -20,6 +20,9 @@ export async function generateMetadata({
   const { section } = await params;
   if (!(section in vendorSections)) return { title: "Dashboard Vendor - EOHub" };
   const meta = vendorSections[section as VendorSectionId];
+  if (section === "kalender") {
+    return { title: "EOHub", description: meta.description };
+  }
   return { title: `${meta.title} - EOHub`, description: meta.description };
 }
 
