@@ -9,15 +9,17 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   CheckCircle2,
-  ChevronRight,
   CircleDollarSign,
+  Eye,
   FileText,
   MapPin,
+  MessageSquare,
   PackageCheck,
   Plus,
   Search,
   Send,
   ShieldCheck,
+  Star,
   WalletCards,
   X,
 } from "lucide-react";
@@ -42,6 +44,16 @@ type ActiveSection = "overview" | PartnerSectionId;
 
 const formatMoney = (amount: number) =>
   `Rp${amount.toLocaleString("id-ID")}`;
+
+function isInCurrentMonth(date: string, currentDate: Date) {
+  const [, month, year] = date.split(" ");
+  const monthIndex = [
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+  ].indexOf(month);
+
+  return monthIndex === currentDate.getMonth() && Number(year) === currentDate.getFullYear();
+}
 
 const badgeClass: Record<string, string> = {
   "Baru Masuk": "bg-[#edf3ff] text-electric",
@@ -203,6 +215,19 @@ export default function PartnerWorkspace({
   const activeRequests = requests.filter((request) =>
     ["Diterima", "Aktif"].includes(request.status),
   );
+  const newRequests = requests.filter((request) => request.status === "Baru Masuk");
+  const currentDate = new Date();
+  const todayValue = [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, "0"),
+    String(currentDate.getDate()).padStart(2, "0"),
+  ].join("-");
+  const upcomingRequests = activeRequests.filter((request) => request.dateValue >= todayValue);
+  const monthlyReceivedAmount = transactions
+    .filter((transaction) =>
+      transaction.status === "Diterima" && isInCurrentMonth(transaction.date, currentDate),
+    )
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
   const baseSearch = search.trim().toLowerCase();
   const requestResults = useMemo(() => {
     return requests
@@ -346,14 +371,20 @@ export default function PartnerWorkspace({
   }
 
   const header = activeSection === "overview" ? (
-    <header className="flex flex-col justify-between gap-4 min-[621px]:flex-row min-[621px]:items-end">
+    <header className="flex flex-col justify-between gap-4 min-[621px]:flex-row min-[621px]:items-start">
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-[.14em] text-electric">Mitra EOHub · Data demo</p>
-        <h1 className="mt-1 text-[28px] font-bold tracking-[-.04em]">Selamat datang, Sarah</h1>
-        <p className="mt-1 text-[10px] text-muted">Svara Event Atelier · Ringkasan aktivitas Partner Anda.</p>
+        <h1 className="text-[28px] font-bold tracking-[-.04em] min-[901px]:text-[42px]">Dashboard</h1>
+        <p className="mt-1 text-[11px] text-muted">
+          Welcome back, {account?.businessProfile?.businessName ?? "Vendor Partner"}. Here is your operational overview.
+        </p>
       </div>
-      <Link href="/partner/dashboard/permintaan" className="flex h-10 items-center justify-center gap-2 rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white">
-        Lihat permintaan <ArrowRight size={14} />
+      <Link
+        href="/partner/dashboard/komunikasi"
+        className="relative hidden size-11 shrink-0 place-items-center rounded-full bg-white text-navy shadow-[0_1px_4px_rgba(16,29,55,.08)] min-[621px]:grid"
+        aria-label="Pesan dan notifikasi"
+      >
+        <Bell size={17} />
+        <span className="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-gold" />
       </Link>
     </header>
   ) : (
@@ -371,71 +402,152 @@ export default function PartnerWorkspace({
       {header}
 
       {activeSection === "overview" && (
-        <section className="mt-6">
-          <div className="grid gap-3 min-[621px]:grid-cols-2 min-[1100px]:grid-cols-4">
+        <section className="mt-7 space-y-6">
+          <div className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2.1fr]">
             {[
-              ["Permintaan baru", `${requests.filter((request) => request.status === "Baru Masuk").length}`, "Perlu ditinjau", PackageCheck],
-              ["Pesanan aktif", `${activeRequests.length}`, "Diterima atau berjalan", BriefcaseBusiness],
-              ["Acara mendatang", `${activeRequests.length}`, "Terhubung ke pesanan aktif", CalendarDays],
-              ["Pembayaran menunggu", formatMoney(pendingAmount), "DP atau pelunasan", CircleDollarSign],
-            ].map(([label, value, note, Icon]) => (
-              <article key={label as string} className="rounded-[12px] border border-line bg-white p-4">
-                <div className="flex items-center justify-between"><p className="text-[8px] font-bold uppercase tracking-[.08em] text-muted">{label as string}</p><Icon size={16} className="text-muted" /></div>
-                <p className="mt-4 text-[20px] font-bold">{value as string}</p>
-                <p className="mt-1 text-[8px] text-muted">{note as string}</p>
+              {
+                label: "New Requests",
+                value: String(newRequests.length),
+                note: "Need your attention",
+                Icon: PackageCheck,
+              },
+              {
+                label: "Confirmed Events",
+                value: String(activeRequests.length),
+                note: "Accepted bookings",
+                Icon: BriefcaseBusiness,
+              },
+              {
+                label: "Upcoming Events",
+                value: String(upcomingRequests.length),
+                note: "Scheduled ahead",
+                Icon: CalendarDays,
+              },
+              {
+                label: "Revenue This Month",
+                value: formatMoney(monthlyReceivedAmount),
+                note: "Payments received this month",
+                Icon: CircleDollarSign,
+              },
+            ].map(({ label, value, note, Icon }) => (
+              <article key={label} className="min-w-0 rounded-[14px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(16,29,55,.04)] min-[621px]:p-5">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#edf3ff] text-electric">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <p className="text-[10px] font-semibold leading-tight text-muted min-[1100px]:text-[13px]">{label}</p>
+                </div>
+                <p className="mt-4 truncate text-[22px] font-bold tracking-[-.03em] min-[621px]:text-[24px] min-[1100px]:text-[30px]">{value}</p>
+                <p className="mt-1 text-[9px] text-muted min-[1100px]:text-[11px]">{note}</p>
               </article>
             ))}
           </div>
 
-          <div className="mt-5 grid gap-5 min-[1000px]:grid-cols-[1fr_290px]">
-            <section className="overflow-hidden rounded-[12px] border border-line bg-white">
-              <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <div><h2 className="text-[13px] font-bold">Permintaan terbaru</h2><p className="mt-1 text-[8px] text-muted">Permintaan yang belum dan baru ditangani</p></div>
-                <Link href="/partner/dashboard/permintaan" className="text-[9px] font-semibold text-electric">Lihat semua</Link>
+          <article className="flex min-h-[90px] flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,29,55,.04)]">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-[#fff4df] text-[#a86b00]">
+                <Star size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[11px] font-semibold">Vendor Rating</h2>
+                <p className="mt-1 text-[9px] text-muted">Belum ada ulasan</p>
               </div>
-              <div className="divide-y divide-line">
-                {requests.slice(0, 3).map((request) => (
-                  <button key={request.id} type="button" onClick={() => setSelectedRequest(request)} className="grid w-full gap-2 px-5 py-4 text-left hover:bg-canvas min-[621px]:grid-cols-[1fr_1fr_auto] min-[621px]:items-center">
-                    <span><strong className="block text-[10px]">{request.customer}</strong><small className="mt-1 block text-[8px] text-muted">{request.id} · {request.event}</small></span>
-                    <span className="text-[9px] text-muted">{request.eventDate} · {request.location.split(",")[0]}</span>
-                    <span className="flex items-center justify-between gap-2"><Badge value={request.status} /><ChevronRight size={14} className="text-muted" /></span>
-                  </button>
+            </div>
+            <div className="flex items-center gap-3">
+              <p className="text-[22px] font-bold">— <span className="text-[12px] font-medium text-muted">/ 5.0</span></p>
+              <div className="flex gap-0.5 text-[#ffb52e]" aria-label="Belum ada rating">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <Star key={index} size={17} aria-hidden="true" />
                 ))}
               </div>
-            </section>
+            </div>
+          </article>
 
-            <aside className="grid content-start gap-4">
-              <article className="rounded-[12px] bg-navy p-5 text-white">
-                <p className="text-[8px] uppercase tracking-[.12em] text-[#b8c5dd]">Dana diterima · data demo</p>
-                <p className="mt-3 text-[22px] font-bold">{formatMoney(receivedAmount)}</p>
-                <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[9px]"><span>Menunggu pembayaran</span><strong className="text-gold">{formatMoney(pendingAmount)}</strong></div>
-                <Link href="/partner/dashboard/keuangan" className="mt-4 inline-flex items-center gap-1 text-[9px] font-semibold text-white">Buka keuangan <ArrowRight size={12} /></Link>
-              </article>
-              <article className="rounded-[12px] border border-line bg-white p-4">
-                <div className="flex items-center justify-between"><h2 className="text-[12px] font-bold">Jadwal berikutnya</h2><Link href="/partner/dashboard/pelaksanaan" className="text-[8px] font-semibold text-electric">Semua</Link></div>
-                {activeRequests.slice(0, 2).map((request) => (
-                  <div key={request.id} className="mt-3 flex gap-3 border-t border-line pt-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-[#edf3ff] text-electric"><CalendarDays size={15} /></span>
-                    <div><p className="text-[9px] font-semibold">{request.event}</p><p className="mt-1 text-[8px] text-muted">{request.eventDate} · {request.location.split(",")[0]}</p></div>
+          <section>
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[17px] font-bold tracking-[-.03em] min-[621px]:text-[20px]">Action Required: New Requests</h2>
+              </div>
+              <Link href="/partner/dashboard/permintaan" className="shrink-0 text-[10px] font-semibold text-electric hover:underline">
+                View All <ArrowRight size={13} className="ml-1 inline" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid gap-4">
+              {newRequests.map((request) => (
+                <article key={request.id} className="grid gap-5 rounded-[14px] border border-line border-l-[3px] border-l-electric bg-white p-4 shadow-[0_1px_2px_rgba(16,29,55,.04)] min-[760px]:grid-cols-[minmax(0,1fr)_230px] min-[760px]:items-center min-[760px]:p-5">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#e8eaed] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.06em] text-[#555b64]">New Lead</span>
+                      <span className="text-[9px] text-muted">Received {request.received}</span>
+                    </div>
+                    <h3 className="mt-3 text-[18px] font-bold tracking-[-.03em]">{request.service || request.event}</h3>
+                    <p className="mt-1 text-[10px] text-muted">{request.customer} · {request.event} · {request.id}</p>
+                    <div className="mt-4 grid gap-3 text-[10px] min-[500px]:grid-cols-2">
+                      <p className="flex items-start gap-2">
+                        <MapPin size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+                        <span><span className="block text-muted">Location</span><strong className="mt-0.5 block font-semibold">{request.location}</strong></span>
+                      </p>
+                      <p className="flex items-start gap-2">
+                        <CalendarDays size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+                        <span><span className="block text-muted">Date</span><strong className="mt-0.5 block font-semibold">{request.eventDate}</strong></span>
+                      </p>
+                    </div>
+                    <div className="mt-4 rounded-[9px] bg-[#f5f7fa] p-3">
+                      <p className="text-[9px] font-semibold">Requirement</p>
+                      <p className="mt-1 text-[9px] leading-relaxed text-muted">{request.requirements}</p>
+                    </div>
                   </div>
-                ))}
-              </article>
-            </aside>
-          </div>
-
-          <section className="mt-5 rounded-[12px] border border-line bg-white">
-            <div className="border-b border-line px-5 py-4"><h2 className="text-[13px] font-bold">Tahapan permintaan</h2><p className="mt-1 text-[8px] text-muted">Alur kerja mengikuti proses Partner EOHub</p></div>
-            <div className="grid gap-4 p-5 min-[621px]:grid-cols-4">
-              {[
-                ["01", "Tinjau detail", "Periksa kebutuhan, acara, dan vendor terkait."],
-                ["02", "Terima atau tolak", "Jika menolak, sertakan alasan untuk User."],
-                ["03", "Tetapkan tenggat", "Saat menerima, tentukan tenggat pelunasan."],
-                ["04", "Pantau penyelesaian", "Pantau DP, pelunasan, lalu selesaikan acara."],
-              ].map(([num, title, description]) => (
-                <div key={num} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-canvas text-[8px] font-bold text-electric">{num}</span><div><h3 className="text-[9px] font-bold">{title}</h3><p className="mt-1 text-[8px] leading-relaxed text-muted">{description}</p></div></div>
+                  <div className="grid grid-cols-2 gap-2 min-[760px]:grid-cols-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRequest(request)}
+                      className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-[9px] bg-navy text-[10px] font-semibold text-white hover:bg-[#10244b] min-[760px]:col-span-1 min-[760px]:bg-electric min-[760px]:hover:bg-[#0648b4]"
+                    >
+                      <Eye size={14} aria-hidden="true" />
+                      <span className="min-[760px]:hidden">Lihat Detail</span>
+                      <span className="hidden min-[760px]:inline">Lihat Permintaan</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRequest(request);
+                        openRequestAction("reject");
+                      }}
+                      className="h-10 rounded-[9px] border border-line text-[10px] font-semibold text-muted hover:bg-canvas"
+                    >
+                      Decline
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRequest(request);
+                        openRequestAction("accept");
+                      }}
+                      className="h-10 rounded-[9px] bg-electric text-[10px] font-semibold text-white hover:bg-[#0648b4]"
+                    >
+                      Accept
+                    </button>
+                    <Link href="/partner/dashboard/paket" className="flex h-9 items-center justify-center rounded-[9px] bg-[#e8eaed] text-[9px] font-semibold text-navy hover:bg-[#dfe2e6]">
+                      Kirim Penawaran
+                    </Link>
+                    <Link href="/partner/dashboard/komunikasi" className="flex h-9 items-center justify-center gap-1 rounded-[9px] border border-line text-[9px] font-semibold text-navy hover:bg-canvas">
+                      <MessageSquare size={12} aria-hidden="true" /> Tanya
+                    </Link>
+                  </div>
+                </article>
               ))}
+              {newRequests.length === 0 && (
+                <div className="rounded-[14px] border border-dashed border-line bg-white px-5 py-10 text-center">
+                  <CheckCircle2 size={22} className="mx-auto text-[#397247]" aria-hidden="true" />
+                  <p className="mt-3 text-[11px] font-semibold">Semua permintaan baru sudah ditinjau</p>
+                  <p className="mt-1 text-[9px] text-muted">Permintaan berikutnya akan muncul di sini.</p>
+                </div>
+              )}
             </div>
           </section>
+
         </section>
       )}
 
