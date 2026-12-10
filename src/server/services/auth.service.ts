@@ -125,6 +125,7 @@ export async function registerUser(input: RegisterInput): Promise<{
     role: input.role,
     isActive: true,
     passwordHash: await hashPassword(input.password),
+    corporateOrganizationName: input.corporateOrganizationName,
     businessProfile: input.businessProfile,
   });
 

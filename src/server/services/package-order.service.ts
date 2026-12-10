@@ -64,6 +64,7 @@ export async function createClientPackageOrder(userId: string, input: CreatePack
       id: true,
       name: true,
       price: true,
+      depositPercentage: true,
       capacity: true,
       businessProfileId: true,
     },
@@ -76,19 +77,57 @@ export async function createClientPackageOrder(userId: string, input: CreatePack
     throw new PackageOrderError(`Jumlah tamu melebihi kapasitas paket (${vendorPackage.capacity} orang).`);
   }
 
+  const inclusions = await prisma.partnerPackageInclusion.findMany({
+    where: {
+      vendorPackageId: vendorPackage.id,
+      vendorProfileId: vendorPackage.businessProfileId,
+      status: 'ACTIVE',
+      collaboration: { is: { status: 'ACTIVE' } },
+      partnerPackage: { is: { isActive: true } },
+    },
+    include: {
+      partnerPackage: { select: { capacity: true } },
+      partnerProfile: { select: { businessName: true } },
+    },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  const exceedingPartnerCapacity = inclusions.find(({ partnerPackage }) => input.guestCount > partnerPackage.capacity);
+  if (exceedingPartnerCapacity) {
+    throw new PackageOrderError(`Jumlah tamu melebihi kapasitas paket partner ${exceedingPartnerCapacity.partnerPackageName} (${exceedingPartnerCapacity.partnerPackage.capacity} orang).`);
+  }
+
+  const vendorDeposit = Math.round(vendorPackage.price * vendorPackage.depositPercentage / 100);
+  const partnerLines = inclusions.map((inclusion) => ({
+    inclusionId: inclusion.id,
+    packageName: inclusion.partnerPackageName,
+    partnerBusinessName: inclusion.partnerProfile.businessName,
+    packagePrice: inclusion.partnerPackagePrice,
+    depositAmount: Math.round(inclusion.partnerPackagePrice * inclusion.partnerDepositPercentage / 100),
+    depositPercentage: inclusion.partnerDepositPercentage,
+  }));
+  const packagePrice = vendorPackage.price + partnerLines.reduce((sum, line) => sum + line.packagePrice, 0);
+  const depositAmount = vendorDeposit + partnerLines.reduce((sum, line) => sum + line.depositAmount, 0);
+  if (!Number.isSafeInteger(packagePrice) || packagePrice > 2_147_483_647 || !Number.isSafeInteger(depositAmount) || depositAmount > 2_147_483_647) {
+    throw new PackageOrderError('Total harga atau DP paket melebihi batas yang dapat diproses.');
+  }
+
   const order = await prisma.packageOrder.create({
     data: {
       userId,
       vendorProfileId: vendorPackage.businessProfileId,
       vendorPackageId: vendorPackage.id,
       packageName: vendorPackage.name,
-      packagePrice: vendorPackage.price,
+      vendorBasePrice: vendorPackage.price,
+      vendorDepositAmount: vendorDeposit,
+      packagePrice,
+      depositAmount,
       eventName: input.eventName,
       eventType: input.eventType,
       eventDate: input.eventDate,
       location: input.location,
       guestCount: input.guestCount,
       note: input.note,
+      partnerLines: { create: partnerLines },
     },
     include: { vendorProfile: { select: { businessName: true } } },
   });
@@ -129,6 +168,7 @@ export async function listVendorPackageOrders(vendorProfileId: string) {
       customerEmail: order.user.email,
       packageName: order.packageName,
       packagePrice: order.packagePrice,
+      depositAmount: order.depositAmount,
       eventName: order.eventName,
       eventType: order.eventType,
       eventDate: order.eventDate,

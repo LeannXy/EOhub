@@ -46,7 +46,7 @@ export function AuthField({
   children,
 }: {
   label: ReactNode;
-  hint?: string;
+  hint?: ReactNode;
   htmlFor?: string;
   children: ReactNode;
 }) {

@@ -8,6 +8,7 @@ import type { RegisterableRole } from '@/types/auth';
 const ROLE_PARAM_MAP: Record<string, RegisterableRole> = {
   client: 'USER',
   user: 'USER',
+  client_corporate: 'CLIENT_CORPORATE',
   partner: 'PARTNER',
   vendor: 'VENDOR',
 };

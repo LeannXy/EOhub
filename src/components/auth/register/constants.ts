@@ -1,11 +1,12 @@
-import { BadgeCheck, Building2, UserRound } from 'lucide-react';
+import { BadgeCheck, Building2, BriefcaseBusiness, UserRound } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { RegisterableRole } from '@/types/auth';
 
 export interface RoleCardOption {
   role: RegisterableRole;
   label: string;
   description: string;
-  Icon: typeof UserRound;
+  Icon: LucideIcon;
 }
 
 export const ROLE_CARDS: readonly RoleCardOption[] = [
@@ -14,6 +15,12 @@ export const ROLE_CARDS: readonly RoleCardOption[] = [
     label: 'Personal',
     description: 'Rencanakan wedding, ulang tahun, dan acara pribadi.',
     Icon: UserRound,
+  },
+  {
+    role: 'CLIENT_CORPORATE',
+    label: 'Client Korporat',
+    description: 'Kelola event perusahaan, kalender, anggaran, dan tim Anda.',
+    Icon: BriefcaseBusiness,
   },
   {
     role: 'PARTNER',

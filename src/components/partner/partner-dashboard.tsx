@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  Building2,
   CalendarCheck2,
   CalendarDays,
   ClipboardList,
@@ -20,7 +21,10 @@ import {
   ShoppingCart,
   Star,
   UserRound,
+  Users,
+  WalletCards,
   X,
+  Handshake,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -36,18 +40,25 @@ import { PartnerStateContext } from "./partner-state";
 
 const navigation = [
   { section: "overview", label: "Dashboard", href: "/partner/dashboard", icon: LayoutDashboard },
-  { section: "orders", label: "Order Requests", href: "/partner/dashboard/permintaan", icon: ShoppingCart },
-  { section: "quotes", label: "Quotation Requests", icon: FileText, disabled: true },
-  { section: "events", label: "Confirmed Events", href: "/partner/dashboard/pelaksanaan", icon: CalendarCheck2 },
-  { section: "calendar", label: "Calendar", icon: CalendarDays, disabled: true },
-  { section: "services", label: "Services & Packages", href: "/partner/dashboard/paket", icon: Package },
-  { section: "price-list", label: "Price List", icon: ClipboardList, disabled: true },
-  { section: "portfolio", label: "Portfolio", icon: FolderOpen, disabled: true },
-  { section: "payments", label: "Payments", href: "/partner/dashboard/keuangan", icon: CreditCard },
-  { section: "reviews", label: "Reviews", icon: Star, disabled: true },
-  { section: "documents", label: "Documents", icon: FileText, disabled: true },
-  { section: "messages", label: "Messages", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
+  { section: "permintaan", label: "Permintaan & Pesanan", href: "/partner/dashboard/permintaan", icon: PackageOpen },
+  { section: "paket", label: "Paket & Penawaran", href: "/partner/dashboard/paket", icon: CalendarCheck2 },
+  { section: "pelaksanaan", label: "Pelaksanaan Acara", href: "/partner/dashboard/pelaksanaan", icon: Users },
+  { section: "keuangan", label: "Keuangan", href: "/partner/dashboard/keuangan", icon: WalletCards },
+  { section: "komunikasi", label: "Pesan & Notifikasi", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
+  { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
+  { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
 ] as const;
+
+const routeTitles: Record<string, string> = {
+  "/partner/dashboard": "Dashboard Partner",
+  "/partner/dashboard/permintaan": "Permintaan & Pesanan",
+  "/partner/dashboard/paket": "Paket & Penawaran",
+  "/partner/dashboard/pelaksanaan": "Pelaksanaan Acara",
+  "/partner/dashboard/keuangan": "Keuangan",
+  "/partner/dashboard/komunikasi": "Pesan & Notifikasi",
+  "/partner/dashboard/organisasi": "Organisasi",
+  "/partner/dashboard/vendor": "Vendor",
+};
 
 export default function PartnerDashboard({
   children,
