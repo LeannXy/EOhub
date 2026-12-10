@@ -106,13 +106,13 @@ export default function VendorPartnerDashboard({
         href={href}
         onClick={() => setMoreOpen(false)}
         aria-current={active ? "page" : undefined}
-        className={`mx-2 flex min-h-12 items-center gap-3 rounded-lg px-4 text-sm transition-colors ${
+        className={`mx-2 flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] transition-colors min-[901px]:min-h-8 min-[901px]:gap-2 min-[901px]:px-2.5 min-[901px]:text-[11px] ${
           active
             ? "bg-[#346cef] font-semibold text-white"
             : "text-[#7883a3] hover:bg-white/10 hover:text-white"
         }`}
       >
-        <Icon size={20} aria-hidden="true" />
+        <Icon size={20} className="min-[901px]:size-4" aria-hidden="true" />
         {label}
       </Link>
     );
@@ -120,45 +120,45 @@ export default function VendorPartnerDashboard({
 
   return (
     <div className="min-h-screen bg-[#f7f9fb] font-eohub text-[#191c1e]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-80 flex-col overflow-hidden bg-[#0e1b35] text-white min-[901px]:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-hidden bg-[#0e1b35] text-white min-[901px]:flex">
         <Link
           href="/"
-          className="mx-[30px] mt-8 mb-8 flex shrink-0 items-center gap-4"
+          className="mx-5 mt-5 mb-5 flex shrink-0 items-center gap-2.5"
           aria-label="EOHub Executive, beranda"
         >
-          <span className="grid size-[60px] shrink-0 place-items-center rounded-full border-2 border-[#c5c6ce] bg-white text-base font-bold text-[#0e1b35]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-[#c5c6ce] bg-white text-xs font-bold text-[#0e1b35]">
             {initials}
           </span>
           <span className="leading-tight">
-            <strong className="block text-2xl font-bold">
+            <strong className="block text-lg font-bold">
               EOHub
               <br />
               Executive
             </strong>
-            <small className="mt-1 block text-sm text-[#7883a3]">Vendor Portal</small>
+            <small className="mt-1 block text-[11px] text-[#7883a3]">Vendor Portal</small>
           </span>
         </Link>
 
         <Link
           href="/vendor/dashboard/services-packages"
-          className="mx-[30px] flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0051d5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#346cef]"
+          className="mx-5 flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0051d5] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#346cef]"
         >
-          <Plus size={18} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" />
           New Service
         </Link>
 
         <nav
-          className="mt-6 min-h-0 flex-1 space-y-1 overflow-y-auto px-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-3 min-h-0 flex-1 space-y-0 overflow-y-auto px-0 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Vendor navigation"
         >
           {navigation.slice(0, 13).map(sidebarLink)}
         </nav>
 
-        <div className="shrink-0 space-y-1 border-t border-white/20 px-0 py-4">
+        <div className="shrink-0 space-y-1 border-t border-white/20 px-0 py-2">
           {sidebarLink(navigation[13])}
           <LogoutButton
             label="Log Out"
-            className="flex min-h-12 w-full items-center gap-3 rounded-lg px-4 text-sm text-[#7883a3] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
+            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-[11px] text-[#7883a3] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
           />
         </div>
       </aside>
@@ -185,8 +185,8 @@ export default function VendorPartnerDashboard({
         </div>
       </header>
 
-      <div className="pt-16 min-[901px]:ml-80 min-[901px]:pt-0">
-        <main className="mx-auto min-h-screen w-full max-w-[1360px] px-4 pb-28 pt-6 min-[901px]:px-10 min-[901px]:pb-10 min-[901px]:pt-10">
+      <div className="pt-16 min-[901px]:ml-60 min-[901px]:pt-0">
+        <main className="mx-auto min-h-screen w-full max-w-[1360px] px-4 pb-28 pt-6 min-[901px]:px-8 min-[901px]:pb-8 min-[901px]:pt-8">
           {isDashboard || isLegacySection ? (
             <VendorSection
               activeSection={activeSection as VendorSectionId}

@@ -889,15 +889,15 @@ export default function VendorSection({
 
   const pageHeader = (
     activeSection === "ringkasan" ? (
-      <header className="mb-8 flex items-end justify-between gap-5 min-[901px]:mb-12">
+      <header className="mb-8 flex items-end justify-between gap-5 min-[901px]:mb-9">
         <div>
-          <h1 className="text-[32px] font-bold leading-tight tracking-[-.02em] text-[#191c1e] min-[901px]:text-[48px]">
+          <h1 className="text-[32px] font-bold leading-tight tracking-[-.02em] text-[#191c1e] min-[901px]:text-[40px]">
             Dashboard
           </h1>
           <p className="mt-2 text-base leading-relaxed text-[#45464d] min-[901px]:hidden">
             Here&apos;s what&apos;s happening with your services.
           </p>
-          <p className="mt-2 hidden text-lg leading-relaxed text-[#45464d] min-[901px]:block">
+          <p className="mt-2 hidden text-base leading-relaxed text-[#45464d] min-[901px]:block">
             Welcome back, Vendor Partner. Here is your operational overview.
           </p>
         </div>
@@ -951,46 +951,46 @@ export default function VendorSection({
             </div>
           </div>
 
-          <div className="hidden gap-6 min-[901px]:grid min-[901px]:grid-cols-2 min-[1200px]:grid-cols-5">
+          <div className="hidden gap-5 min-[901px]:grid min-[901px]:grid-cols-2 min-[1200px]:grid-cols-5">
             {desktopOverviewStats.map(({ label, value, icon: Icon, wide }) => (
               <article
                 key={label}
-                className={`rounded-3xl border border-[#e6e8ea] bg-white p-6 shadow-sm ${
+                className={`rounded-2xl border border-[#e6e8ea] bg-white p-5 shadow-sm ${
                   wide ? "min-[901px]:col-span-2" : ""
                 }`}
               >
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#dbe1ff]/60 text-[#0051d5]">
-                    <Icon size={22} aria-hidden="true" />
+                <div className="mb-3 flex items-center gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dbe1ff]/60 text-[#0051d5]">
+                    <Icon size={18} aria-hidden="true" />
                   </span>
-                  <h2 className="text-sm font-semibold leading-tight text-[#45464d]">
+                  <h2 className="text-xs font-semibold leading-tight text-[#45464d]">
                     {label}
                   </h2>
                 </div>
-                <p className="break-words text-[32px] font-bold leading-tight text-[#191c1e]">
+                <p className="break-words text-[26px] font-bold leading-tight text-[#191c1e]">
                   {value}
                 </p>
               </article>
             ))}
           </div>
 
-          <article className="mt-6 hidden items-center justify-between gap-4 rounded-3xl border border-[#e6e8ea] bg-white px-6 py-5 shadow-sm min-[901px]:flex">
-            <div className="flex items-center gap-4">
-              <span className="grid size-12 place-items-center rounded-full bg-[#f8bd45]/20 text-[#ab7b00]">
-                <Star size={24} aria-hidden="true" />
+          <article className="mt-5 hidden items-center justify-between gap-3 rounded-2xl border border-[#e6e8ea] bg-white px-5 py-4 shadow-sm min-[901px]:flex">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-[#f8bd45]/20 text-[#ab7b00]">
+                <Star size={20} aria-hidden="true" />
               </span>
-              <h2 className="text-base font-semibold text-[#191c1e]">Vendor Rating</h2>
+              <h2 className="text-sm font-semibold text-[#191c1e]">Vendor Rating</h2>
             </div>
-            <div className="flex items-center gap-3" aria-busy={vendorReviewsLoading}>
-              <span className="text-[40px] font-bold leading-none text-[#191c1e]">
+            <div className="flex items-center gap-2.5" aria-busy={vendorReviewsLoading}>
+              <span className="text-[32px] font-bold leading-none text-[#191c1e]">
                 {vendorReviewSummary.averageRating?.toFixed(1) ?? "—"}
               </span>
-              <span className="text-base text-[#45464d]">/ 5.0</span>
-              <div className="ml-2 flex gap-1" aria-label="Vendor rating stars">
+              <span className="text-sm text-[#45464d]">/ 5.0</span>
+              <div className="ml-1.5 flex gap-1" aria-label="Vendor rating stars">
                 {Array.from({ length: 5 }, (_, index) => (
                   <Star
                     key={index}
-                    size={22}
+                    size={18}
                     className={
                       vendorReviewSummary.averageRating !== null &&
                       index < Math.round(vendorReviewSummary.averageRating)
@@ -1009,8 +1009,8 @@ export default function VendorSection({
             </p>
           )}
 
-          <div className="mb-4 mt-8 flex items-center justify-between gap-3 min-[901px]:mb-6 min-[901px]:mt-16">
-            <h2 className="hidden text-2xl font-bold tracking-[-.02em] text-[#191c1e] min-[901px]:block">
+          <div className="mb-4 mt-8 flex items-center justify-between gap-3 min-[901px]:mb-5 min-[901px]:mt-12">
+            <h2 className="hidden text-2xl font-bold tracking-[-.02em] text-[#191c1e] min-[901px]:text-xl min-[901px]:block">
               Action Required: New Requests
             </h2>
             <h2 className="text-2xl font-bold tracking-[-.02em] text-[#191c1e] min-[901px]:hidden">
