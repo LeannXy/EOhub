@@ -27,6 +27,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import { plusJakartaSans } from "@/components/site/fonts";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   initialPartnerRequests,
@@ -179,6 +180,10 @@ export default function PartnerDashboard({
           <UserRound size={17} aria-hidden="true" />
           Profile
         </Link>
+        <LogoutButton
+          label="Keluar akun"
+          className="flex h-10 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[10px] font-medium text-[#963f3f] transition-colors hover:bg-[#fff0f0] disabled:cursor-wait disabled:opacity-60"
+        />
       </div>
 
       <div className="mt-2 border-t border-white/15 pt-2">
