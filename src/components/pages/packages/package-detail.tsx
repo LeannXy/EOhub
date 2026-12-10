@@ -81,7 +81,7 @@ export default function PackageDetail({
     "all" | "highest" | "lowest" | "latest"
   >("all");
   const { user, authError } = useClientAccount();
-  const userId = user?.role === "USER" ? user.id : null;
+  const userId = user && (user.role === "USER" || user.role === "CLIENT_CORPORATE") ? user.id : null;
   const { favorites, storageError, toggle } = useSavedPackages(userId);
   const savedPackage: SavedPackage = {
     id: item.slug,

@@ -15,6 +15,7 @@ export interface CreateAuthUserInput {
   passwordHash: string;
   role: RegisterableRole;
   isActive: boolean;
+  corporateOrganizationName?: string;
   businessProfile?: BusinessProfileInput;
 }
 
@@ -196,6 +197,13 @@ class PrismaAuthRepository implements IAuthRepository {
                       }
                     : {}),
                 },
+              },
+            }
+          : {}),
+        ...(input.role === 'CLIENT_CORPORATE' && input.corporateOrganizationName
+          ? {
+              corporateOrganization: {
+                create: { name: input.corporateOrganizationName },
               },
             }
           : {}),

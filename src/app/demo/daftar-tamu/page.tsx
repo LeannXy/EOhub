@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PersonalDashboard from "@/components/user/personal-dashboard";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Pratinjau Daftar Tamu | EOHub",
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PersonalDashboard activeSection="tamu" />;
+  redirect("/dashboard");
 }
