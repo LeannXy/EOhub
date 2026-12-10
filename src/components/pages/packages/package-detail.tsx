@@ -75,6 +75,7 @@ export default function PackageDetail({
   item: CatalogPackage;
   relatedPackages?: CatalogPackage[];
 }) {
+  const providerName = "EOHub";
   const [activeImage, setActiveImage] = useState(0);
   const [reviewFilter, setReviewFilter] = useState<
     "all" | "highest" | "lowest" | "latest"
@@ -86,7 +87,7 @@ export default function PackageDetail({
     id: item.slug,
     name: item.name,
     category: item.category,
-    vendorName: item.vendor,
+    vendorName: providerName,
     price: item.price,
     imageUrl: item.images[0],
     href: `/packages/${encodeURIComponent(item.slug)}`,
@@ -255,37 +256,19 @@ export default function PackageDetail({
               </h2>
               <div className="mt-4 flex items-start gap-4">
                 <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-navy text-sm font-bold text-white">
-                  {item.vendorInitials}
+                  EO
                 </span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-[13px] font-semibold text-navy">
-                      {item.vendorUsername ? (
-                        <Link
-                          href={`/vendors/${encodeURIComponent(item.vendorUsername)}`}
-                          className="transition-colors hover:text-electric hover:underline"
-                        >
-                          {item.vendor}
-                        </Link>
-                      ) : (
-                        item.vendor
-                      )}
-                    </h3>
-                    <ShieldCheck
-                      size={15}
-                      className="text-electric"
-                      aria-label={item.vendorVerified ? "Vendor terverifikasi" : "Status demonstrasi"}
-                    />
-                  </div>
-                  {item.vendorDescription && (
-                    <p className="mt-1 text-[11px] leading-[1.7] text-muted">
-                      {item.vendorDescription}
-                    </p>
-                  )}
+                  <h3 className="text-[13px] font-semibold text-navy">
+                    {providerName}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-[1.7] text-muted">
+                    Paket dan koordinasi acara ditangani langsung oleh tim EOHub.
+                  </p>
                   <p className="mt-2 text-[10px] text-muted">
                     {item.vendorVerified
-                      ? "Vendor telah melalui proses verifikasi EOHub."
-                      : "Status verifikasi pada data ini hanya demonstrasi."}
+                      ? "Informasi paket telah dikonfirmasi oleh tim EOHub."
+                      : "Paket ini merupakan contoh untuk pratinjau tampilan."}
                   </p>
                 </div>
               </div>
@@ -425,7 +408,7 @@ export default function PackageDetail({
                           {review.vendorReply && (
                             <div className="mt-3 rounded-[9px] bg-canvas px-3 py-2.5">
                               <p className="text-[9px] font-semibold text-navy">
-                                Balasan vendor
+                                Balasan EOHub
                               </p>
                               <p className="mt-1 whitespace-pre-wrap text-[10px] leading-[1.65] text-muted">
                                 {review.vendorReply}
@@ -493,15 +476,15 @@ export default function PackageDetail({
               </p>
               <p className="mt-2 text-[10px] leading-relaxed text-muted">
                 {item.vendorVerified
-                  ? "Harga sesuai informasi paket dari vendor. Ketersediaan dan rincian akhir perlu dikonfirmasi sebelum pemesanan."
-                  : "Harga demonstrasi. Ketersediaan dan rincian harga dapat berubah setelah dikonfirmasi oleh penyedia."}
+                  ? "Harga sesuai informasi paket dari EOHub. Ketersediaan dan rincian akhir perlu dikonfirmasi sebelum pemesanan."
+                  : "Harga contoh untuk pratinjau. Hubungi tim EOHub untuk informasi paket yang tersedia."}
               </p>
               {item.vendorVerified ? (
                 <Link
                   href={`/packages/${item.slug}/booking`}
                   className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-navy text-[12px] font-semibold text-white transition hover:bg-electric"
                 >
-                  Ajukan ke vendor
+                  Ajukan ke EOHub
                 </Link>
               ) : (
                 <p className="mt-5 rounded-[10px] bg-canvas px-4 py-3 text-center text-[10px] font-semibold text-muted">

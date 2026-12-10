@@ -1,9 +1,9 @@
 export const navigation = [
   { label: "Beranda", href: "/#hero" },
   { label: "Cara Kerja", href: "/how-it-works" },
-  { label: "Paket & Layanan", href: "/packages" },
+  { label: "Paket Acara", href: "/packages" },
   { label: "Inspirasi", href: "/inspirasi" },
-  { label: "Vendor & Partner", href: "/vendors" },
+  { label: "Jadi Mitra", href: "/vendors/join" },
 ] as const;
 
 export type NavigationItem = (typeof navigation)[number];

@@ -84,10 +84,14 @@ export default function HowItWorksPage() {
                 personal dari konsultan profesional.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <ActionLink href="/planner" variant="dark">
+                  Mulai Konsultasi Gratis
+                  <Rocket className="ml-2" size={15} aria-hidden="true" />
+                </ActionLink>
                 <a
                   className="inline-flex min-h-[46px] items-center justify-center rounded-[10px] border border-line px-[22px] text-[13px] font-semibold text-navy transition hover:border-navy hover:bg-white"
                   href="#steps"
-                  aria-label="Lihat ringkasan demo melalui empat langkah EOHub"
+                  aria-label="Lihat empat langkah perencanaan acara EOHub"
                 >
                   Lihat Video Demo
                 </a>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Grid2X2, List, Search, X } from "lucide-react";
 import { inspirations, type Inspiration } from "./data";
@@ -210,21 +211,27 @@ export default function InspirationBrowser() {
                   className={`group relative min-h-[260px] overflow-hidden rounded-[14px] bg-navy shadow-sm ${view === "grid" ? item.layout : ""} ${view === "grid" && item.layout.includes("col-span-2") ? "lg:min-h-[164px]" : ""} ${view === "list" ? "min-[621px]:min-h-[230px]" : ""}`}
                   key={item.slug}
                 >
-                  <Image
-                    src={item.image}
-                    alt={item.imageAlt}
-                    fill
-                    loading={
-                      item.slug === "midnight-orchid-gala" ? "eager" : "lazy"
-                    }
-                    sizes={
-                      view === "grid"
-                        ? "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"
-                        : "(max-width: 620px) 100vw, 80vw"
-                    }
-                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/10 to-transparent" />
+                  <Link
+                    href={`/inspirasi/${item.articleSlug}`}
+                    className="absolute inset-0"
+                    aria-label={`Baca artikel terkait: ${item.title}`}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.imageAlt}
+                      fill
+                      loading={
+                        item.slug === "midnight-orchid-gala" ? "eager" : "lazy"
+                      }
+                      sizes={
+                        view === "grid"
+                          ? "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"
+                          : "(max-width: 620px) 100vw, 80vw"
+                      }
+                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                  </Link>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 min-[621px]:p-5">
                     <div className="min-w-0">
                       <p className="mb-2 text-[10px] font-medium text-white/85">
