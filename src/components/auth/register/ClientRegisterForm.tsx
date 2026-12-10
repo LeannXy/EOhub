@@ -12,16 +12,20 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
+import { fieldInputClass, registerPrimaryButtonClass } from './constants';
+import type { ClientRole } from '@/types/auth';
+
 const clientInputClass =
   '!h-11 !rounded-[12px] !border-[#e2e8f0] !bg-white !px-4 !text-[16px] focus:!border-electric focus:!ring-2 focus:!ring-electric/15';
 const clientButtonClass =
   '!h-11 !rounded-[12px] !px-6 !text-[14px] !font-semibold';
 
-export function ClientRegisterForm() {
+export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
@@ -58,6 +62,9 @@ export function ClientRegisterForm() {
     if (!agreedTerms) {
       errors.agreedTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
     }
+    if (role === 'CLIENT_CORPORATE' && companyName.trim().length < 2) {
+      errors.corporateOrganizationName = 'Nama perusahaan minimal 2 karakter.';
+    }
 
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -80,8 +87,9 @@ export function ClientRegisterForm() {
           phone: normalizePhone(phone),
           password,
           confirmPassword,
-          role: 'USER',
           agreedToTerms: agreedTerms,
+          role,
+          ...(role === 'CLIENT_CORPORATE' ? { corporateOrganizationName: companyName.trim() } : {}),
         }),
       });
 
@@ -208,7 +216,31 @@ export function ClientRegisterForm() {
         {fieldErrors.phone && (
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.phone}</p>
         )}
-      </AuthField>
+        </AuthField>
+
+      {role === 'CLIENT_CORPORATE' && (
+        <AuthField label="Nama Perusahaan *" htmlFor="register-company-name">
+          <AuthInput
+            id="register-company-name"
+            type="text"
+            name="corporateOrganizationName"
+            required
+            minLength={2}
+            maxLength={120}
+            value={companyName}
+            onChange={(event) => {
+              setCompanyName(event.target.value);
+              clearFieldError('corporateOrganizationName');
+            }}
+            placeholder="contoh: PT Example Indonesia"
+            aria-invalid={Boolean(fieldErrors.corporateOrganizationName)}
+            className={fieldInputClass(fieldErrors.corporateOrganizationName)}
+          />
+          {fieldErrors.corporateOrganizationName && (
+            <p className="text-[11px] font-medium text-red-600">{fieldErrors.corporateOrganizationName}</p>
+          )}
+        </AuthField>
+      )}
 
       <div className="grid gap-2">
         <div>

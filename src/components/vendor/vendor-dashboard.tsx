@@ -17,8 +17,9 @@ import {
   Users,
   WalletCards,
   X,
+  Handshake,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { plusJakartaSans } from "@/components/site/fonts";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import VendorSection from "./vendor-section";
@@ -27,7 +28,7 @@ import {
   type VendorSectionId,
 } from "./vendor-sections";
 
-type VendorSectionType = "ringkasan" | VendorSectionId;
+type VendorSectionType = "ringkasan" | VendorSectionId | "partners";
 
 const navItems = [
   { id: "ringkasan", label: "Ringkasan", icon: LayoutDashboard, href: "/vendor/dashboard" },
@@ -38,6 +39,7 @@ const navItems = [
   { id: "keuangan", label: "Keuangan", icon: WalletCards, href: "/vendor/dashboard/keuangan" },
   { id: "ulasan", label: "Ulasan", icon: Star, href: "/vendor/dashboard/ulasan" },
   { id: "profil", label: "Profil & Pengaturan", icon: Settings, href: "/vendor/dashboard/profil" },
+  { id: "partners", label: "Partner", icon: Handshake, href: "/vendor/dashboard/partner" },
 ] as const;
 
 const navLinkBase =
@@ -46,9 +48,11 @@ const navLinkBase =
 export default function VendorDashboard({
   activeSection,
   user,
+  children,
 }: {
   activeSection: VendorSectionType;
   user?: AuthUserWithProfile;
+  children?: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
@@ -126,7 +130,9 @@ export default function VendorDashboard({
       ? "Ringkasan Bisnis"
       : activeSection === "kalender"
         ? ""
-        : vendorSections[activeSection].title;
+        : activeSection === "partners"
+          ? "Partner"
+          : vendorSections[activeSection].title;
 
   return (
     <main className={`${plusJakartaSans.variable} min-h-screen bg-canvas font-eohub text-navy`}>
@@ -193,12 +199,14 @@ export default function VendorDashboard({
         </header>
 
         <div className="mx-auto max-w-[1120px] px-4 py-5 min-[621px]:px-7 min-[621px]:py-7">
-          <VendorSection
-            activeSection={activeSection}
-            globalQuery={globalQuery}
-            user={currentUser}
-            onUserUpdated={setCurrentUser}
-          />
+          {children ?? (
+            <VendorSection
+              activeSection={activeSection as VendorSectionId | "ringkasan"}
+              globalQuery={globalQuery}
+              user={currentUser}
+              onUserUpdated={setCurrentUser}
+            />
+          )}
         </div>
       </div>
     </main>

@@ -9,6 +9,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  ChevronDown,
   Download,
   MapPin,
   Package,
@@ -173,6 +174,7 @@ const statusClass: Record<string, string> = {
   Aktif: "bg-[#edf7ef] text-[#397247]",
   Draf: "bg-canvas text-muted",
   Terverifikasi: "bg-[#edf7ef] text-[#397247]",
+  "Menunggu verifikasi": "bg-[#fff4df] text-[#9a6500]",
   Paid: "bg-[#edf7ef] text-[#397247]",
   Pending: "bg-[#fff4df] text-[#9a6500]",
   Partial: "bg-[#edf3ff] text-electric",
@@ -431,6 +433,19 @@ export default function VendorSection({
   onUserUpdated?: (next: AuthUserWithProfile) => void;
 }) {
   const [query, setQuery] = useState("");
+  const verificationStatus = user?.businessProfile?.verificationStatus;
+  const verificationLabel =
+    verificationStatus === "VERIFIED"
+      ? "Terverifikasi"
+      : verificationStatus === "REJECTED"
+        ? "Ditolak"
+        : "Menunggu verifikasi";
+  const verificationDescription =
+    verificationStatus === "VERIFIED"
+      ? "Bisnis terverifikasi"
+      : verificationStatus === "REJECTED"
+        ? "Pendaftaran ditolak"
+        : "Pendaftaran sedang ditinjau";
   const [orderTab, setOrderTab] = useState("Semua");
   const [orderDetail, setOrderDetail] = useState<VendorPackageOrder | null>(null);
   const [confirmAction, setConfirmAction] = useState<OrderAction | null>(null);
@@ -924,25 +939,15 @@ export default function VendorSection({
       {pageHeader}
 
       {activeSection === "ringkasan" && (
-        <section className="mt-2">
-          <div className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:hidden">
-            <div className="flex w-max gap-4">
-              {mobileOverviewStats.map(({ label, value, icon: Icon }) => (
-                <article
-                  key={label}
-                  className="flex min-w-[140px] flex-col gap-2 rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm"
-                >
-                  <span className="mb-1 grid size-8 place-items-center rounded-full bg-[#dbe1ff]/50 text-[#0051d5]">
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#45464d]">{label}</p>
-                    <p className="mt-1 text-[24px] font-bold leading-tight text-[#191c1e]">
-                      {value}
-                    </p>
-                  </div>
-                </article>
-              ))}
+        <section className="mt-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Status value={verificationLabel} />
+              <span className="text-[11px] text-muted">{verificationDescription}</span>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => showToast("Pilih periode laporan dari filter.")} className="flex h-10 items-center gap-2 rounded-xl border border-[#c5c6ce] bg-white px-4 text-[11px] font-semibold text-navy">30 hari terakhir <ChevronDown size={14} /></button>
+              <button type="button" onClick={exportFinanceReport} className="flex h-10 items-center gap-2 rounded-xl bg-electric px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#346cef]"><Download size={14} /> Ekspor CSV</button>
             </div>
           </div>
 

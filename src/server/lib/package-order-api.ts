@@ -46,7 +46,7 @@ async function getClient() {
   if (!user) {
     return { response: NextResponse.json({ ok: false, code: 'UNAUTHENTICATED', error: 'Silakan masuk untuk mengirim permintaan paket.' }, { status: 401 }) };
   }
-  if (user.role !== 'USER') {
+  if (user.role !== 'USER' && user.role !== 'CLIENT_CORPORATE') {
     return { response: NextResponse.json({ ok: false, code: 'FORBIDDEN', error: 'Pemesanan paket hanya tersedia untuk akun client.' }, { status: 403 }) };
   }
   return { user };

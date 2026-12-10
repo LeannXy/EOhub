@@ -78,7 +78,11 @@ export default function VendorProfileCatalogTabs({
               Paket dari {businessName}
             </h2>
           </div>
-          <div className="grid gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
+          {packages.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-line bg-white p-5 text-xs text-muted">
+              Belum ada paket yang ditampilkan. Hubungi usaha ini untuk informasi kerja sama.
+            </p>
+          ) : <div className="grid gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3">
             {packages.map((item) => (
               <article
                 key={item.id}
@@ -108,10 +112,11 @@ export default function VendorProfileCatalogTabs({
                     </p>
                     <div className="mt-3 flex items-end justify-between gap-3 border-t border-line pt-3">
                       <div>
-                        <p className="text-[9px] text-muted">Mulai dari</p>
+                        <p className="text-[9px] text-muted">Total paket</p>
                         <p className="mt-0.5 text-[13px] font-semibold text-navy">
                           {formatPrice(item.price)}
                         </p>
+                        {item.partnerPackages.length > 0 && <p className="mt-1 max-w-48 text-[9px] leading-4 text-muted">Termasuk {item.partnerPackages.map((partnerPackage) => partnerPackage.businessName).join(", ")}; DP {formatPrice(item.depositAmount)}</p>}
                       </div>
                       <span className="text-[9px] text-muted">
                         Hingga {item.capacity.toLocaleString("id-ID")} tamu
@@ -121,7 +126,7 @@ export default function VendorProfileCatalogTabs({
                 </Link>
               </article>
             ))}
-          </div>
+          </div>}
         </div>
       ) : (
         <div
