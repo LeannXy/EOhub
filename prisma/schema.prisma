@@ -38,6 +38,20 @@ enum PackageOrderMessageKind {
   SYSTEM
 }
 
+enum PartnerCollaborationStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  TERMINATED
+}
+
+enum PartnerPackageInclusionStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  REMOVED
+}
+
 enum DocumentType {
   KTP
   NIB
@@ -117,6 +131,10 @@ model BusinessProfile {
   documents BusinessDocument[]
   packages  VendorPackage[]
   receivedPackageOrders PackageOrder[]
+  sentPartnerCollaborations PartnerCollaboration[] @relation("CollaborationRequester")
+  receivedPartnerCollaborations PartnerCollaboration[] @relation("CollaborationInvitee")
+  vendorPackageInclusions PartnerPackageInclusion[] @relation("InclusionVendorProfile")
+  partnerPackageInclusions PartnerPackageInclusion[] @relation("InclusionPartnerProfile")
 
   @@index([verificationStatus])
   @@index([referralSource])
@@ -146,6 +164,7 @@ model VendorPackage {
   contents              String[] @default([])
   description           String   @default("")
   price                 Int
+  depositPercentage     Int      @default(30) @map("deposit_percentage")
   capacity              Int      @default(0)
   thumbnailUrl          String?  @map("thumbnail_url")
   supportingImageUrls   String[] @default([]) @map("supporting_image_urls")
@@ -155,6 +174,8 @@ model VendorPackage {
 
   businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
   orders           PackageOrder[]
+  vendorInclusions PartnerPackageInclusion[] @relation("VendorPackageInclusions")
+  partnerInclusions PartnerPackageInclusion[] @relation("PartnerPackage")
 
   @@index([businessProfileId, updatedAt])
   @@map("vendor_packages")
@@ -166,7 +187,10 @@ model PackageOrder {
   vendorProfileId   String             @map("vendor_profile_id")
   vendorPackageId   String?            @map("vendor_package_id")
   packageName       String             @map("package_name")
+  vendorBasePrice   Int                @default(0) @map("vendor_base_price")
+  vendorDepositAmount Int              @default(0) @map("vendor_deposit_amount")
   packagePrice      Int                @map("package_price")
+  depositAmount     Int                @default(0) @map("deposit_amount")
   eventName         String             @map("event_name")
   eventType         String             @map("event_type")
   eventDate         String             @map("event_date")
@@ -181,11 +205,84 @@ model PackageOrder {
   vendorProfile BusinessProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
   vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
   messages      PackageOrderMessage[]
+  partnerLines  PackageOrderPartnerLine[]
 
   @@index([userId, createdAt])
   @@index([vendorProfileId, status, createdAt])
   @@index([vendorPackageId])
   @@map("package_orders")
+}
+
+model PartnerCollaboration {
+  id                    String                     @id @default(cuid())
+  requesterProfileId    String                     @map("requester_profile_id")
+  inviteeProfileId      String                     @map("invitee_profile_id")
+  status                PartnerCollaborationStatus @default(PENDING)
+  agreementVersion      String                     @map("agreement_version")
+  agreementText         String                     @map("agreement_text")
+  requesterAcceptedAt   DateTime                   @default(now()) @map("requester_accepted_at")
+  inviteeAcceptedAt     DateTime?                  @map("invitee_accepted_at")
+  createdAt             DateTime                   @default(now()) @map("created_at")
+  updatedAt             DateTime                   @updatedAt @map("updated_at")
+
+  requester  BusinessProfile @relation("CollaborationRequester", fields: [requesterProfileId], references: [id], onDelete: Cascade)
+  invitee    BusinessProfile @relation("CollaborationInvitee", fields: [inviteeProfileId], references: [id], onDelete: Cascade)
+  inclusions PartnerPackageInclusion[]
+
+  @@index([requesterProfileId, status, createdAt])
+  @@index([inviteeProfileId, status, createdAt])
+  @@map("partner_collaborations")
+}
+
+model PartnerPackageInclusion {
+  id                 String                        @id @default(cuid())
+  collaborationId    String                        @map("collaboration_id")
+  vendorProfileId    String                        @map("vendor_profile_id")
+  partnerProfileId   String                        @map("partner_profile_id")
+  vendorPackageId    String                        @map("vendor_package_id")
+  partnerPackageId   String                        @map("partner_package_id")
+  vendorPackageName  String                        @map("vendor_package_name")
+  partnerPackageName String                        @map("partner_package_name")
+  vendorPackagePrice Int                           @map("vendor_package_price")
+  vendorDepositPercentage Int                      @map("vendor_deposit_percentage")
+  partnerPackagePrice Int                          @map("partner_package_price")
+  partnerDepositPercentage Int                     @map("partner_deposit_percentage")
+  status             PartnerPackageInclusionStatus @default(PENDING)
+  agreementVersion   String                        @map("agreement_version")
+  agreementText      String                        @map("agreement_text")
+  partnerAcceptedAt  DateTime?                     @map("partner_accepted_at")
+  createdAt          DateTime                      @default(now()) @map("created_at")
+  updatedAt          DateTime                      @updatedAt @map("updated_at")
+
+  collaboration  PartnerCollaboration @relation(fields: [collaborationId], references: [id], onDelete: Cascade)
+  vendorProfile  BusinessProfile @relation("InclusionVendorProfile", fields: [vendorProfileId], references: [id], onDelete: Cascade)
+  partnerProfile BusinessProfile @relation("InclusionPartnerProfile", fields: [partnerProfileId], references: [id], onDelete: Cascade)
+  vendorPackage  VendorPackage @relation("VendorPackageInclusions", fields: [vendorPackageId], references: [id], onDelete: Cascade)
+  partnerPackage VendorPackage @relation("PartnerPackage", fields: [partnerPackageId], references: [id], onDelete: Cascade)
+  orderLines     PackageOrderPartnerLine[]
+
+  @@index([collaborationId, status])
+  @@index([vendorProfileId, status, createdAt])
+  @@index([partnerProfileId, status, createdAt])
+  @@index([vendorPackageId, status])
+  @@map("partner_package_inclusions")
+}
+
+model PackageOrderPartnerLine {
+  id                  String  @id @default(cuid())
+  orderId             String  @map("order_id")
+  inclusionId         String? @map("inclusion_id")
+  packageName         String  @map("package_name")
+  partnerBusinessName String  @map("partner_business_name")
+  packagePrice        Int     @map("package_price")
+  depositAmount       Int     @map("deposit_amount")
+  depositPercentage   Int     @map("deposit_percentage")
+
+  order     PackageOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  inclusion PartnerPackageInclusion? @relation(fields: [inclusionId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("package_order_partner_lines")
 }
 
 model PackageOrderMessage {

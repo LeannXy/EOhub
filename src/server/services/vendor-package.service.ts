@@ -18,6 +18,42 @@ const SEED_PACKAGE_IMAGES = new Set([
   '/images/packages/ai-photobooth-360.svg',
   '/images/packages/ai-decoration.svg',
 ]);
+const activePartnerPackageSelect = {
+  vendorInclusions: {
+    where: {
+      status: 'ACTIVE' as const,
+      collaboration: { is: { status: 'ACTIVE' as const } },
+      partnerPackage: { is: { isActive: true } },
+    },
+    select: {
+      vendorPackageName: true,
+      partnerPackageName: true,
+      partnerPackagePrice: true,
+      partnerDepositPercentage: true,
+      partnerPackage: { select: { name: true, price: true, depositPercentage: true } },
+      partnerProfile: { select: { businessName: true } },
+    },
+  },
+};
+
+function getPublicPackagePricing(
+  basePrice: number,
+  depositPercentage: number,
+  inclusions: { partnerPackageName: string; partnerPackagePrice: number; partnerDepositPercentage: number; partnerProfile: { businessName: string } }[],
+) {
+  const partnerPackages = inclusions.map((item) => ({
+    name: item.partnerPackageName,
+    businessName: item.partnerProfile.businessName,
+    price: item.partnerPackagePrice,
+    depositPercentage: item.partnerDepositPercentage,
+  }));
+  const price = basePrice + partnerPackages.reduce((total, item) => total + item.price, 0);
+  const depositAmount = Math.round(basePrice * depositPercentage / 100) + partnerPackages.reduce(
+    (total, item) => total + Math.round(item.price * item.depositPercentage / 100),
+    0,
+  );
+  return { price, basePrice, depositAmount, partnerPackages };
+}
 
 function isPackageImageUrl(value: string) {
   return value.length <= 2048 && (
@@ -36,6 +72,9 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
   const category = typeof input.category === 'string' ? input.category.trim() : '';
   const description = typeof input.description === 'string' ? input.description.trim() : '';
   const price = typeof input.price === 'number' ? input.price : Number(input.price);
+  const depositPercentage = typeof input.depositPercentage === 'number'
+    ? input.depositPercentage
+    : Number(input.depositPercentage ?? 30);
   const capacity = typeof input.capacity === 'number' ? input.capacity : Number(input.capacity);
   const contents = Array.isArray(input.contents)
     ? input.contents.filter((item): item is string => typeof item === 'string').map((item) => item.trim()).filter(Boolean)
@@ -59,6 +98,9 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
   if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 2_147_483_647) {
     throw new VendorPackageValidationError('Kapasitas tamu harus berupa bilangan bulat minimal 1.');
   }
+  if (!Number.isSafeInteger(depositPercentage) || depositPercentage < 0 || depositPercentage > 100) {
+    throw new VendorPackageValidationError('Persentase DP harus berupa bilangan bulat 0–100%.');
+  }
   if (contents.length > MAX_CONTENT_ITEMS || contents.some((item) => item.length > 120)) {
     throw new VendorPackageValidationError(`Isi paket maksimal ${MAX_CONTENT_ITEMS} item, masing-masing maksimal 120 karakter.`);
   }
@@ -75,6 +117,7 @@ export function validateVendorPackageInput(value: unknown): VendorPackageInput {
     contents,
     description,
     price,
+    depositPercentage,
     capacity,
     thumbnailUrl,
     supportingImageUrls,
@@ -101,11 +144,13 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
       },
     },
     select: {
+      ...activePartnerPackageSelect,
       id: true,
       name: true,
       category: true,
       description: true,
       price: true,
+      depositPercentage: true,
       capacity: true,
       contents: true,
       thumbnailUrl: true,
@@ -122,21 +167,26 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
   });
 
-  return packages.map((item) => ({
-    id: item.id,
-    name: item.name,
-    category: item.category,
-    description: item.description,
-    price: item.price,
-    capacity: item.capacity,
-    contents: item.contents,
-    thumbnailUrl: item.thumbnailUrl,
-    supportingImageUrls: item.supportingImageUrls,
-    createdAt: item.createdAt.toISOString(),
-    vendorName: item.businessProfile.businessName,
-    vendorUsername: item.businessProfile.user.username,
-    city: item.businessProfile.city,
-  }));
+  return packages.map((item) => {
+    const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
+    return {
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      ...pricing,
+      depositPercentage: item.depositPercentage,
+      capacity: item.capacity,
+      contents: item.contents,
+      thumbnailUrl: item.thumbnailUrl,
+      supportingImageUrls: item.supportingImageUrls,
+      createdAt: item.createdAt.toISOString(),
+      vendorName: item.businessProfile.businessName,
+      accountType: 'VENDOR',
+      vendorUsername: item.businessProfile.user.username,
+      city: item.businessProfile.city,
+    };
+  });
 }
 
 export async function listPublicVendorPackageCategories(): Promise<string[]> {
@@ -162,7 +212,6 @@ export async function listPublicBusinessDirectory(): Promise<PublicBusinessDirec
   const profiles = await prisma.businessProfile.findMany({
     where: {
       verificationStatus: 'VERIFIED',
-      packages: { some: { isActive: true } },
       user: {
         is: {
           role: { in: ['VENDOR', 'PARTNER'] },
@@ -184,6 +233,7 @@ export async function listPublicBusinessDirectory(): Promise<PublicBusinessDirec
       packages: {
         where: { isActive: true },
         select: {
+          ...activePartnerPackageSelect,
           id: true,
           name: true,
           category: true,
@@ -224,7 +274,6 @@ export async function getPublicVendorProfileByUsername(
   const profile = await prisma.businessProfile.findFirst({
     where: {
       verificationStatus: 'VERIFIED',
-      packages: { some: { isActive: true } },
       user: {
         is: {
           username,
@@ -260,11 +309,13 @@ export async function getPublicVendorProfileByUsername(
       packages: {
         where: { isActive: true },
         select: {
+          ...activePartnerPackageSelect,
           id: true,
           name: true,
           category: true,
           description: true,
           price: true,
+          depositPercentage: true,
           capacity: true,
           contents: true,
           thumbnailUrl: true,
@@ -280,10 +331,11 @@ export async function getPublicVendorProfileByUsername(
   if (!profile || (profile.user.role !== 'VENDOR' && profile.user.role !== 'PARTNER')) {
     return null;
   }
+  const accountType = profile.user.role;
 
   return {
     username: profile.user.username,
-    accountType: profile.user.role,
+    accountType,
     businessName: profile.businessName,
     businessCategory: profile.businessCategory,
     customCategory: profile.customCategory,
@@ -302,21 +354,26 @@ export async function getPublicVendorProfileByUsername(
     joinedAt: profile.createdAt.toISOString(),
     activePackageCount: profile._count.packages,
     acceptedOrderCount: profile._count.receivedPackageOrders,
-    packages: profile.packages.map((item) => ({
-      id: item.id,
-      name: item.name,
-      category: item.category,
-      description: item.description,
-      price: item.price,
-      capacity: item.capacity,
-      contents: item.contents,
-      thumbnailUrl: item.thumbnailUrl,
-      supportingImageUrls: item.supportingImageUrls,
-      createdAt: item.createdAt.toISOString(),
-      vendorName: profile.businessName,
-      vendorUsername: profile.user.username,
-      city: profile.city,
-    })),
+    packages: profile.packages.map((item) => {
+      const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
+      return {
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        description: item.description,
+        ...pricing,
+        depositPercentage: item.depositPercentage,
+        capacity: item.capacity,
+        contents: item.contents,
+        thumbnailUrl: item.thumbnailUrl,
+        supportingImageUrls: item.supportingImageUrls,
+        createdAt: item.createdAt.toISOString(),
+        vendorName: profile.businessName,
+        accountType,
+        vendorUsername: profile.user.username,
+        city: profile.city,
+      };
+    }),
   };
 }
 
@@ -328,16 +385,18 @@ export async function getPublicVendorPackageById(id: string): Promise<PublicVend
       businessProfile: {
         is: {
           verificationStatus: 'VERIFIED',
-          user: { is: { role: 'VENDOR', isActive: true } },
+          user: { is: { role: { in: ['VENDOR', 'PARTNER'] }, isActive: true } },
         },
       },
     },
     select: {
+      ...activePartnerPackageSelect,
       id: true,
       name: true,
       category: true,
       description: true,
       price: true,
+      depositPercentage: true,
       capacity: true,
       contents: true,
       thumbnailUrl: true,
@@ -347,25 +406,30 @@ export async function getPublicVendorPackageById(id: string): Promise<PublicVend
         select: {
           businessName: true,
           city: true,
-          user: { select: { username: true } },
+          user: { select: { username: true, role: true } },
         },
       },
     },
   });
 
   if (!item) return null;
+  const accountType = item.businessProfile.user.role;
+  if (accountType !== 'VENDOR' && accountType !== 'PARTNER') return null;
+  const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
   return {
     id: item.id,
     name: item.name,
     category: item.category,
     description: item.description,
-    price: item.price,
+    ...pricing,
+    depositPercentage: item.depositPercentage,
     capacity: item.capacity,
     contents: item.contents,
     thumbnailUrl: item.thumbnailUrl,
     supportingImageUrls: item.supportingImageUrls,
     createdAt: item.createdAt.toISOString(),
     vendorName: item.businessProfile.businessName,
+    accountType,
     vendorUsername: item.businessProfile.user.username,
     city: item.businessProfile.city,
   };
@@ -384,6 +448,7 @@ export async function createVendorPackage(businessProfileId: string, input: Vend
       contents: input.contents,
       description: input.description,
       price: input.price,
+      depositPercentage: input.depositPercentage,
       capacity: input.capacity,
       thumbnailUrl: input.thumbnailUrl,
       supportingImageUrls: input.supportingImageUrls,
@@ -397,22 +462,45 @@ export async function updateVendorPackage(
   id: string,
   input: VendorPackageInput,
 ) {
-  const result = await prisma.vendorPackage.updateMany({
-    where: { id, businessProfileId },
-    data: {
-      name: input.name,
-      category: input.category,
-      contents: input.contents,
-      description: input.description,
-      price: input.price,
-      capacity: input.capacity,
-      thumbnailUrl: input.thumbnailUrl,
-      supportingImageUrls: input.supportingImageUrls,
-      ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),
-    },
+  return prisma.$transaction(async (transaction) => {
+    const existing = await transaction.vendorPackage.findFirst({ where: { id, businessProfileId } });
+    if (!existing) return null;
+    const termsChanged = existing.name !== input.name ||
+      existing.category !== input.category ||
+      existing.description !== input.description ||
+      existing.price !== input.price ||
+      existing.depositPercentage !== input.depositPercentage ||
+      existing.capacity !== input.capacity ||
+      JSON.stringify(existing.contents) !== JSON.stringify(input.contents) ||
+      (typeof input.isActive === 'boolean' && existing.isActive !== input.isActive);
+
+    const result = await transaction.vendorPackage.updateMany({
+      where: { id, businessProfileId },
+      data: {
+        name: input.name,
+        category: input.category,
+        contents: input.contents,
+        description: input.description,
+        price: input.price,
+        depositPercentage: input.depositPercentage,
+        capacity: input.capacity,
+        thumbnailUrl: input.thumbnailUrl,
+        supportingImageUrls: input.supportingImageUrls,
+        ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),
+      },
+    });
+    if (!result.count) return null;
+    if (termsChanged) {
+      await transaction.partnerPackageInclusion.updateMany({
+        where: {
+          OR: [{ vendorPackageId: id }, { partnerPackageId: id }],
+          status: { in: ['PENDING', 'ACTIVE'] },
+        },
+        data: { status: 'REMOVED' },
+      });
+    }
+    return transaction.vendorPackage.findFirst({ where: { id, businessProfileId } });
   });
-  if (!result.count) return null;
-  return prisma.vendorPackage.findFirst({ where: { id, businessProfileId } });
 }
 
 export async function deleteVendorPackage(businessProfileId: string, id: string) {
