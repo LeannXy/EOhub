@@ -7,7 +7,7 @@ import InspirationBrowser from "./inspirations/inspiration-browser";
 
 export default function InspirationsPage() {
   return (
-    <SiteLayout activeHref="/inspirations">
+    <SiteLayout activeHref="/inspirasi">
       <main>
         <section className="bg-canvas pb-6 pt-[66px] text-center min-[621px]:pt-[88px]">
           <Container>

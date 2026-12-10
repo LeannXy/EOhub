@@ -27,39 +27,10 @@ body {
   font-family: var(--font-plus-jakarta-sans), sans-serif;
 }
 
-.auth-page [class*="rounded-"]:not([class*="rounded-full"]),
-.site-page [class*="rounded-"]:not([class*="rounded-full"]),
-.auth-page [class*="rounded-full"]:not([class*="size-"]),
-.site-page [class*="rounded-full"]:not([class*="size-"]) {
-  border-radius: 4px;
-}
-
-.auth-page [class*="rounded-[8px]"],
-.site-page [class*="rounded-[8px]"],
-.auth-page [class*="rounded-[9px]"],
-.site-page [class*="rounded-[9px]"] {
-  border-radius: 3px;
-}
-
-.auth-page [class*="rounded-[16px]"],
-.site-page [class*="rounded-[16px]"],
-.auth-page [class*="rounded-[18px]"],
-.site-page [class*="rounded-[18px]"],
-.auth-page [class*="rounded-[20px]"],
-.site-page [class*="rounded-[20px]"],
-.auth-page [class*="rounded-[25px]"],
-.site-page [class*="rounded-[25px]"],
-.auth-page [class*="rounded-[28px]"],
-.site-page [class*="rounded-[28px]"],
-.auth-page [class*="rounded-[34px]"],
-.site-page [class*="rounded-[34px]"],
-.auth-page [class*="rounded-2xl"],
-.site-page [class*="rounded-2xl"] {
-  border-radius: 6px;
-}
-
-.landing-page [class*="shadow-"] {
-  box-shadow: none !important;
+@media (max-width: 900px) {
+  .site-page {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 
 button:not(:disabled) {
@@ -95,6 +66,67 @@ html:has(.site-page) {
   .site-page *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 650px) {
+  .auth-page.login-page section {
+    align-items: flex-start;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .auth-page.login-page section > div {
+    max-width: 480px;
+  }
+
+  .auth-page.login-page header {
+    margin-bottom: 12px;
+  }
+
+  .auth-page.login-page header h1 {
+    font-size: 26px;
+  }
+
+  .auth-page.login-page fieldset > div {
+    gap: 8px;
+  }
+
+  .auth-page.login-page fieldset button {
+    min-height: 58px;
+  }
+
+  .auth-page.login-page form > div {
+    margin-top: 12px;
+    gap: 10px;
+  }
+
+  .auth-page.login-page form input[class*="!h-"] {
+    height: 40px !important;
+  }
+
+  .auth-page.login-page form button[class*="!h-"] {
+    height: 40px !important;
+  }
+
+  .auth-page.login-page section > div > p {
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .auth-page.login-page > div {
+    flex-direction: column;
+  }
+
+  .auth-page.login-page > div > div {
+    display: none;
+  }
+
+  .auth-page.login-page section {
+    width: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 

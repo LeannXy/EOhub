@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import {
   CalendarDays,
   Check,
@@ -11,7 +11,6 @@ import {
   MapPin,
   Pencil,
   Users,
-  X,
 } from "lucide-react";
 import { ActionLink, Container } from "../../site/ui";
 import {
@@ -36,6 +35,12 @@ const initialDetails: EventDetails = {
   budget: "100000000",
 };
 
+const slugById: Record<string, string> = {
+  saver: "wedding-essential-jogja",
+  recommended: "modern-minimal-wedding",
+  premium: "grand-ballroom-premium",
+};
+
 function formatCurrency(value: string) {
   return `Rp${Number(value || 0).toLocaleString("id-ID")}`;
 }
@@ -51,20 +56,23 @@ function formatDate(value: string) {
 
 function PackageCard({
   eventPackage,
-  selected,
   onSelect,
   onDetails,
 }: {
   eventPackage: RecommendedPackage;
-  selected: boolean;
   onSelect: () => void;
   onDetails: () => void;
 }) {
   return (
     <article
-      className={`flex min-w-0 flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_8px_24px_rgb(0_10_36_/_7%)] transition ${eventPackage.featured ? "border border-electric shadow-[0_12px_28px_rgb(0_81_213_/_12%)]" : "border border-line"} ${selected ? "ring-2 ring-electric ring-offset-2" : ""}`}
+      className={`relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_12px_32px_rgb(0_10_36_/_8%)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgb(0_10_36_/_13%)] min-[901px]:rounded-[24px] ${eventPackage.featured ? "z-10 border-2 border-electric shadow-[0_20px_44px_rgb(0_81_213_/_16%)] min-[901px]:scale-[1.04] min-[901px]:shadow-[0_26px_56px_rgb(0_81_213_/_20%)]" : "border border-line"}`}
     >
-      <div className="relative h-[170px] overflow-hidden bg-[#e6e8ea] min-[621px]:h-[155px] min-[901px]:h-[180px]">
+      {eventPackage.featured && (
+        <div className="bg-electric px-3 py-2 text-center text-[9px] font-bold uppercase tracking-[.14em] text-white min-[621px]:text-[10px]">
+          {eventPackage.badge}
+        </div>
+      )}
+      <div className="relative h-[190px] overflow-hidden bg-[#e6e8ea] min-[621px]:h-[170px] min-[901px]:h-[200px]">
         <Image
           src={eventPackage.image}
           alt={eventPackage.imageAlt}
@@ -73,19 +81,19 @@ function PackageCard({
           sizes="(max-width: 620px) 100vw, (max-width: 900px) 33vw, 33vw"
           className="object-cover"
         />
-        <span
-          className={`absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1.5 text-[9px] font-semibold tracking-wide text-navy ${eventPackage.featured ? "left-0 right-0 top-0 rounded-none bg-electric text-center text-white" : ""}`}
-        >
-          {eventPackage.badge}
-        </span>
+        {!eventPackage.featured && (
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-semibold tracking-wide text-navy">
+            {eventPackage.badge}
+          </span>
+        )}
       </div>
-      <div className="flex flex-1 flex-col p-4 min-[621px]:p-5">
-        <h2 className="text-[16px] font-semibold text-navy">
+      <div className="flex flex-1 flex-col p-5 min-[621px]:p-5 min-[901px]:p-6">
+        <h2 className="text-[16px] font-semibold tracking-[-.02em] text-navy min-[901px]:text-[18px]">
           {eventPackage.title}
         </h2>
         {eventPackage.priceNote && (
           <p
-            className={`mt-2 w-fit rounded-sm px-2 py-1 text-[9px] ${eventPackage.featured ? "bg-[#eaf0ff] text-electric" : eventPackage.id === "premium" ? "bg-[#fff0ef] text-[#b84040]" : "bg-[#fff4dd] text-[#895700]"}`}
+            className={`mt-2 w-fit rounded px-2.5 py-1.5 text-[9px] leading-[1.5] ${eventPackage.featured ? "bg-[#eaf0ff] text-electric" : eventPackage.id === "premium" ? "bg-[#fff0ef] text-[#b84040]" : "bg-[#fff4dd] text-[#895700]"}`}
           >
             {eventPackage.priceNote}
           </p>
@@ -94,11 +102,11 @@ function PackageCard({
           Total Investasi
         </p>
         <p
-          className={`mb-4 text-[27px] font-semibold tracking-[-.04em] ${eventPackage.featured ? "text-electric" : "text-navy"}`}
+          className={`mb-4 text-[29px] font-semibold tracking-[-.04em] min-[901px]:text-[32px] ${eventPackage.featured ? "text-electric" : "text-navy"}`}
         >
           {eventPackage.price}
         </p>
-        <ul className="mb-6 grid gap-2.5 text-[11px] leading-relaxed text-[#5d6571]">
+        <ul className="mb-7 grid gap-3 text-[11px] leading-[1.65] text-[#5d6571] min-[901px]:gap-3.5 min-[901px]:text-[12px]">
           {eventPackage.features.map((feature) => (
             <li className="flex items-start gap-2" key={feature}>
               <Check
@@ -112,15 +120,14 @@ function PackageCard({
         </ul>
         <div className="mt-auto grid gap-2">
           <button
-            className={`min-h-[42px] rounded-[9px] px-4 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric ${eventPackage.featured ? "bg-electric text-white hover:bg-[#0047bd]" : "bg-navy text-white hover:bg-[#111e3a]"}`}
+            className={`min-h-[44px] rounded-[10px] px-4 text-[11px] font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric ${eventPackage.featured ? "bg-electric text-white shadow-[0_8px_20px_rgb(0_81_213_/_20%)] hover:bg-[#0047bd]" : "bg-navy text-white hover:bg-[#111e3a]"}`}
             type="button"
-            aria-pressed={selected}
             onClick={onSelect}
           >
-            {selected ? "Paket Dipilih" : "Pilih Paket"}
+            Pilih Paket
           </button>
           <button
-            className={`min-h-[40px] rounded-[9px] border px-4 text-[11px] font-semibold transition ${eventPackage.featured ? "border-electric text-electric hover:bg-[#f4f7ff]" : "border-line text-navy hover:border-navy"}`}
+            className={`min-h-[42px] rounded-[10px] border px-4 text-[11px] font-semibold transition ${eventPackage.featured ? "border-electric text-electric hover:bg-[#f4f7ff]" : "border-line text-navy hover:border-navy"}`}
             type="button"
             onClick={onDetails}
           >
@@ -138,26 +145,16 @@ export default function PackageRecommendations({
   conceptTitle?: string;
 }) {
   const router = useRouter();
-  const [details, setDetails] = useState(initialDetails);
-  const [draftDetails, setDraftDetails] = useState(initialDetails);
-  const [editOpen, setEditOpen] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
+  const details = initialDetails;
   const [highlightedPackage, setHighlightedPackage] = useState("recommended");
+
+  function openBooking(id: string) {
+    router.push(`/packages/${slugById[id] ?? slugById.recommended}/booking`);
+  }
 
   function showPackageDetails(id: string) {
     setHighlightedPackage(id);
-    const slugById: Record<string, string> = {
-      saver: "wedding-essential-jogja",
-      recommended: "modern-minimal-wedding",
-      premium: "grand-ballroom-premium",
-    };
     router.push(`/packages/${slugById[id] ?? "modern-minimal-wedding"}`);
-  }
-
-  function saveDetails(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setDetails(draftDetails);
-    setEditOpen(false);
   }
 
   return (
@@ -178,7 +175,7 @@ export default function PackageRecommendations({
           )}
 
           <section
-            className="mt-7 grid gap-4 rounded-[14px] border border-line bg-white p-4 shadow-[0_6px_20px_rgb(0_10_36_/_6%)] min-[621px]:grid-cols-[repeat(5,minmax(0,1fr))_auto] min-[621px]:items-center min-[621px]:gap-3 min-[621px]:p-4"
+            className="mt-7 grid gap-4 rounded-[16px] border border-line/80 bg-white p-4 shadow-[0_10px_28px_rgb(0_10_36_/_8%)] min-[621px]:grid-cols-[repeat(5,minmax(0,1fr))_auto] min-[621px]:items-center min-[621px]:gap-3 min-[621px]:p-5 min-[901px]:rounded-[18px]"
             aria-label="Detail acara"
           >
             <div className="flex items-center gap-2 border-b border-line pb-3 min-[621px]:border-b-0 min-[621px]:border-r min-[621px]:pb-0">
@@ -242,17 +239,14 @@ export default function PackageRecommendations({
             <button
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[8px] px-3 text-[11px] font-semibold text-electric transition hover:bg-[#f1f5ff]"
               type="button"
-              onClick={() => {
-                setDraftDetails(details);
-                setEditOpen(true);
-              }}
+              onClick={() => openBooking("recommended")}
             >
               <Pencil size={14} aria-hidden="true" />
               Ubah Detail
             </button>
           </section>
 
-          <p className="mt-6 flex items-start gap-3 rounded-[10px] border-l-2 border-gold bg-[#f0f2f5] px-4 py-3 text-[10px] leading-relaxed text-muted">
+          <p className="mt-6 flex items-start gap-3 rounded-[12px] border-l-2 border-gold bg-[#f0f2f5] px-4 py-3.5 text-[10px] leading-[1.7] text-muted shadow-[0_4px_14px_rgb(0_10_36_/_3%)]">
             <span className="font-bold text-[#9b6700]" aria-hidden="true">
               i
             </span>
@@ -265,23 +259,16 @@ export default function PackageRecommendations({
 
       <section className="bg-canvas pb-12 min-[621px]:pb-16">
         <Container>
-          <div className="grid items-stretch gap-4 min-[621px]:grid-cols-3 min-[901px]:gap-5">
+          <div className="grid items-stretch gap-5 pt-2 min-[621px]:grid-cols-3 min-[901px]:gap-7 min-[901px]:pt-3">
             {recommendedPackages.map((eventPackage) => (
               <PackageCard
                 eventPackage={eventPackage}
                 key={eventPackage.id}
-                selected={selectedPackage === eventPackage.id}
-                onSelect={() => setSelectedPackage(eventPackage.id)}
+                onSelect={() => openBooking(eventPackage.id)}
                 onDetails={() => showPackageDetails(eventPackage.id)}
               />
             ))}
           </div>
-          {selectedPackage && (
-            <p className="mt-4 rounded-[10px] bg-[#eaf0ff] px-4 py-3 text-xs text-navy" role="status">
-              Paket pilihan Anda tersimpan sementara di halaman ini. Belum ada
-              pemesanan atau pembayaran yang dilakukan.
-            </p>
-          )}
         </Container>
       </section>
 
@@ -346,7 +333,7 @@ export default function PackageRecommendations({
               <ActionLink href="/planner" variant="blue">
                 Ubah Kebutuhan Acara
               </ActionLink>
-              <ActionLink href="/inspirations" variant="glass">
+              <ActionLink href="/inspirasi" variant="glass">
                 Lihat Inspirasi Acara
                 <ChevronDown
                   className="ml-2 -rotate-90"
@@ -359,128 +346,6 @@ export default function PackageRecommendations({
         </Container>
       </section>
 
-      {editOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setEditOpen(false);
-          }}
-        >
-          <section
-            className="relative w-full max-w-[520px] rounded-[18px] bg-white p-5 shadow-2xl min-[621px]:p-7"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="edit-event-title"
-          >
-            <button
-              className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-muted transition hover:bg-canvas hover:text-navy"
-              type="button"
-              aria-label="Tutup ubah detail"
-              onClick={() => setEditOpen(false)}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-            <h2
-              className="pr-10 text-xl font-semibold text-navy"
-              id="edit-event-title"
-            >
-              Ubah Detail Acara
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Perbarui informasi acara pada ringkasan di halaman ini.
-            </p>
-            <form className="mt-5 grid gap-4" onSubmit={saveDetails}>
-              <label className="grid gap-1.5 text-[11px] font-medium text-muted">
-                Jenis acara
-                <select
-                  className="h-10 rounded-[9px] border border-line bg-white px-3 text-xs text-navy outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                  value={draftDetails.event}
-                  onChange={(event) =>
-                    setDraftDetails((current) => ({
-                      ...current,
-                      event: event.target.value,
-                    }))
-                  }
-                >
-                  <option>Wedding</option>
-                  <option>Corporate</option>
-                  <option>Seminar</option>
-                  <option>Exhibition</option>
-                </select>
-              </label>
-              <label className="grid gap-1.5 text-[11px] font-medium text-muted">
-                Lokasi
-                <input
-                  className="h-10 rounded-[9px] border border-line px-3 text-xs text-navy outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                  required
-                  value={draftDetails.location}
-                  onChange={(event) =>
-                    setDraftDetails((current) => ({
-                      ...current,
-                      location: event.target.value,
-                    }))
-                  }
-                />
-              </label>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid gap-1.5 text-[11px] font-medium text-muted">
-                  Tanggal
-                  <input
-                    className="h-10 rounded-[9px] border border-line px-3 text-xs text-navy outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                    type="date"
-                    required
-                    value={draftDetails.date}
-                    onChange={(event) =>
-                      setDraftDetails((current) => ({
-                        ...current,
-                        date: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-                <label className="grid gap-1.5 text-[11px] font-medium text-muted">
-                  Jumlah tamu
-                  <input
-                    className="h-10 rounded-[9px] border border-line px-3 text-xs text-navy outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                    type="number"
-                    min="1"
-                    required
-                    value={draftDetails.guests}
-                    onChange={(event) =>
-                      setDraftDetails((current) => ({
-                        ...current,
-                        guests: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              </div>
-              <label className="grid gap-1.5 text-[11px] font-medium text-muted">
-                Anggaran (Rupiah)
-                <input
-                  className="h-10 rounded-[9px] border border-line px-3 text-xs text-navy outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
-                  type="number"
-                  min="1"
-                  required
-                  value={draftDetails.budget}
-                  onChange={(event) =>
-                    setDraftDetails((current) => ({
-                      ...current,
-                      budget: event.target.value,
-                    }))
-                  }
-                />
-              </label>
-              <button
-                className="mt-1 min-h-11 rounded-[9px] bg-electric px-4 text-xs font-semibold text-white transition hover:bg-[#0047bd]"
-                type="submit"
-              >
-                Simpan Perubahan
-              </button>
-            </form>
-          </section>
-        </div>
-      )}
     </>
   );
 }

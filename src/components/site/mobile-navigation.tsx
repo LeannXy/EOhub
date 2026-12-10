@@ -25,10 +25,10 @@ const navigationIcons: Record<
   { icon: LucideIcon; label: string }
 > = {
   Beranda: { icon: Home, label: "Beranda" },
-  "Cara Kerja": { icon: CircleHelp, label: "Cara kerja" },
-  "Paket & Layanan": { icon: PackageCheck, label: "Paket" },
+  "Cara Kerja": { icon: CircleHelp, label: "Cara Kerja" },
+  "Paket Acara": { icon: PackageCheck, label: "Paket Acara" },
   Inspirasi: { icon: Lightbulb, label: "Inspirasi" },
-  "Vendor & Partner": { icon: Store, label: "Vendor" },
+  "Jadi Mitra": { icon: Store, label: "Jadi Mitra" },
 };
 
 export default function MobileNavigation({
