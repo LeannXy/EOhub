@@ -98,8 +98,8 @@ const faqs = [
 export default function VendorsPage() {
   return (
     <SiteLayout
-      activeHref="/vendors"
-      accountLink={{ href: "#login-vendor", label: "Panduan Masuk" }}
+      activeHref="/vendors/join"
+      accountLink={{ href: "/login", label: "Masuk" }}
     >
       <main>
         <section className="bg-canvas py-[64px] min-[621px]:py-[88px]">
