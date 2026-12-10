@@ -12,6 +12,7 @@ import {
 import { Container } from "@/components/site/ui";
 import type { PublicVendorProfile } from "@/types/vendor-package";
 import VendorProfileCatalogTabs from "./vendor-profile-catalog-tabs";
+import PartnershipProfileAction from "./partnership-profile-action";
 
 function getSocialHref(value: string | null, hosts: readonly string[]) {
   if (!value) return null;
@@ -153,6 +154,8 @@ export default function PublicVendorProfilePage({
               </nav>
             )}
           </section>
+
+          <PartnershipProfileAction profile={profile} />
 
         </Container>
       </div>

@@ -14,6 +14,7 @@ import {
   WalletCards,
   Users,
   X,
+  Handshake,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -33,6 +34,7 @@ const navigation = [
   { section: "keuangan", label: "Keuangan", href: "/partner/dashboard/keuangan", icon: WalletCards },
   { section: "komunikasi", label: "Pesan & Notifikasi", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
   { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
+  { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
 ] as const;
 
 const routeTitles: Record<string, string> = {
@@ -43,6 +45,7 @@ const routeTitles: Record<string, string> = {
   "/partner/dashboard/keuangan": "Keuangan",
   "/partner/dashboard/komunikasi": "Pesan & Notifikasi",
   "/partner/dashboard/organisasi": "Organisasi",
+  "/partner/dashboard/vendor": "Vendor",
 };
 
 export default function PartnerDashboard({
