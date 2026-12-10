@@ -9,18 +9,7 @@ import {
   sectionSpacing,
 } from "../site/ui";
 
-export function CategoriesSection({
-  packageCategories,
-}: {
-  packageCategories: string[];
-}) {
-  const availableCategories = categories.filter(
-    ({ packageCategory }) =>
-      packageCategory && packageCategories.includes(packageCategory),
-  );
-
-  if (!availableCategories.length) return null;
-
+export function CategoriesSection() {
   return (
     <section className={`${sectionSpacing} bg-[#f2f4f6]`} id="categories">
       <Container>
@@ -32,13 +21,13 @@ export function CategoriesSection({
           />
         </div>
         <div className="flex flex-wrap justify-center gap-3 min-[621px]:gap-[13px] min-[901px]:gap-[18px]">
-          {availableCategories.map(({ label, packageCategory, Icon }) => (
+          {categories.map(({ label, packageCategory, Icon }) => (
             <Link
               className="group flex basis-[calc((100%_-_0.75rem)/2)] flex-col items-center justify-center gap-[10px] rounded-[13px] border border-navy/5 bg-white px-3 py-[18px] text-center text-[10px] font-semibold text-navy shadow-[0_4px_14px_rgb(0_10_36_/_4%)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] min-[621px]:min-h-[126px] min-[621px]:basis-[calc((100%_-_26px)/3)] min-[621px]:gap-[13px] min-[621px]:rounded-2xl min-[621px]:text-xs min-[901px]:basis-[calc((100%_-_72px)/5)]"
               href={
                 packageCategory
                   ? `/packages?category=${encodeURIComponent(packageCategory)}`
-                  : "/packages"
+                  : "/planner"
               }
               key={label}
             >
@@ -141,7 +130,7 @@ export function PackagesSection() {
         <div className="grid grid-cols-1 gap-5 min-[621px]:grid-cols-3 min-[901px]:gap-6">
           {packages.map((eventPackage) => (
             <article
-              className={`flex min-w-0 flex-col overflow-hidden rounded-[6px] border bg-white transition-colors hover:border-[#9daabd] ${eventPackage.featured ? "border-2 border-electric" : "border-[#d5dbe5]"}`}
+              className={`flex min-w-0 flex-col overflow-hidden rounded-[18px] border bg-white shadow-[0_4px_14px_rgb(0_10_36_/_5%)] transition-[border-color,box-shadow] hover:border-[#9daabd] hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] ${eventPackage.featured ? "border-2 border-electric" : "border-[#d5dbe5]"}`}
               key={eventPackage.name}
             >
               <div className="relative h-[190px] overflow-hidden bg-[#dfe3e9]">

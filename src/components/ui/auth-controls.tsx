@@ -100,6 +100,8 @@ export function AuthSelect({
 export function PasswordInput({
   label,
   labelIcon,
+  labelHint,
+  leadingIcon,
   value,
   onChange,
   placeholder = "Minimal 8 karakter",
@@ -111,6 +113,8 @@ export function PasswordInput({
 }: {
   label: string;
   labelIcon?: ReactNode;
+  labelHint?: ReactNode;
+  leadingIcon?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -134,8 +138,16 @@ export function PasswordInput({
   );
 
   return (
-    <AuthField label={fieldLabel} htmlFor={id}>
+    <AuthField label={fieldLabel} hint={labelHint} htmlFor={id}>
       <div className="relative">
+        {leadingIcon && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted"
+          >
+            {leadingIcon}
+          </span>
+        )}
         <AuthInput
           id={id}
           name={label.toLowerCase().replaceAll(" ", "-")}
@@ -147,7 +159,7 @@ export function PasswordInput({
           autoComplete={autoComplete}
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedBy}
-          className={`pr-12 ${className}`}
+          className={`pr-12 ${leadingIcon ? "!pl-12" : ""} ${className}`}
         />
         <button
           type="button"

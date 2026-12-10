@@ -39,7 +39,7 @@ function BusinessCard({
     null;
 
   return (
-    <article className="flex min-h-full flex-col overflow-hidden rounded-[6px] border border-[#d4dbe5] bg-white transition-colors hover:border-[#9daabd]">
+    <article className="flex min-h-full flex-col overflow-hidden rounded-[16px] border border-[#d4dbe5] bg-white shadow-[0_6px_20px_rgb(0_10_36_/_6%)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-[#9daabd] hover:shadow-[0_14px_30px_rgb(0_10_36_/_10%)]">
       <Link
         href={`/vendors/${encodeURIComponent(business.username)}`}
         className="relative block h-[200px] shrink-0 overflow-hidden bg-[#e6e9ee]"
@@ -103,7 +103,7 @@ function BusinessCard({
 
         <Link
           href={`/vendors/${encodeURIComponent(business.username)}`}
-          className="mt-auto inline-flex min-h-10 items-center justify-center rounded-[4px] bg-navy px-4 text-[10px] font-semibold text-white transition-colors hover:bg-electric"
+          className="mt-auto inline-flex min-h-10 items-center justify-center rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white transition-colors hover:bg-electric"
         >
           Lihat profil &amp; produk
         </Link>
@@ -189,9 +189,20 @@ export function VendorDirectory({
   return (
     <SiteLayout activeHref="/vendors">
       <main className="bg-canvas">
+        <section className="bg-canvas pb-6 pt-9 min-[621px]:pb-8 min-[621px]:pt-12">
+          <Container>
+            <h1 className="text-[clamp(30px,5vw,46px)] font-bold leading-[1.14] tracking-[-.05em] text-navy">
+              Vendor &amp; Partner Terverifikasi
+            </h1>
+            <p className="mt-3 max-w-[680px] text-[13px] leading-[1.7] text-muted min-[621px]:text-sm">
+              Temukan mitra acara berdasarkan kategori, lokasi, dan layanan
+              yang Anda butuhkan.
+            </p>
+          </Container>
+        </section>
         <section
           aria-label="Pencarian dan filter Vendor & Partner"
-          className="sticky top-16 z-10 border-b border-[#d4dbe5] bg-white/95 shadow-[0_4px_12px_rgb(0_10_36_/_5%)] backdrop-blur-xl min-[901px]:top-[68px]"
+          className="border-y border-[#e4e8ee] bg-white/95 shadow-[0_4px_14px_rgb(0_10_36_/_4%)]"
         >
           <Container>
             <div className="py-2">
