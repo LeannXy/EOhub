@@ -28,7 +28,7 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
 
   return {
     slug: item.id,
-    isOrderable: true,
+    isOrderable: item.accountType === 'VENDOR',
     name: item.name,
     category: item.category,
     vendor: item.vendorName,
@@ -42,8 +42,18 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
     reviewCount: item.reviewCount ?? 0,
     description: item.description,
     images,
-    inclusions: item.contents,
+    inclusions: [
+      ...item.contents,
+      ...item.partnerPackages.map((partnerPackage) =>
+        `${partnerPackage.name} dari ${partnerPackage.businessName} · Rp${partnerPackage.price.toLocaleString('id-ID')}`,
+      ),
+    ],
     specifications: [
+      `Harga dasar vendor: Rp${item.basePrice.toLocaleString('id-ID')}`,
+      `DP gabungan: Rp${item.depositAmount.toLocaleString('id-ID')}`,
+      ...item.partnerPackages.map((partnerPackage) =>
+        `Paket partner ${partnerPackage.businessName}: ${partnerPackage.depositPercentage}% DP`,
+      ),
       `Kapasitas hingga ${item.capacity.toLocaleString('id-ID')} tamu`,
       `Kategori layanan: ${item.category}`,
       `Lokasi vendor: ${item.city || 'Belum diatur'}`,

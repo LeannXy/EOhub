@@ -5,6 +5,7 @@ export interface VendorPackageRecord {
   contents: string[];
   description: string;
   price: number;
+  depositPercentage: number;
   capacity: number;
   thumbnailUrl: string | null;
   supportingImageUrls: string[];
@@ -19,6 +20,7 @@ export interface VendorPackageInput {
   contents: string[];
   description: string;
   price: number;
+  depositPercentage: number;
   capacity: number;
   thumbnailUrl: string | null;
   supportingImageUrls: string[];
@@ -27,16 +29,24 @@ export interface VendorPackageInput {
 
 export interface PublicVendorPackage {
   id: string;
+<<<<<<< HEAD
   isDemo?: boolean;
   demoRating?: number;
   demoReviewCount?: number;
   averageRating?: number | null;
   reviewCount?: number;
   reviews?: PublicPackageReview[];
+=======
+  accountType: "VENDOR" | "PARTNER";
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
   name: string;
   category: string;
   description: string;
   price: number;
+  basePrice: number;
+  depositPercentage: number;
+  depositAmount: number;
+  partnerPackages: { name: string; businessName: string; price: number; depositPercentage: number }[];
   capacity: number;
   contents: string[];
   thumbnailUrl: string | null;

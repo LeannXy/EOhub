@@ -18,9 +18,9 @@ import {
 
 const MAX_REQUEST_SIZE = 46 * 1024 * 1024;
 
-async function getVendorProfile() {
+async function getPackageOwnerProfile() {
   const user = await getCurrentUserWithProfile();
-  if (!user || user.role !== 'VENDOR' || !user.businessProfile) return null;
+  if (!user || (user.role !== 'VENDOR' && user.role !== 'PARTNER') || !user.businessProfile) return null;
   return user.businessProfile;
 }
 
@@ -107,8 +107,8 @@ async function removeUploadedKeys(keys: string[]) {
 
 export async function getVendorPackagesResponse() {
   try {
-    const profile = await getVendorProfile();
-    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor diperlukan.' }, { status: 403 });
+    const profile = await getPackageOwnerProfile();
+    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor atau partner diperlukan.' }, { status: 403 });
     const packages = await listVendorPackages(profile.id);
     return NextResponse.json({ ok: true, packages });
   } catch (error) {
@@ -119,8 +119,8 @@ export async function getVendorPackagesResponse() {
 export async function createVendorPackageResponse(request: Request) {
   let uploadedKeys: string[] = [];
   try {
-    const profile = await getVendorProfile();
-    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor diperlukan.' }, { status: 403 });
+    const profile = await getPackageOwnerProfile();
+    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor atau partner diperlukan.' }, { status: 403 });
     const { input, uploadedKeys: keys } = await readPackageForm(request, profile.id);
     uploadedKeys = keys;
     const created = await createVendorPackage(profile.id, input);
@@ -134,8 +134,8 @@ export async function createVendorPackageResponse(request: Request) {
 export async function updateVendorPackageResponse(request: Request, id: string) {
   let uploadedKeys: string[] = [];
   try {
-    const profile = await getVendorProfile();
-    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor diperlukan.' }, { status: 403 });
+    const profile = await getPackageOwnerProfile();
+    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor atau partner diperlukan.' }, { status: 403 });
     const existing = await getVendorPackage(profile.id, id);
     if (!existing) return NextResponse.json({ ok: false, error: 'Paket tidak ditemukan.' }, { status: 404 });
 
@@ -162,8 +162,8 @@ export async function updateVendorPackageResponse(request: Request, id: string) 
 
 export async function deleteVendorPackageResponse(id: string) {
   try {
-    const profile = await getVendorProfile();
-    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor diperlukan.' }, { status: 403 });
+    const profile = await getPackageOwnerProfile();
+    if (!profile) return NextResponse.json({ ok: false, error: 'Akses vendor atau partner diperlukan.' }, { status: 403 });
     const existing = await getVendorPackage(profile.id, id);
     if (!existing) return NextResponse.json({ ok: false, error: 'Paket tidak ditemukan.' }, { status: 404 });
 

@@ -18,6 +18,6 @@ export default function FavoritesPage() {
 }
 
 async function AuthenticatedFavorites() {
-  const user = await requireRolePage(["USER"]);
+  const user = await requireRolePage(["USER", "CLIENT_CORPORATE"]);
   return <SavedPackagesClient userId={user.id} />;
 }

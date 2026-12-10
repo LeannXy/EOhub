@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "node prisma/seed.mjs",
+    "db:seed:corporate": "node prisma/seed-corporate.mjs",
     "db:reset": "prisma db push --force-reset && node prisma/seed.mjs"
   },
   "dependencies": {

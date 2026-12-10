@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AuthUser } from "@/types/auth";
+import { CLIENT_ROLES } from "@/types/auth";
 import {
   removeSavedPackage,
   readSavedPackages,
@@ -37,7 +38,7 @@ export function useClientAccount() {
 
         const result = (await response.json()) as AuthResponse;
         if (active) {
-          setUser(result.ok && result.user?.role === "USER" ? result.user : null);
+          setUser(result.ok && result.user && CLIENT_ROLES.includes(result.user.role as (typeof CLIENT_ROLES)[number]) ? result.user : null);
           setAuthError("");
         }
       } catch {
@@ -52,7 +53,7 @@ export function useClientAccount() {
 
     function handleUserUpdated(event: Event) {
       const updatedUser = (event as CustomEvent<AuthUser>).detail;
-      if (updatedUser) setUser(updatedUser.role === "USER" ? updatedUser : null);
+      if (updatedUser) setUser(CLIENT_ROLES.includes(updatedUser.role as (typeof CLIENT_ROLES)[number]) ? updatedUser : null);
     }
 
     void loadUser();

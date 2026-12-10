@@ -12,16 +12,22 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
+<<<<<<< HEAD
 const clientInputClass =
   '!h-11 !rounded-[12px] !border-[#e2e8f0] !bg-white !px-4 !text-[16px] focus:!border-electric focus:!ring-2 focus:!ring-electric/15';
 const clientButtonClass =
   '!h-11 !rounded-[12px] !px-6 !text-[14px] !font-semibold';
+=======
+import { fieldInputClass, registerPrimaryButtonClass } from './constants';
+import type { ClientRole } from '@/types/auth';
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
 
-export function ClientRegisterForm() {
+export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
@@ -55,8 +61,13 @@ export function ClientRegisterForm() {
     if (confirmPassword !== password) {
       errors.confirmPassword = 'Konfirmasi kata sandi tidak cocok.';
     }
+<<<<<<< HEAD
     if (!agreedTerms) {
       errors.agreedTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
+=======
+    if (role === 'CLIENT_CORPORATE' && companyName.trim().length < 2) {
+      errors.corporateOrganizationName = 'Nama perusahaan minimal 2 karakter.';
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
     }
 
     setFieldErrors(errors);
@@ -80,8 +91,13 @@ export function ClientRegisterForm() {
           phone: normalizePhone(phone),
           password,
           confirmPassword,
+<<<<<<< HEAD
           role: 'USER',
           agreedToTerms: agreedTerms,
+=======
+          role,
+          ...(role === 'CLIENT_CORPORATE' ? { corporateOrganizationName: companyName.trim() } : {}),
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
         }),
       });
 
@@ -204,9 +220,60 @@ export function ClientRegisterForm() {
               fieldErrors.phone ? '!border-red-400 !bg-red-50/40' : ''
             }`}
           />
+<<<<<<< HEAD
         </div>
         {fieldErrors.phone && (
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.phone}</p>
+=======
+          {fieldErrors.phone && (
+            <p className="text-[11px] font-medium text-red-600">{fieldErrors.phone}</p>
+          )}
+        </AuthField>
+      </div>
+
+      {role === 'CLIENT_CORPORATE' && (
+        <AuthField label="Nama Perusahaan *" htmlFor="register-company-name">
+          <AuthInput
+            id="register-company-name"
+            type="text"
+            name="corporateOrganizationName"
+            required
+            minLength={2}
+            maxLength={120}
+            value={companyName}
+            onChange={(event) => {
+              setCompanyName(event.target.value);
+              clearFieldError('corporateOrganizationName');
+            }}
+            placeholder="contoh: PT Example Indonesia"
+            aria-invalid={Boolean(fieldErrors.corporateOrganizationName)}
+            className={fieldInputClass(fieldErrors.corporateOrganizationName)}
+          />
+          {fieldErrors.corporateOrganizationName && (
+            <p className="text-[11px] font-medium text-red-600">{fieldErrors.corporateOrganizationName}</p>
+          )}
+        </AuthField>
+      )}
+
+      <AuthField label="Alamat Email *" htmlFor="register-email">
+        <AuthInput
+          id="register-email"
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearFieldError('email');
+          }}
+          placeholder="nama@email.com"
+          aria-invalid={Boolean(fieldErrors.email)}
+          className={fieldInputClass(fieldErrors.email)}
+        />
+        {fieldErrors.email && (
+          <p className="text-[11px] font-medium text-red-600">{fieldErrors.email}</p>
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
         )}
       </AuthField>
 
