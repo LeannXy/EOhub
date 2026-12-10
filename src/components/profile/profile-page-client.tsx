@@ -24,6 +24,13 @@ type ActivityOrder = {
   status: "PENDING" | "ACCEPTED" | "REJECTED";
   vendorProfile?: { businessName: string };
   customerName?: string;
+  review?: {
+    id: string;
+    rating: number;
+    body: string;
+    vendorReply: string | null;
+    createdAt: string;
+  } | null;
 };
 
 const roleLabels: Record<AuthUserWithProfile["role"], string> = {
@@ -151,7 +158,40 @@ export default function ProfilePageClient({
         if (!response.ok || !result.ok || !Array.isArray(result.orders)) {
           throw new Error(result.error ?? "Riwayat aktivitas belum dapat dimuat.");
         }
-        if (active) setActivityOrders(result.orders);
+        if (active) {
+          setActivityOrders(result.orders);
+          if (user.role === "USER" || user.role === "CLIENT_CORPORATE") {
+            const persistedReviews = result.orders.flatMap((order) =>
+              order.review
+                ? [{
+                    id: order.review.id,
+                    orderId: order.id,
+                    packageName: order.packageName,
+                    eventName: order.eventName,
+                    rating: order.review.rating,
+                    review: order.review.body,
+                    vendorReply: order.review.vendorReply,
+                    createdAt: order.review.createdAt,
+                  }]
+                : [],
+            );
+            let localReviews: LocalReview[] = [];
+            try {
+              localReviews = readLocalReviews(user.id);
+            } catch (loadError) {
+              setReviewsError(
+                loadError instanceof Error
+                  ? loadError.message
+                  : "Riwayat ulasan lokal belum dapat dibaca.",
+              );
+            }
+            const persistedOrderIds = new Set(persistedReviews.map((review) => review.orderId));
+            setReviews([
+              ...persistedReviews,
+              ...localReviews.filter((review) => !review.orderId || !persistedOrderIds.has(review.orderId)),
+            ]);
+          }
+        }
       } catch (loadError) {
         if (active) {
           setActivityError(
@@ -166,26 +206,6 @@ export default function ProfilePageClient({
     }
 
     void loadActivity();
-    return () => {
-      active = false;
-    };
-  }, [user.id, user.role]);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.resolve().then(() => {
-      if (!active || (user.role !== "USER" && user.role !== "CLIENT_CORPORATE")) return;
-      try {
-        setReviews(readLocalReviews(user.id));
-      } catch (loadError) {
-        setReviewsError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Riwayat ulasan lokal belum dapat dibaca.",
-        );
-      }
-    });
-
     return () => {
       active = false;
     };
@@ -484,6 +504,16 @@ export default function ProfilePageClient({
                 <p className="mt-2 text-[10px] leading-5 text-[#586174]">
                   {review.review}
                 </p>
+                {review.vendorReply && (
+                  <div className="mt-3 rounded-[8px] bg-canvas px-3 py-2.5">
+                    <p className="text-[9px] font-semibold text-navy">
+                      Balasan vendor
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-[10px] leading-5 text-muted">
+                      {review.vendorReply}
+                    </p>
+                  </div>
+                )}
                 <p className="mt-2 text-[9px] text-muted">
                   Ulasan · {formatActivityDate(review.createdAt)}
                 </p>
@@ -497,7 +527,7 @@ export default function ProfilePageClient({
             )}
             {(user.role === "USER" || user.role === "CLIENT_CORPORATE") && reviews.length > 0 && (
               <p className="text-[9px] text-muted">
-                Riwayat rating disimpan di browser ini.
+                Ulasan pesanan tersimpan di akun Anda; ulasan simulasi hanya tersimpan di browser ini.
               </p>
             )}
           </div>

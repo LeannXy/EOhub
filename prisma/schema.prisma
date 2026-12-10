@@ -197,6 +197,7 @@ model VendorPackage {
   orders           PackageOrder[]
   vendorInclusions PartnerPackageInclusion[] @relation("VendorPackageInclusions")
   partnerInclusions PartnerPackageInclusion[] @relation("PartnerPackage")
+  reviews          PackageReview[]
 
   @@index([businessProfileId, updatedAt])
   @@map("vendor_packages")
@@ -227,6 +228,7 @@ model PackageOrder {
   vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
   messages      PackageOrderMessage[]
   partnerLines  PackageOrderPartnerLine[]
+  review        PackageReview?
 
   @@index([userId, createdAt])
   @@index([vendorProfileId, status, createdAt])
@@ -319,6 +321,24 @@ model PackageOrderMessage {
 
   @@index([orderId, createdAt])
   @@map("package_order_messages")
+}
+
+model PackageReview {
+  id                 String   @id @default(cuid())
+  orderId            String   @unique @map("order_id")
+  vendorPackageId    String?  @map("vendor_package_id")
+  rating             Int
+  body               String
+  vendorReply        String?  @map("vendor_reply")
+  vendorRepliedAt    DateTime? @map("vendor_replied_at")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  order         PackageOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  vendorPackage VendorPackage? @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
+
+  @@index([vendorPackageId, createdAt])
+  @@map("package_reviews")
 }
 
 model AdminAuditLog {

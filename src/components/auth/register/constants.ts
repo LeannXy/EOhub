@@ -12,8 +12,8 @@ export interface RoleCardOption {
 export const ROLE_CARDS: readonly RoleCardOption[] = [
   {
     role: 'USER',
-    label: 'Client',
-    description: 'Cari vendor dan kelola kebutuhan acara Anda.',
+    label: 'Personal',
+    description: 'Rencanakan wedding, ulang tahun, dan acara pribadi.',
     Icon: UserRound,
   },
   {
@@ -24,14 +24,14 @@ export const ROLE_CARDS: readonly RoleCardOption[] = [
   },
   {
     role: 'PARTNER',
-    label: 'Partner',
-    description: 'Berkolaborasi dalam pengelolaan dan dukungan acara.',
+    label: 'Perusahaan / Instansi',
+    description: 'Kelola kebutuhan event organisasi secara rutin.',
     Icon: BadgeCheck,
   },
   {
     role: 'VENDOR',
     label: 'Vendor',
-    description: 'Tawarkan layanan acara kepada klien EOHub.',
+    description: 'Bergabung menjadi partner penyedia layanan EOHub.',
     Icon: Building2,
   },
 ];

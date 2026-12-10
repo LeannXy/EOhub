@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import ContentHub from "@/components/pages/inspirasi/content-hub";
+import InspirationsPage from "@/components/pages/inspirations-page";
 
 export const metadata: Metadata = {
-  title: "Event Guide & Inspirasi - EOHub",
+  title: "Inspirasi Acara EOHub",
   description:
-    "Temukan inspirasi, panduan praktis, dan informasi perencanaan acara EOHub.",
+    "Jelajahi konsep acara yang dikurasi untuk pernikahan, konferensi, dan momen spesial bersama EOHub.",
 };
 
 export default function Page() {
-  return <ContentHub />;
+  return <InspirationsPage />;
 }

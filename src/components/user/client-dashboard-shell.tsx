@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import {
   CircleHelp,
   ClipboardList,
+  CreditCard,
   Heart,
   Home,
   Sparkles,
@@ -18,6 +19,7 @@ import { getInitials } from "@/types/auth";
 const desktopNavigation = [
   { label: "Dashboard", href: "/dashboard", icon: Home },
   { label: "Pesanan Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
+  { label: "Pembayaran", href: "/dashboard/pembayaran", icon: CreditCard },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
   { label: "Rating & Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
@@ -26,6 +28,7 @@ const desktopNavigation = [
 const mobileNavigation = [
   { label: "Beranda", href: "/dashboard", icon: Home },
   { label: "Acara Saya", href: "/dashboard/acara-saya", icon: ClipboardList },
+  { label: "Bayar", href: "/dashboard/pembayaran", icon: CreditCard },
   { label: "Favorit", href: "/dashboard/favorit", icon: Heart },
   { label: "Ulasan", href: "/dashboard/ulasan", icon: Star },
   { label: "Profil", href: "/dashboard/profil", icon: UserRound },
@@ -58,7 +61,7 @@ export default function ClientDashboardShell({
 
         <nav aria-label="Navigasi client" className="mt-9 grid gap-1">
           {desktopNavigation.map(({ label, href, icon: Icon }) => {
-            const active = label === "Pesanan Saya"
+            const active = label === "Pesanan Saya" || label === "Pembayaran"
               ? pathname === href || pathname.startsWith(`${href}/`)
               : pathname === href;
 
@@ -110,7 +113,7 @@ export default function ClientDashboardShell({
         {children}
       </main>
 
-      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-5 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
+      <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-40 grid h-[62px] grid-cols-6 border-t border-[#e5e8ed] bg-white min-[900px]:hidden">
         {mobileNavigation.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
           return (
