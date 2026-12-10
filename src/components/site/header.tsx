@@ -11,6 +11,7 @@ import {
 } from "./data";
 import MobileNavigation from "./mobile-navigation";
 import {
+  CLIENT_ROLES,
   getInitials,
   ROLE_DEFAULT_REDIRECT,
   type AuthUser,
@@ -32,7 +33,7 @@ export default function Header({
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const { favorites } = useSavedPackages(
-    authChecked && user?.role === "USER" ? user.id : null,
+    authChecked && user && CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) ? user.id : null,
   );
 
   useEffect(() => {
@@ -120,8 +121,13 @@ export default function Header({
           })}
         </nav>
 
+<<<<<<< HEAD
         <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1201px]:gap-4">
           {authChecked && user?.role === "USER" && (
+=======
+        <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1051px]:gap-3">
+          {authChecked && user && CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) && (
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
             <>
               <Link
                 href="/favorites"

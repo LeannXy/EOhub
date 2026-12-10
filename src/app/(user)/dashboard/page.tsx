@@ -1,11 +1,32 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import ClientDashboard from "@/components/user/client-dashboard";
+import { requireRolePage } from "@/server/lib/require-role-page";
 
 export const metadata: Metadata = {
-  title: "Acara Saya - EOHub",
-  description: "Kelola seluruh rencana dan acara Anda di EOHub.",
+  title: "Dashboard - EOHub",
+  description: "Ringkasan acara dan pesanan Anda di EOHub.",
 };
 
+async function ClientDashboardLoader() {
+  const user = await requireRolePage(["USER", "CLIENT_CORPORATE"]);
+  if (user.role === "CLIENT_CORPORATE") {
+    const { default: CorporateDashboard } = await import("@/components/corporate/corporate-dashboard");
+    return <CorporateDashboard user={user} />;
+  }
+  return <ClientDashboard user={user} />;
+}
+
 export default function Page() {
-  redirect("/dashboard/acara-saya");
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#f7f9fb] font-eohub text-sm text-[#697386]">
+          Memuat dashboard...
+        </main>
+      }
+    >
+      <ClientDashboardLoader />
+    </Suspense>
+  );
 }

@@ -1,7 +1,10 @@
-export const ROLES = ['USER', 'PARTNER', 'VENDOR', 'ADMIN'] as const;
+export const ROLES = ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 
-export const REGISTERABLE_ROLES = ['USER', 'PARTNER', 'VENDOR'] as const;
+export const CLIENT_ROLES = ['USER', 'CLIENT_CORPORATE'] as const;
+export type ClientRole = (typeof CLIENT_ROLES)[number];
+
+export const REGISTERABLE_ROLES = ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR'] as const;
 export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 
 export const LEGAL_TYPES = ['PERORANGAN', 'CV', 'PT', 'LAINNYA'] as const;
@@ -36,7 +39,7 @@ export const LOGIN_PORTALS = ['user', 'partner', 'vendor_admin'] as const;
 export type LoginPortal = (typeof LOGIN_PORTALS)[number];
 
 export const PORTAL_ALLOWED_ROLES: Record<LoginPortal, readonly Role[]> = {
-  user: ['USER'],
+  user: CLIENT_ROLES,
   partner: ['PARTNER'],
   vendor_admin: ['VENDOR', 'ADMIN'],
 };
@@ -49,6 +52,7 @@ export const PORTAL_LABELS: Record<LoginPortal, string> = {
 
 export const ROLE_DEFAULT_REDIRECT: Record<Role, string> = {
   USER: '/dashboard',
+  CLIENT_CORPORATE: '/dashboard',
   PARTNER: '/partner/dashboard',
   VENDOR: '/vendor/dashboard',
   ADMIN: '/admin/dashboard',
@@ -60,9 +64,9 @@ export interface RouteRoleRule {
 }
 
 export const ROUTE_ROLE_RULES: readonly RouteRoleRule[] = [
-  { prefix: '/dashboard', allowedRoles: ['USER'] },
-  { prefix: '/events', allowedRoles: ['USER'] },
-  { prefix: '/bookings', allowedRoles: ['USER'] },
+  { prefix: '/dashboard', allowedRoles: CLIENT_ROLES },
+  { prefix: '/events', allowedRoles: CLIENT_ROLES },
+  { prefix: '/bookings', allowedRoles: CLIENT_ROLES },
   { prefix: '/partner', allowedRoles: ['PARTNER'] },
   { prefix: '/vendor', allowedRoles: ['VENDOR'] },
   { prefix: '/admin', allowedRoles: ['ADMIN'] },
@@ -208,6 +212,7 @@ export interface RegisterInput {
   password: string;
   confirmPassword: string;
   role: RegisterableRole;
+  corporateOrganizationName?: string;
   agreedToTerms?: boolean;
   businessProfile?: BusinessProfileInput;
 }

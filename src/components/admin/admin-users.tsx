@@ -7,7 +7,7 @@ type AdminUser = {
   username: string;
   email: string;
   phone: string;
-  role: "USER" | "PARTNER" | "VENDOR" | "ADMIN";
+  role: "USER" | "CLIENT_CORPORATE" | "PARTNER" | "VENDOR" | "ADMIN";
   isActive: boolean;
   createdAt: string;
   businessProfile: {

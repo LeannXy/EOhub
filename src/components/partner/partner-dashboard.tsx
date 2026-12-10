@@ -21,6 +21,7 @@ import {
   Star,
   UserRound,
   X,
+  Handshake,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -35,6 +36,7 @@ import { PartnerStateContext } from "./partner-state";
 
 const navigation = [
   { section: "overview", label: "Dashboard", href: "/partner/dashboard", icon: LayoutDashboard },
+<<<<<<< HEAD
   { section: "orders", label: "Order Requests", href: "/partner/dashboard/permintaan", icon: ShoppingCart },
   { section: "quotes", label: "Quotation Requests", icon: FileText, disabled: true },
   { section: "events", label: "Confirmed Events", href: "/partner/dashboard/pelaksanaan", icon: CalendarCheck2 },
@@ -48,6 +50,28 @@ const navigation = [
   { section: "messages", label: "Messages", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
 ] as const;
 
+=======
+  { section: "permintaan", label: "Permintaan & Pesanan", href: "/partner/dashboard/permintaan", icon: PackageOpen },
+  { section: "paket", label: "Paket & Penawaran", href: "/partner/dashboard/paket", icon: CalendarCheck2 },
+  { section: "pelaksanaan", label: "Pelaksanaan Acara", href: "/partner/dashboard/pelaksanaan", icon: Users },
+  { section: "keuangan", label: "Keuangan", href: "/partner/dashboard/keuangan", icon: WalletCards },
+  { section: "komunikasi", label: "Pesan & Notifikasi", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
+  { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
+  { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
+] as const;
+
+const routeTitles: Record<string, string> = {
+  "/partner/dashboard": "Dashboard Partner",
+  "/partner/dashboard/permintaan": "Permintaan & Pesanan",
+  "/partner/dashboard/paket": "Paket & Penawaran",
+  "/partner/dashboard/pelaksanaan": "Pelaksanaan Acara",
+  "/partner/dashboard/keuangan": "Keuangan",
+  "/partner/dashboard/komunikasi": "Pesan & Notifikasi",
+  "/partner/dashboard/organisasi": "Organisasi",
+  "/partner/dashboard/vendor": "Vendor",
+};
+
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
 export default function PartnerDashboard({
   children,
   user,

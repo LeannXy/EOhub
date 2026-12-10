@@ -35,6 +35,7 @@ type ActivityOrder = {
 
 const roleLabels: Record<AuthUserWithProfile["role"], string> = {
   USER: "Client",
+  CLIENT_CORPORATE: "Client Korporat",
   VENDOR: "Vendor",
   PARTNER: "Partner",
   ADMIN: "Admin",
@@ -136,7 +137,7 @@ export default function ProfilePageClient({
 
     async function loadActivity() {
       const endpoint =
-        user.role === "USER"
+        (user.role === "USER" || user.role === "CLIENT_CORPORATE")
           ? "/api/package-orders"
           : user.role === "VENDOR"
             ? "/api/vendor/package-orders"
@@ -206,6 +207,29 @@ export default function ProfilePageClient({
     };
   }, [user.id, user.role]);
 
+<<<<<<< HEAD
+=======
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active || (user.role !== "USER" && user.role !== "CLIENT_CORPORATE")) return;
+      try {
+        setReviews(readLocalReviews(user.id));
+      } catch (loadError) {
+        setReviewsError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Riwayat ulasan lokal belum dapat dibaca.",
+        );
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [user.id, user.role]);
+
+>>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
   function updateBusiness<K extends keyof BusinessProfile>(
     key: K,
     value: BusinessProfile[K],
@@ -520,7 +544,7 @@ export default function ProfilePageClient({
                 {reviewsError}
               </p>
             )}
-            {user.role === "USER" && reviews.length > 0 && (
+            {(user.role === "USER" || user.role === "CLIENT_CORPORATE") && reviews.length > 0 && (
               <p className="text-[9px] text-muted">
                 Ulasan pesanan tersimpan di akun Anda; ulasan simulasi hanya tersimpan di browser ini.
               </p>
