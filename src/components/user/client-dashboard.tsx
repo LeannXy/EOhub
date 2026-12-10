@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 
 type ClientPackageOrder = {
@@ -56,7 +57,8 @@ export type ClientDashboardSection =
   | "dokumen"
   | "pesan"
   | "ai"
-  | "profil";
+  | "profil"
+  | "pengaturan";
 
 const navigation = [
   { label: "Dashboard", section: "dashboard", icon: LayoutDashboard },
@@ -72,6 +74,7 @@ const navigation = [
   { label: "Pesan", section: "pesan", icon: MessageSquare },
   { label: "EOHub AI", section: "ai", icon: Sparkles },
   { label: "Profil", section: "profil", icon: Contact },
+  { label: "Pengaturan", section: "pengaturan", icon: Settings },
 ] as const;
 
 const sectionTitles: Record<ClientDashboardSection, string> = {
@@ -88,6 +91,7 @@ const sectionTitles: Record<ClientDashboardSection, string> = {
   pesan: "Pesan",
   ai: "EOHub AI",
   profil: "Profil",
+  pengaturan: "Pengaturan",
 };
 
 const formatCurrency = (value: number) =>
@@ -292,7 +296,7 @@ export default function ClientDashboard({
             <span aria-label="Notifikasi" title="Notifikasi" className="grid size-8 place-items-center rounded-md text-[#343b49]">
               <Bell size={15} strokeWidth={1.7} />
             </span>
-            <SectionLink section="profil" className="hidden size-8 place-items-center rounded-md hover:bg-[#f3f5f8] min-[520px]:grid" ariaLabel="Pengaturan">
+            <SectionLink section="pengaturan" className="hidden size-8 place-items-center rounded-md hover:bg-[#f3f5f8] min-[520px]:grid" ariaLabel="Pengaturan">
               <Settings size={15} strokeWidth={1.7} />
             </SectionLink>
             <SectionLink
@@ -479,6 +483,14 @@ export default function ClientDashboard({
                 )}
               </section>
             </>
+          )}
+          {activeSection === "pengaturan" && (
+            <section aria-label="Pengaturan akun" className="mt-4">
+              <LogoutButton
+                label="Logout"
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#d92d20] px-4 text-[10px] font-medium text-white transition-colors hover:bg-[#b42318] disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </section>
           )}
         </main>
       </div>

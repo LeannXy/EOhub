@@ -17,6 +17,7 @@ const clientSections = [
   "pesan",
   "ai",
   "profil",
+  "pengaturan",
 ] as const;
 
 const sectionTitles: Record<(typeof clientSections)[number], string> = {
@@ -32,6 +33,7 @@ const sectionTitles: Record<(typeof clientSections)[number], string> = {
   pesan: "Pesan",
   ai: "EOHub AI",
   profil: "Profil",
+  pengaturan: "Pengaturan",
 };
 
 export function generateStaticParams() {
