@@ -250,6 +250,9 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
   const password = typeof raw.password === 'string' ? raw.password : '';
   const confirmPassword = typeof raw.confirmPassword === 'string' ? raw.confirmPassword : '';
   const role = typeof raw.role === 'string' ? raw.role.trim().toUpperCase() : '';
+  const corporateOrganizationName = typeof raw.corporateOrganizationName === 'string'
+    ? raw.corporateOrganizationName.trim()
+    : '';
   const agreedToTerms = raw.agreedToTerms === undefined ? true : Boolean(raw.agreedToTerms);
 
   if (!username) {
@@ -283,7 +286,10 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
   }
 
   if (!REGISTERABLE_ROLES.includes(role as RegisterableRole)) {
-    fieldErrors.role = 'Role registrasi hanya tersedia untuk USER, PARTNER, atau VENDOR.';
+    fieldErrors.role = 'Role registrasi tidak tersedia.';
+  }
+  if (role === 'CLIENT_CORPORATE' && (corporateOrganizationName.length < 2 || corporateOrganizationName.length > 120)) {
+    fieldErrors.corporateOrganizationName = 'Nama perusahaan wajib diisi (2–120 karakter).';
   }
 
   let businessProfile: BusinessProfileInput | undefined;
@@ -311,6 +317,7 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
       password,
       confirmPassword,
       role: role as RegisterableRole,
+      ...(role === 'CLIENT_CORPORATE' ? { corporateOrganizationName } : {}),
       agreedToTerms,
       businessProfile,
     },

@@ -345,7 +345,7 @@ export default function CatalogBrowser({
   const [filtersExpanded, setFiltersExpanded] = useState(Boolean(initialCategory));
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const { user, authError } = useClientAccount();
-  const userId = user?.role === "USER" ? user.id : null;
+  const userId = user && (user.role === "USER" || user.role === "CLIENT_CORPORATE") ? user.id : null;
   const { favorites, storageError, toggle } = useSavedPackages(userId);
   const favoriteIds = useMemo(
     () => new Set(favorites.map((item) => item.id)),
