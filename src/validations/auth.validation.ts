@@ -293,8 +293,8 @@ export function validateRegisterInput(payload: unknown): ValidationResult<Regist
   }
 
   let businessProfile: BusinessProfileInput | undefined;
-  if (role === 'PARTNER' || role === 'VENDOR') {
-    businessProfile = validateBusinessProfile(raw.businessProfile, fieldErrors, role === 'VENDOR');
+  if (role === 'VENDOR') {
+    businessProfile = validateBusinessProfile(raw.businessProfile, fieldErrors, true);
     if (!agreedToTerms) {
       fieldErrors.agreedToTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
     }

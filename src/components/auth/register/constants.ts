@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, BriefcaseBusiness, UserRound } from 'lucide-react';
+import { Building2, BriefcaseBusiness, UserRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { RegisterableRole } from '@/types/auth';
 
@@ -18,15 +18,9 @@ export const ROLE_CARDS: readonly RoleCardOption[] = [
   },
   {
     role: 'CLIENT_CORPORATE',
-    label: 'Client Korporat',
+    label: 'Corporate Partner',
     description: 'Kelola event perusahaan, kalender, anggaran, dan tim Anda.',
     Icon: BriefcaseBusiness,
-  },
-  {
-    role: 'PARTNER',
-    label: 'Perusahaan / Instansi',
-    description: 'Kelola kebutuhan event organisasi secara rutin.',
-    Icon: BadgeCheck,
   },
   {
     role: 'VENDOR',

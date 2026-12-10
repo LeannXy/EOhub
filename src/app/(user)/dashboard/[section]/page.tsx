@@ -62,8 +62,8 @@ async function UserSectionLoader({
 }) {
   const { section } = await params;
   if (!clientSections.includes(section as (typeof clientSections)[number])) notFound();
-  const user = await requireRolePage(["USER", "CLIENT_CORPORATE"]);
-  if (user.role === "CLIENT_CORPORATE") redirect("/dashboard");
+  const user = await requireRolePage(["USER", "CLIENT_CORPORATE", "PARTNER"]);
+  if (user.role === "CLIENT_CORPORATE" || user.role === "PARTNER") redirect("/dashboard");
 
   return (
     <ClientDashboard user={user} activeSection={section as ClientDashboardSection} />

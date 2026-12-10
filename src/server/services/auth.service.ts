@@ -117,7 +117,7 @@ export async function registerUser(input: RegisterInput): Promise<{
     throw new AuthError('Nomor telepon sudah terdaftar.', 409, 'PHONE_ALREADY_EXISTS');
   }
 
-  const requiresApproval = input.role === 'PARTNER' || input.role === 'VENDOR';
+  const requiresApproval = input.role === 'VENDOR';
   const createdRecord = await authRepository.create({
     username: input.username,
     email: input.email,

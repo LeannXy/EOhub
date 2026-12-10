@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 async function ClientDashboardLoader() {
-  const user = await requireRolePage(["USER", "CLIENT_CORPORATE"]);
-  if (user.role === "CLIENT_CORPORATE") {
+  const user = await requireRolePage(["USER", "CLIENT_CORPORATE", "PARTNER"]);
+  if (user.role === "CLIENT_CORPORATE" || user.role === "PARTNER") {
     const { default: CorporateDashboard } = await import("@/components/corporate/corporate-dashboard");
     return <CorporateDashboard user={user} />;
   }
