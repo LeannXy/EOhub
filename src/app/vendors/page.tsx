@@ -4,7 +4,7 @@ import { VendorDirectory } from "@/components/pages/vendor-directory";
 import { listPublicBusinessDirectory } from "@/server/services/vendor-package.service";
 
 export const metadata: Metadata = {
-  title: "Vendor & Partner - EOHub",
+  title: "Vendor & Partner Terverifikasi | EOHub",
   description: "Temukan vendor dan partner terverifikasi beserta produk dan layanan mereka.",
 };
 

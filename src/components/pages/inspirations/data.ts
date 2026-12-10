@@ -1,5 +1,6 @@
 export type Inspiration = {
   slug: string;
+  articleSlug: string;
   title: string;
   category: string;
   city: string;
@@ -13,6 +14,7 @@ export type Inspiration = {
 export const inspirations: Inspiration[] = [
   {
     slug: "midnight-orchid-gala",
+    articleSlug: "biaya-wedding-500-tamu-yogyakarta",
     title: "Midnight Orchid Gala",
     category: "Wedding",
     city: "Jakarta",
@@ -24,6 +26,7 @@ export const inspirations: Inspiration[] = [
   },
   {
     slug: "future-summit",
+    articleSlug: "panduan-memilih-vendor-dokumentasi",
     title: "The Future Summit",
     category: "Corporate",
     city: "Bali",
@@ -35,6 +38,7 @@ export const inspirations: Inspiration[] = [
   },
   {
     slug: "golden-hour-al-fresco",
+    articleSlug: "10-venue-wedding-yogyakarta-nuansa-alam",
     title: "Golden Hour Al Fresco",
     category: "Social Event",
     city: "Bandung",
@@ -46,6 +50,7 @@ export const inspirations: Inspiration[] = [
   },
   {
     slug: "monolith-emerald-reveal",
+    articleSlug: "tren-team-building-perusahaan-2026",
     title: "Monolith Emerald Reveal",
     category: "Launch Event",
     city: "Jakarta",
@@ -57,6 +62,7 @@ export const inspirations: Inspiration[] = [
   },
   {
     slug: "knowledge-hub-series",
+    articleSlug: "checklist-corporate-gathering",
     title: "Knowledge Hub Series",
     category: "Seminar",
     city: "Surabaya",

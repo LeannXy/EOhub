@@ -1,39 +1,36 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import PackagesPage from "@/components/pages/packages-page";
+import PackageRecommendations from "@/components/pages/packages/package-recommendations";
 import { inspirations } from "@/components/pages/inspirations/data";
-import { listPublicVendorPackages } from "@/server/services/vendor-package.service";
+import SiteLayout from "@/components/site/site-layout";
 
 type PackageSearchParams = {
   concept?: string | string[];
-  category?: string | string[];
 };
 
 export const metadata: Metadata = {
-  title: "Katalog Paket Acara EOHub",
+  title: "Rekomendasi Paket Acara EOHub",
   description:
-    "Temukan dan bandingkan paket acara EOHub berdasarkan kategori, lokasi, anggaran, dan kapasitas.",
+    "Bandingkan rekomendasi paket acara berdasarkan kebutuhan dan anggaran Anda.",
 };
 
-async function PackagesWithConcept({
+async function RecommendationsWithConcept({
   searchParams,
 }: {
   searchParams: Promise<PackageSearchParams>;
 }) {
-  const { concept, category } = await searchParams;
+  const { concept } = await searchParams;
   const conceptSlug = Array.isArray(concept) ? concept[0] : concept;
-  const initialCategory = Array.isArray(category) ? category[0] : category;
   const selectedConcept = inspirations.find(
     (inspiration) => inspiration.slug === conceptSlug,
   );
-  const packages = await listPublicVendorPackages();
 
   return (
-    <PackagesPage
-      packages={packages}
-      conceptTitle={selectedConcept?.title}
-      initialCategory={initialCategory}
-    />
+    <SiteLayout activeHref="/packages">
+      <main>
+        <PackageRecommendations conceptTitle={selectedConcept?.title} />
+      </main>
+    </SiteLayout>
   );
 }
 
@@ -43,8 +40,14 @@ export default function Page({
   searchParams: Promise<PackageSearchParams>;
 }) {
   return (
-    <Suspense fallback={<PackagesPage packages={[]} loading />}>
-      <PackagesWithConcept searchParams={searchParams} />
+    <Suspense
+      fallback={
+        <SiteLayout activeHref="/packages">
+          <main />
+        </SiteLayout>
+      }
+    >
+      <RecommendationsWithConcept searchParams={searchParams} />
     </Suspense>
   );
 }

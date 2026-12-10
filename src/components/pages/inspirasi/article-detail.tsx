@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowUp,
   CalendarDays,
   ChevronDown,
   Clock3,
@@ -92,10 +91,10 @@ export default function ArticleDetail({ article }: { article: Article }) {
         style={{ width: `${Math.min(100, progress)}%` }}
         aria-hidden="true"
       />
-      <Container className="py-6 min-[621px]:py-8">
+      <Container className="py-5 min-[621px]:py-8">
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex flex-wrap items-center gap-2 text-[10px] text-muted"
+          className="mb-6 flex flex-wrap items-center gap-2 text-[10px] text-muted min-[901px]:mb-8"
         >
           <Link href="/" className="hover:text-electric">
             Beranda
@@ -111,16 +110,16 @@ export default function ArticleDetail({ article }: { article: Article }) {
         </nav>
 
         <header className="mx-auto max-w-[960px] text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-electric">
+          <p className="inline-flex rounded-full bg-electric/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[.14em] text-electric">
             {article.category}
           </p>
-          <h1 className="mx-auto mt-3 max-w-[820px] text-[clamp(32px,6vw,48px)] font-bold leading-[1.12] tracking-[-.05em] text-navy">
+          <h1 className="mx-auto mt-4 max-w-[820px] text-[clamp(30px,5vw,46px)] font-bold leading-[1.14] tracking-[-.045em] text-navy">
             {article.title}
           </h1>
-          <p className="mx-auto mt-4 max-w-[680px] text-[13px] leading-[1.75] text-muted">
+          <p className="mx-auto mt-4 max-w-[680px] text-[12px] leading-[1.8] text-muted min-[621px]:text-[13px]">
             {article.excerpt}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-4 text-[10px] text-muted">
+          <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[10px] text-muted">
             <span className="flex items-center gap-1.5">
               <UserRound size={13} aria-hidden="true" />
               {article.author}
@@ -136,19 +135,19 @@ export default function ArticleDetail({ article }: { article: Article }) {
           </div>
         </header>
 
-        <div className="relative mt-7 h-[260px] overflow-hidden rounded-[18px] bg-[#e5e8ec] min-[621px]:h-[430px]">
+        <div className="relative mt-7 h-[220px] overflow-hidden rounded-[14px] bg-[#e5e8ec] min-[621px]:h-[350px] min-[901px]:mt-9 min-[901px]:h-[420px] min-[901px]:rounded-[18px]">
           <Image
             src={article.coverImage}
             alt={article.title}
             fill
             priority
-            sizes="(max-width: 900px) 100vw, 960px"
+            sizes="(max-width: 900px) 100vw, 1280px"
             className="object-cover"
           />
         </div>
 
         {headings.length > 1 && (
-          <div className="mx-auto mt-5 max-w-[960px] min-[901px]:hidden">
+          <div className="mx-auto mt-5 max-w-[1120px] min-[981px]:hidden">
             <button
               type="button"
               onClick={() => setTocOpen((open) => !open)}
@@ -179,33 +178,32 @@ export default function ArticleDetail({ article }: { article: Article }) {
           </div>
         )}
 
-        <div className="mx-auto mt-7 grid w-full min-w-0 max-w-[960px] gap-8 min-[901px]:grid-cols-[180px_minmax(0,620px)_1fr]">
-          {headings.length > 1 && (
-            <aside className="hidden min-[901px]:block">
-              <div className="sticky top-24 rounded-[12px] border border-line bg-white p-4">
-                <p className="text-[9px] font-bold uppercase tracking-[.12em] text-navy">
-                  Daftar isi
+        <div className="mx-auto mt-7 grid w-full min-w-0 max-w-[1120px] items-start gap-8 min-[981px]:mt-10 min-[981px]:grid-cols-[minmax(0,1fr)_300px] min-[981px]:gap-12">
+          <article
+            className="w-full min-w-0 text-[13px] leading-[1.9] text-[#454b55] min-[621px]:text-[14px]"
+          >
+            {headings.length > 1 && (
+              <nav
+                aria-label="Daftar isi artikel"
+                className="mb-8 hidden rounded-[14px] border border-line bg-white p-5 min-[981px]:block"
+              >
+                <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">
+                  Dalam artikel ini
                 </p>
-                <nav className="mt-3 grid gap-1">
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                   {headings.map((heading) => (
                     <a
                       key={heading.id}
                       href={`#${heading.id}`}
-                      className="border-l border-line py-1.5 pl-3 text-[10px] leading-[1.5] text-muted hover:border-electric hover:text-electric"
+                      className="text-[10px] font-medium text-navy hover:text-electric"
                     >
                       {heading.text}
                     </a>
                   ))}
-                </nav>
-              </div>
-            </aside>
-          )}
+                </div>
+              </nav>
+            )}
 
-          <article
-            className={`w-full min-w-0 text-[13px] leading-[1.85] text-[#454b55] ${
-              headings.length > 1 ? "" : "min-[901px]:col-start-2"
-            }`}
-          >
             {article.content.map((block, index) => {
               if (block.type === "paragraph") {
                 return (
@@ -222,8 +220,8 @@ export default function ArticleDetail({ article }: { article: Article }) {
                     key={block.id}
                     className={`scroll-mt-24 font-bold tracking-[-.03em] text-navy ${
                       block.level === 2
-                        ? "mb-4 mt-8 text-[24px]"
-                        : "mb-3 mt-6 text-[18px]"
+                        ? "mb-4 mt-9 text-[22px] min-[621px]:text-[25px]"
+                        : "mb-3 mt-7 text-[17px] min-[621px]:text-[19px]"
                     }`}
                   >
                     {block.text}
@@ -248,7 +246,7 @@ export default function ArticleDetail({ article }: { article: Article }) {
               if (block.type === "blockquote") {
                 return (
                   <blockquote
-                    className="my-6 border-l-2 border-gold bg-[#fffaf0] px-5 py-4 text-[12px] italic text-navy"
+                    className="my-7 border-l-2 border-gold bg-[#fffaf0] px-5 py-4 text-[12px] italic leading-[1.8] text-navy"
                     key={index}
                   >
                     {block.text}
@@ -258,7 +256,7 @@ export default function ArticleDetail({ article }: { article: Article }) {
               if (block.type === "callout") {
                 return (
                   <aside
-                    className="my-7 rounded-[14px] border border-line bg-white p-5 text-center"
+                    className="my-8 rounded-[14px] border border-line bg-white p-5 text-center min-[621px]:p-7"
                     key={index}
                   >
                     <h2 className="text-[18px] font-bold text-navy">
@@ -353,74 +351,81 @@ export default function ArticleDetail({ article }: { article: Article }) {
             </div>
           </article>
 
-          <aside className="hidden min-[901px]:block" aria-label="Tautan pendukung">
-            <div className="sticky top-24 rounded-[12px] border border-line bg-white p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-navy">
-                Lanjutkan
+          <aside className="grid content-start gap-5" aria-label="Rekomendasi terkait">
+            <section className="rounded-[14px] border border-line bg-white p-5 min-[621px]:p-6">
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-electric">
+                Related Venues &amp; Vendors
+              </p>
+              <h2 className="mt-3 text-[17px] font-bold leading-[1.4] tracking-[-.02em] text-navy">
+                Mulai rencanakan acara Anda
+              </h2>
+              <p className="mt-2 text-[11px] leading-[1.7] text-muted">
+                Temukan pilihan paket acara yang sesuai dengan kebutuhan dan
+                anggaran Anda.
               </p>
               <Link
                 href="/packages"
-                className="mt-3 flex items-center justify-between border-b border-line pb-3 text-[10px] font-semibold text-navy hover:text-electric"
+                className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[9px] bg-electric px-4 text-[10px] font-semibold text-white transition hover:bg-electric/90"
               >
-                Jelajahi paket
+                Jelajahi paket acara
                 <Link2 size={13} aria-hidden="true" />
               </Link>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-muted hover:text-electric"
-              >
-                <ArrowUp size={13} aria-hidden="true" />
-                Kembali ke atas
-              </button>
-            </div>
+            </section>
+
+            {related.length > 0 && (
+              <section className="rounded-[14px] border border-line bg-white p-5 min-[621px]:p-6">
+                <h2 className="text-[12px] font-bold text-navy">
+                  Artikel Terkait
+                </h2>
+                <div className="mt-4 grid gap-4">
+                  {related.map((item) => (
+                    <Link
+                      href={`/inspirasi/${item.slug}`}
+                      key={item.slug}
+                      className="group flex min-w-0 items-start gap-3"
+                    >
+                      <div className="relative h-[64px] w-[76px] shrink-0 overflow-hidden rounded-[8px] bg-canvas">
+                        <Image
+                          src={item.coverImage}
+                          alt=""
+                          fill
+                          sizes="76px"
+                          className="object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[8px] font-semibold uppercase tracking-[.08em] text-electric">
+                          {item.category}
+                        </p>
+                        <h3 className="mt-1 line-clamp-2 text-[10px] font-semibold leading-[1.5] text-navy group-hover:text-electric">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 text-[8px] text-muted">
+                          {item.readingTime} membaca
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <Link
+                  href="/inspirasi"
+                  className="mt-5 inline-flex items-center gap-2 border-t border-line pt-4 text-[10px] font-semibold text-navy hover:text-electric"
+                >
+                  Lihat semua artikel
+                  <ArrowLeft size={13} className="rotate-180" aria-hidden="true" />
+                </Link>
+              </section>
+            )}
           </aside>
         </div>
 
-        {related.length > 0 && (
-          <section className="mx-auto mt-10 max-w-[960px] border-t border-line pt-8">
-            <h2 className="text-[22px] font-bold tracking-[-.03em] text-navy">
-              Artikel terkait
-            </h2>
-            <div className="mt-5 grid gap-4 min-[621px]:grid-cols-3">
-              {related.map((item) => (
-                <Link
-                  href={`/inspirasi/${item.slug}`}
-                  key={item.slug}
-                  className="overflow-hidden rounded-[14px] border border-line bg-white"
-                >
-                  <div className="relative h-[130px]">
-                    <Image
-                      src={item.coverImage}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 620px) 100vw, 320px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <p className="text-[9px] font-semibold text-electric">
-                      {item.category}
-                    </p>
-                    <h3 className="mt-2 text-[12px] font-semibold leading-[1.45] text-navy">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-[9px] text-muted">
-                      {item.readingTime} membaca
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <Link
-              href="/inspirasi"
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-[9px] border border-line bg-white px-4 text-[10px] font-semibold text-navy"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              Kembali ke daftar artikel
-            </Link>
-          </section>
-        )}
+        <Link
+          href="/inspirasi"
+          className="mx-auto mt-8 inline-flex h-10 max-w-[1120px] items-center gap-2 border-t border-line pt-4 text-[10px] font-semibold text-navy hover:text-electric min-[981px]:flex"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          Kembali ke daftar artikel
+        </Link>
       </Container>
     </main>
   );

@@ -1,12 +1,81 @@
+import { io } from 'next/cache';
 import { prisma } from '@/server/lib/prisma';
 import type {
   PublicBusinessDirectoryEntry,
+  PublicPackageReview,
   PublicVendorPackage,
   PublicVendorProfile,
   VendorPackageInput,
 } from '@/types/vendor-package';
 
 export class VendorPackageValidationError extends Error {}
+
+async function getTodayInJakarta() {
+  await io();
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+async function publicPackageReviewWhere(packageIds: string[]) {
+  return {
+    vendorPackageId: { in: packageIds },
+    order: {
+      is: {
+        status: 'ACCEPTED' as const,
+        eventDate: { lt: await getTodayInJakarta() },
+      },
+    },
+  };
+}
+
+async function getPublicPackageReviewSummaries(packageIds: string[]) {
+  if (packageIds.length === 0) return new Map<string, { averageRating: number | null; reviewCount: number }>();
+  const summaries = await prisma.packageReview.groupBy({
+    by: ['vendorPackageId'],
+    where: await publicPackageReviewWhere(packageIds),
+    _avg: { rating: true },
+    _count: { _all: true },
+  });
+
+  return new Map(
+    summaries.flatMap((summary) =>
+      summary.vendorPackageId
+        ? [[summary.vendorPackageId, {
+            averageRating: summary._avg.rating,
+            reviewCount: summary._count._all,
+          }] as const]
+        : [],
+    ),
+  );
+}
+
+function toPublicPackageReview(review: {
+  id: string;
+  rating: number;
+  body: string;
+  vendorReply: string | null;
+  createdAt: Date;
+  order: {
+    packageName: string;
+    eventName: string;
+    user: { username: string };
+  };
+}): PublicPackageReview {
+  return {
+    id: review.id,
+    customerName: review.order.user.username,
+    packageName: review.order.packageName,
+    eventName: review.order.eventName,
+    rating: review.rating,
+    review: review.body,
+    vendorReply: review.vendorReply,
+    createdAt: review.createdAt.toISOString(),
+  };
+}
 
 const MAX_NAME_LENGTH = 100;
 const MAX_CATEGORY_LENGTH = 80;
@@ -166,11 +235,17 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
   });
+  const reviewSummaries = await getPublicPackageReviewSummaries(
+    packages.map((item) => item.id),
+  );
 
   return packages.map((item) => {
     const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
     return {
       id: item.id,
+      accountType: 'VENDOR' as const,
+      averageRating: reviewSummaries.get(item.id)?.averageRating ?? null,
+      reviewCount: reviewSummaries.get(item.id)?.reviewCount ?? 0,
       name: item.name,
       category: item.category,
       description: item.description,
@@ -182,7 +257,6 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
       supportingImageUrls: item.supportingImageUrls,
       createdAt: item.createdAt.toISOString(),
       vendorName: item.businessProfile.businessName,
-      accountType: 'VENDOR',
       vendorUsername: item.businessProfile.user.username,
       city: item.businessProfile.city,
     };
@@ -283,6 +357,7 @@ export async function getPublicVendorProfileByUsername(
       },
     },
     select: {
+      id: true,
       businessName: true,
       businessCategory: true,
       customCategory: true,
@@ -333,6 +408,40 @@ export async function getPublicVendorProfileByUsername(
   }
   const accountType = profile.user.role;
 
+  const packageIds = profile.packages.map((item) => item.id);
+  const today = await getTodayInJakarta();
+  const reviewWhere = {
+    order: {
+      is: {
+        vendorProfileId: profile.id,
+        status: 'ACCEPTED' as const,
+        eventDate: { lt: today },
+      },
+    },
+  };
+  const [packageReviewSummaries, profileReviewSummary, reviews] = await Promise.all([
+    getPublicPackageReviewSummaries(packageIds),
+    prisma.packageReview.aggregate({
+      where: reviewWhere,
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+    prisma.packageReview.findMany({
+      where: reviewWhere,
+      include: {
+        order: {
+          select: {
+            packageName: true,
+            eventName: true,
+            user: { select: { username: true } },
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: 100,
+    }),
+  ]);
+
   return {
     username: profile.user.username,
     accountType,
@@ -354,10 +463,15 @@ export async function getPublicVendorProfileByUsername(
     joinedAt: profile.createdAt.toISOString(),
     activePackageCount: profile._count.packages,
     acceptedOrderCount: profile._count.receivedPackageOrders,
+    averageRating: profileReviewSummary._avg.rating,
+    reviewCount: profileReviewSummary._count._all,
+    reviews: reviews.map(toPublicPackageReview),
     packages: profile.packages.map((item) => {
       const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
       return {
         id: item.id,
+      averageRating: packageReviewSummaries.get(item.id)?.averageRating ?? null,
+      reviewCount: packageReviewSummaries.get(item.id)?.reviewCount ?? 0,
         name: item.name,
         category: item.category,
         description: item.description,
@@ -416,8 +530,42 @@ export async function getPublicVendorPackageById(id: string): Promise<PublicVend
   const accountType = item.businessProfile.user.role;
   if (accountType !== 'VENDOR' && accountType !== 'PARTNER') return null;
   const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
+  const today = await getTodayInJakarta();
+  const reviewWhere = {
+    vendorPackageId: id,
+    order: {
+      is: {
+        status: 'ACCEPTED' as const,
+        eventDate: { lt: today },
+      },
+    },
+  };
+  const [reviewSummary, reviews] = await Promise.all([
+    prisma.packageReview.aggregate({
+      where: reviewWhere,
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+    prisma.packageReview.findMany({
+      where: reviewWhere,
+      include: {
+        order: {
+          select: {
+            packageName: true,
+            eventName: true,
+            user: { select: { username: true } },
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: 100,
+    }),
+  ]);
   return {
     id: item.id,
+    averageRating: reviewSummary._avg.rating,
+    reviewCount: reviewSummary._count._all,
+    reviews: reviews.map(toPublicPackageReview),
     name: item.name,
     category: item.category,
     description: item.description,

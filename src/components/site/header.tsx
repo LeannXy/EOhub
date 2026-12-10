@@ -70,9 +70,9 @@ export default function Header({
         href={ROLE_DEFAULT_REDIRECT[user.role]}
         aria-label={`Dashboard ${user.username}`}
         title="Buka dashboard"
-        className="inline-flex h-9 items-center gap-2 rounded-[0.2] border border-[#d7deea] bg-white py-1 pl-1 pr-3 text-[11px] font-semibold text-navy transition-colors hover:border-electric hover:text-electric"
+        className="inline-flex h-10 items-center gap-2 border border-[#d7deea] bg-white py-1 pl-1 pr-3 text-[11px] font-semibold text-navy transition-colors hover:border-electric hover:text-electric"
       >
-        <span className="grid size-7 place-items-center rounded-[0.2] bg-[#eaf0ff] text-[10px] font-bold text-electric">
+        <span className="grid size-7 place-items-center bg-[#eaf0ff] text-[10px] font-bold text-electric">
           {getInitials(user.username, "EO")}
         </span>
         <span>Dashboard</span>
@@ -80,14 +80,11 @@ export default function Header({
     ) : (
       <>
         <Link
-          className="inline-flex min-h-10 items-center justify-center px-3 text-[12px] font-semibold text-[#4b5360] transition-colors hover:text-electric"
+          className="inline-flex min-h-10 items-center justify-center px-3 text-[13px] font-medium text-[#45464d] transition-colors hover:text-electric"
           href={accountLink.href}
         >
           {accountLink.label}
         </Link>
-        <ActionLink href="/register" variant="dark" compact quiet square>
-          Daftar
-        </ActionLink>
       </>
     )
   ) : (
@@ -95,18 +92,18 @@ export default function Header({
   );
 
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-navy/5 bg-canvas min-[901px]:h-[68px] min-[901px]:bg-canvas/90 min-[901px]:backdrop-blur-xl">
+    <header className="sticky top-0 z-20 h-16 border-b border-navy/5 bg-canvas/95 min-[901px]:h-20 min-[901px]:backdrop-blur-md">
       <Container className="relative flex h-full items-center justify-between gap-4 min-[901px]:gap-6">
         <Link
-          className="shrink-0 text-2xl font-bold tracking-[-1.2px] text-navy"
+          className="shrink-0 text-[28px] font-bold tracking-[-.06em] text-black min-[901px]:text-[36px] min-[1201px]:text-[42px]"
           href="/#hero"
           aria-label="EOHub, beranda"
         >
-          EO<span className="text-electric">Hub</span>
+          EOHub
         </Link>
 
         <nav
-          className="hidden h-full items-center gap-[clamp(16px,2vw,30px)] min-[901px]:flex"
+          className="hidden h-full items-center gap-[clamp(10px,1.4vw,24px)] min-[901px]:flex"
           aria-label="Navigasi utama"
         >
           {navigation.map((item: NavigationItem) => {
@@ -114,7 +111,7 @@ export default function Header({
             return (
               <Link
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex h-full items-center text-[12px] font-medium text-[#565d69] transition-colors hover:text-electric ${isActive ? "text-electric" : ""}`}
+                className={`inline-flex h-full items-center border-b-2 pt-0.5 text-[clamp(11px,1.1vw,14px)] font-medium transition-colors hover:text-electric ${isActive ? "border-electric text-electric" : "border-transparent text-[#45464d]"}`}
                 href={item.href}
                 key={item.label}
               >
@@ -124,7 +121,7 @@ export default function Header({
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1051px]:gap-3">
+  <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1201px]:gap-4">
           {authChecked && user && CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) && (
             <>
               <Link
@@ -144,6 +141,13 @@ export default function Header({
             </>
           )}
           {accountAction}
+          <ActionLink
+            href="/planner"
+            variant="dark"
+            className="min-h-10 rounded-xl px-4 text-[12px] font-semibold min-[1201px]:min-h-11 min-[1201px]:px-6 min-[1201px]:text-[14px]"
+          >
+            Rencanakan Acara
+          </ActionLink>
         </div>
 
         <MobileNavigation

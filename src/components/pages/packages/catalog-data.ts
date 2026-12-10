@@ -1,5 +1,6 @@
 export type CatalogPackage = {
   slug: string;
+  isDemo?: boolean;
   isOrderable?: boolean;
   name: string;
   category: string;
@@ -25,7 +26,8 @@ export type CatalogPackage = {
     rating: number;
     date: string;
     comment: string;
-    status?: "PUBLISHED";
+    vendorReply?: string | null;
+    status?: "PUBLISHED" | "SIMULATED";
     verifiedPurchase?: true;
     createdAt?: string;
   }[];
@@ -39,9 +41,17 @@ export function getPublishedVerifiedReviews(item: CatalogPackage) {
   );
 }
 
+export function getPackageDisplayReviews(item: CatalogPackage) {
+  if (item.isDemo) {
+    return item.reviews.filter((review) => review.status === "SIMULATED");
+  }
+  return getPublishedVerifiedReviews(item);
+}
+
 export const catalogPackages: CatalogPackage[] = [
   {
     slug: "wedding-essential-jogja",
+    isDemo: true,
     name: "Wedding Essential Jogja",
     category: "Wedding",
     vendor: "Selo Wedding Studio",
@@ -49,8 +59,8 @@ export const catalogPackages: CatalogPackage[] = [
     price: 88500000,
     guests: { min: 300, max: 500 },
     duration: "12 jam",
-    rating: 4.8,
-    reviewCount: 18,
+    rating: 4.9,
+    reviewCount: 2,
     description:
       "Paket pernikahan hangat untuk resepsi dengan pendampingan EO, venue nyaman, dan kebutuhan utama yang sudah terstruktur.",
     images: [
@@ -80,6 +90,7 @@ export const catalogPackages: CatalogPackage[] = [
         name: "Ayu & Bima",
         rating: 5,
         date: "12 Apr 2026",
+        status: "SIMULATED",
         comment:
           "Detail acara tertata rapi dan vendor mudah dikomunikasikan.",
       },
@@ -87,6 +98,7 @@ export const catalogPackages: CatalogPackage[] = [
         name: "Nadia",
         rating: 4.8,
         date: "28 Mar 2026",
+        status: "SIMULATED",
         comment:
           "Paket sesuai kebutuhan awal dan ringkas untuk perencanaan.",
       },

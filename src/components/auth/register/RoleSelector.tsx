@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
 import type { RegisterableRole } from '@/types/auth';
 import { ROLE_CARDS } from './constants';
 
@@ -10,29 +9,29 @@ interface RoleSelectorProps {
 
 export function RoleSelector({ onSelect }: RoleSelectorProps) {
   return (
-    <fieldset className="grid gap-2">
-      <legend className="mb-1.5 text-[11px] font-medium text-[#383838]">Jenis akun</legend>
+    <fieldset className="grid gap-3 md:grid-cols-3">
+      <legend className="sr-only">Pilih jenis akun</legend>
       {ROLE_CARDS.map(({ role, label, description, Icon }) => (
         <button
           key={role}
           type="button"
           onClick={() => onSelect(role)}
-          className="group flex min-h-[58px] w-full items-center justify-between gap-4 border border-[#d4d4d4] bg-white px-3 py-2.5 text-left transition-colors hover:border-[#888] hover:bg-[#f8f8f8]"
+          className="group flex min-h-[190px] w-full flex-col items-center rounded-[16px] border border-line bg-white px-4 py-4 text-center transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-[#9caabd] hover:shadow-[0_12px_28px_rgb(0_10_36_/_8%)] max-[620px]:min-h-[180px] max-[620px]:px-4 max-[620px]:py-3"
         >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-8 shrink-0 place-items-center border border-line text-navy">
-              <Icon size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <span className="text-[12px] font-semibold text-navy">{label}</span>
-              <p className="mt-0.5 text-[11px] leading-[1.5] text-[#4c4c4c]">{description}</p>
-            </div>
-          </div>
-          <ArrowRight
-            size={16}
-            className="shrink-0 text-[#777] transition group-hover:translate-x-0.5 group-hover:text-electric"
-            aria-hidden="true"
-          />
+          <span className="mb-2.5 grid size-12 place-items-center rounded-full bg-[#edf2ff] text-navy transition-transform group-hover:scale-105 max-[620px]:mb-2 max-[620px]:size-10">
+            <Icon size={23} aria-hidden="true" className="max-[620px]:size-5" />
+          </span>
+          <span className="text-[15px] font-semibold text-navy max-[620px]:text-[14px]">{label}</span>
+          <span className="mt-1 flex-1 text-[11px] leading-[1.55] text-muted max-[620px]:text-[10px]">
+            {description}
+          </span>
+          <span className={`mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-[9px] px-4 text-[10px] font-semibold transition-colors max-[620px]:min-h-9 ${
+            role === 'PARTNER'
+              ? 'bg-navy text-white group-hover:bg-electric'
+              : 'bg-[#f0f2f5] text-navy group-hover:bg-navy group-hover:text-white'
+          }`}>
+            {role === 'VENDOR' ? 'Daftar Vendor' : role === 'PARTNER' ? 'Pilih Corporate' : 'Pilih Personal'}
+          </span>
         </button>
       ))}
     </fieldset>

@@ -63,6 +63,23 @@ type VendorOrderStats = {
   activePackageCount: number;
 };
 
+type VendorPackageReview = {
+  id: string;
+  customerName: string;
+  packageName: string;
+  eventName: string;
+  eventDate: string;
+  rating: number;
+  review: string;
+  vendorReply: string | null;
+  createdAt: string;
+};
+
+type VendorReviewSummary = {
+  averageRating: number | null;
+  reviewCount: number;
+};
+
 const EMPTY_ORDER_STATS: VendorOrderStats = {
   totalOrderCount: 0,
   pendingCount: 0,
@@ -240,6 +257,14 @@ export default function VendorSection({
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [orderLoadError, setOrderLoadError] = useState("");
   const [orderResponseSaving, setOrderResponseSaving] = useState(false);
+  const [vendorReviews, setVendorReviews] = useState<VendorPackageReview[]>([]);
+  const [vendorReviewSummary, setVendorReviewSummary] = useState<VendorReviewSummary>({
+    averageRating: null,
+    reviewCount: 0,
+  });
+  const [vendorReviewsLoading, setVendorReviewsLoading] = useState(false);
+  const [vendorReviewsError, setVendorReviewsError] = useState("");
+  const [reviewReplySavingId, setReviewReplySavingId] = useState<string | null>(null);
   const [calendarDate, setCalendarDate] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1);
@@ -362,6 +387,115 @@ export default function VendorSection({
       setOrderLoadError(error instanceof Error ? error.message : "Gagal memuat pesanan.");
     } finally {
       setOrdersLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (activeSection !== "ulasan") return;
+    let active = true;
+
+    async function loadVendorReviews() {
+      setVendorReviewsLoading(true);
+      setVendorReviewsError("");
+      try {
+        const response = await fetch("/api/vendor/package-reviews", {
+          cache: "no-store",
+        });
+        const result: unknown = await response.json();
+        if (
+          !response.ok ||
+          !result ||
+          typeof result !== "object" ||
+          !("ok" in result) ||
+          result.ok !== true ||
+          !("reviews" in result) ||
+          !Array.isArray(result.reviews) ||
+          !("summary" in result) ||
+          !result.summary ||
+          typeof result.summary !== "object"
+        ) {
+          const message =
+            result &&
+            typeof result === "object" &&
+            "error" in result &&
+            typeof result.error === "string"
+              ? result.error
+              : "Ulasan vendor gagal dimuat.";
+          throw new Error(message);
+        }
+
+        const reviews = result.reviews as VendorPackageReview[];
+        const summary = result.summary as VendorReviewSummary;
+        if (!active) return;
+        setVendorReviews(reviews);
+        setVendorReviewSummary(summary);
+        setReviewReply(
+          Object.fromEntries(
+            reviews.map((review) => [review.id, review.vendorReply ?? ""]),
+          ),
+        );
+      } catch (error) {
+        if (active) {
+          setVendorReviewsError(
+            error instanceof Error ? error.message : "Ulasan vendor gagal dimuat.",
+          );
+        }
+      } finally {
+        if (active) setVendorReviewsLoading(false);
+      }
+    }
+
+    void loadVendorReviews();
+    return () => {
+      active = false;
+    };
+  }, [activeSection]);
+
+  async function saveReviewReply(reviewId: string) {
+    const reply = (reviewReply[reviewId] ?? "").trim();
+    if (reply.length < 2 || reply.length > 1000) {
+      showToast("Balasan harus berisi 2–1.000 karakter.");
+      return;
+    }
+
+    setReviewReplySavingId(reviewId);
+    try {
+      const response = await fetch(
+        `/api/vendor/package-reviews/${encodeURIComponent(reviewId)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reply }),
+        },
+      );
+      const result: unknown = await response.json();
+      if (
+        !response.ok ||
+        !result ||
+        typeof result !== "object" ||
+        !("ok" in result) ||
+        result.ok !== true
+      ) {
+        throw new Error(
+          result &&
+            typeof result === "object" &&
+            "error" in result &&
+            typeof result.error === "string"
+            ? result.error
+            : "Balasan ulasan gagal disimpan.",
+        );
+      }
+
+      setVendorReviews((current) =>
+        current.map((review) =>
+          review.id === reviewId ? { ...review, vendorReply: reply } : review,
+        ),
+      );
+      showToast("Balasan ulasan tersimpan.");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Balasan ulasan gagal disimpan.");
+    } finally {
+      setReviewReplySavingId(null);
     }
   }
 
@@ -1113,13 +1247,144 @@ export default function VendorSection({
 
       {activeSection === "ulasan" && (
         <section className="mt-6 grid gap-5 min-[901px]:grid-cols-[240px_1fr]">
-          <aside className="h-fit rounded-xl border border-line bg-white p-5"><p className="text-[9px] text-muted">Rating rata-rata</p><p className="mt-2 text-[34px] font-bold">4.8</p><div className="mt-2 flex text-gold">{[1,2,3,4,5].map((star) => <Star key={star} size={14} fill="currentColor" />)}</div><p className="mt-3 text-[9px] text-muted">32 ulasan demo</p></aside>
-          <div className="grid gap-3">{[
-            ["Rina & Bima", "Dekorasi Wedding · Premium", "Desainnya rapi dan tim datang tepat waktu.", "5", "0"],
-            ["Dimas Prasetyo", "Backdrop & Photo Booth", "Hasil sesuai brief, komunikasinya responsif.", "4", "1"],
-          ].filter((item) => matches(...item)).map(([name, service, review, rating]) => (
-            <article key={name} className="rounded-xl border border-line bg-white p-5"><div className="flex items-start justify-between"><div><h2 className="text-[12px] font-bold">{name}</h2><p className="mt-1 text-[8px] text-muted">{service}</p></div><div className="flex items-center gap-1 text-gold"><Star size={13} fill="currentColor" /><strong className="text-[10px] text-navy">{rating}</strong></div></div><p className="mt-4 text-[10px] leading-relaxed text-muted">{review}</p>{reviewReply[name] ? <p className="mt-4 rounded-lg bg-canvas p-3 text-[9px]"><strong>Balasan Svara:</strong> {reviewReply[name]}</p> : <div className="mt-4 flex gap-2"><input value={reviewReply[name] ?? ""} onChange={(event) => setReviewReply((current) => ({ ...current, [name]: event.target.value }))} aria-label={`Balas ulasan ${name}`} placeholder="Tulis balasan..." className="h-9 min-w-0 flex-1 rounded-lg border border-line px-3 text-[9px] outline-none" /><button type="button" onClick={() => showToast("Balasan ulasan ditambahkan.")} className="h-9 rounded-lg bg-navy px-3 text-[9px] font-semibold text-white">Balas</button></div>}</article>
-          ))}</div>
+          <aside className="h-fit rounded-xl border border-line bg-white p-5">
+            <p className="text-[9px] text-muted">Rating rata-rata</p>
+            <p className="mt-2 text-[34px] font-bold">
+              {vendorReviewSummary.averageRating?.toFixed(1) ?? "—"}
+            </p>
+            <div className="mt-2 flex text-gold" aria-label="Rating dari 5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  size={14}
+                  fill={
+                    (vendorReviewSummary.averageRating ?? 0) >= star
+                      ? "currentColor"
+                      : "none"
+                  }
+                />
+              ))}
+            </div>
+            <p className="mt-3 text-[9px] text-muted">
+              {vendorReviewSummary.reviewCount} ulasan dari pesanan client
+            </p>
+          </aside>
+          <div className="grid content-start gap-3">
+            {vendorReviewsError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]"
+              >
+                {vendorReviewsError}
+              </p>
+            )}
+            {vendorReviewsLoading ? (
+              <p className="rounded-xl border border-line bg-white p-8 text-center text-[11px] text-muted">
+                Memuat ulasan…
+              </p>
+            ) : vendorReviews.filter((review) =>
+                matches(
+                  review.customerName,
+                  review.packageName,
+                  review.eventName,
+                  review.review,
+                ),
+              ).length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line bg-white p-8 text-center">
+                <p className="text-[12px] font-semibold text-navy">
+                  {vendorReviews.length === 0
+                    ? "Belum ada ulasan"
+                    : "Tidak ada ulasan yang cocok"}
+                </p>
+                <p className="mt-1 text-[10px] text-muted">
+                  Ulasan muncul setelah client menilai pesanan yang telah selesai.
+                </p>
+              </div>
+            ) : (
+              vendorReviews
+                .filter((review) =>
+                  matches(
+                    review.customerName,
+                    review.packageName,
+                    review.eventName,
+                    review.review,
+                  ),
+                )
+                .map((review) => (
+                  <article
+                    key={review.id}
+                    className="rounded-xl border border-line bg-white p-4 min-[621px]:p-5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-[12px] font-semibold text-navy">
+                          {review.customerName}
+                        </h2>
+                        <p className="mt-1 text-[9px] text-muted">
+                          {review.packageName} · {review.eventName}
+                        </p>
+                        <p className="mt-1 text-[8px] text-muted">
+                          Acara {formatEventDate(review.eventDate)} · Diulas{" "}
+                          {new Date(review.createdAt).toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#fff8e8] px-2.5 py-1 text-[10px] font-semibold text-[#815c13]">
+                        <Star size={12} fill="currentColor" aria-hidden="true" />
+                        {review.rating.toFixed(1)}
+                      </span>
+                    </div>
+                    <p className="mt-4 whitespace-pre-wrap text-[11px] leading-[1.7] text-[#566274]">
+                      {review.review}
+                    </p>
+                    {review.vendorReply && (
+                      <div className="mt-4 rounded-[9px] bg-canvas px-3 py-2.5">
+                        <p className="text-[9px] font-semibold text-navy">
+                          Balasan yang tampil ke client
+                        </p>
+                        <p className="mt-1 whitespace-pre-wrap text-[10px] leading-[1.65] text-muted">
+                          {review.vendorReply}
+                        </p>
+                      </div>
+                    )}
+                    <div className="mt-4 flex flex-col gap-2 min-[621px]:flex-row">
+                      <textarea
+                        value={reviewReply[review.id] ?? ""}
+                        onChange={(event) =>
+                          setReviewReply((current) => ({
+                            ...current,
+                            [review.id]: event.target.value,
+                          }))
+                        }
+                        aria-label={`Balas ulasan ${review.customerName}`}
+                        maxLength={1000}
+                        placeholder="Tulis balasan yang akan dilihat client"
+                        className="min-h-20 min-w-0 flex-1 resize-y rounded-[9px] border border-line px-3 py-2.5 text-[10px] leading-5 outline-none focus:border-electric"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void saveReviewReply(review.id)}
+                        disabled={
+                          reviewReplySavingId === review.id ||
+                          (reviewReply[review.id] ?? "").trim().length < 2 ||
+                          (reviewReply[review.id] ?? "").trim().length > 1000
+                        }
+                        className="min-h-9 self-start rounded-[9px] bg-navy px-4 text-[10px] font-semibold text-white transition-colors hover:bg-electric disabled:cursor-not-allowed disabled:opacity-50 min-[621px]:self-end"
+                      >
+                        {reviewReplySavingId === review.id
+                          ? "Menyimpan…"
+                          : review.vendorReply
+                            ? "Perbarui balasan"
+                            : "Kirim balasan"}
+                      </button>
+                    </div>
+                  </article>
+                ))
+            )}
+          </div>
         </section>
       )}
 

@@ -38,8 +38,8 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
     guests: { min: 1, max: item.capacity },
     guestCapacityLabel: `Hingga ${item.capacity.toLocaleString('id-ID')} tamu`,
     duration: '',
-    rating: 0,
-    reviewCount: 0,
+    rating: item.averageRating ?? 0,
+    reviewCount: item.reviewCount ?? 0,
     description: item.description,
     images,
     inclusions: [
@@ -61,7 +61,20 @@ export function toCatalogPackage(item: PublicVendorPackage): CatalogPackage {
     services: [item.category],
     vendorDescription: '',
     vendorInitials: initials,
-    reviews: [],
+    reviews: (item.reviews ?? []).map((review) => ({
+      name: review.customerName,
+      rating: review.rating,
+      date: new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(review.createdAt)),
+      createdAt: review.createdAt,
+      comment: review.review,
+      vendorReply: review.vendorReply,
+      status: 'PUBLISHED',
+      verifiedPurchase: true,
+    })),
     vendorVerified: true,
   };
 }

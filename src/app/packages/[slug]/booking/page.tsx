@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import BookingFlow from "@/components/pages/packages/booking-flow";
+import BookingSubmission from "@/components/pages/packages/booking-submission";
 import { catalogPackages } from "@/components/pages/packages/catalog-data";
 import SiteLayout from "@/components/site/site-layout";
 import { getCatalogPackage } from "@/server/lib/public-package-catalog";
@@ -25,7 +25,7 @@ async function BookingRoute({
 
   return (
     <SiteLayout activeHref="/packages">
-      <BookingFlow item={item} />
+      <BookingSubmission item={item} />
     </SiteLayout>
   );
 }

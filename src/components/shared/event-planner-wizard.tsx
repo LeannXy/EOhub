@@ -1,16 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  BriefcaseBusiness,
   Camera,
   Check,
+  Plus,
   Shirt,
   ConciergeBell,
   CarFront,
-  Heart,
   Hotel,
   LampDesk,
   Mail,
@@ -28,26 +28,45 @@ import { useState } from "react";
 
 type Priority = "must" | "flexible" | "not-needed";
 
-const eventTypes = [
+const eventTypes: { name: string; image?: string }[] = [
   {
     name: "Wedding",
-    description: "Susun pernikahan dan resepsi yang sesuai dengan cerita Anda.",
-    icon: Heart,
+    image: "/images/landing/package-essential.jpg",
+  },
+  {
+    name: "Seminar",
+    image: "/images/inspirations/concept-knowledge-hub.jpg",
   },
   {
     name: "Corporate",
-    description: "Rencanakan konferensi, gathering, atau pertemuan perusahaan.",
-    icon: BriefcaseBusiness,
+    image: "/images/landing/package-corporate.jpg",
   },
   {
-    name: "Social Gala",
-    description: "Atur ulang tahun, perayaan, dan acara sosial lainnya.",
-    icon: PartyPopper,
+    name: "Rapat Resmi",
+    image: "/images/how-it-works/budget-dashboard.jpg",
   },
   {
-    name: "Konsep Khusus",
-    description: "Rancang acara dengan kebutuhan dan format yang unik.",
-    icon: SlidersHorizontal,
+    name: "Launch",
+    image: "/images/inspirations/concept-future-summit.jpg",
+  },
+  {
+    name: "Ulang Tahun",
+    image: "/images/inspirations/concept-golden-hour.jpg",
+  },
+  {
+    name: "Wisuda",
+    image: "/images/how-it-works/human-consultants.jpg",
+  },
+  {
+    name: "Pengajian",
+    image: "/images/landing/package-essential.jpg",
+  },
+  {
+    name: "Konferensi",
+    image: "/images/inspirations/concept-knowledge-hub.jpg",
+  },
+  {
+    name: "Lainnya",
   },
 ];
 
@@ -74,7 +93,7 @@ export default function EventPlannerWizard({
 }: {
   embedded?: boolean;
 }) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(1);
   const [eventType, setEventType] = useState("Wedding");
   const [location, setLocation] = useState("Yogyakarta");
   const [guestCount, setGuestCount] = useState("250");
@@ -116,128 +135,132 @@ export default function EventPlannerWizard({
 
   return (
     <div className={`${embedded ? "" : "min-h-screen"} bg-canvas font-eohub text-navy`}>
-      {!embedded && <header className="h-[72px] border-b border-line bg-white">
-        <div className="mx-auto flex h-full w-[calc(100%-40px)] max-w-[1280px] items-center justify-between min-[621px]:w-[calc(100%-64px)]">
-          <Link href="/" className="text-[20px] font-bold tracking-[-.04em]">
-            EO<span className="text-electric">Hub</span>
-          </Link>
-          <div className="text-[10px] font-semibold text-muted">
-            Perencana Acara
-          </div>
-          <button
-            type="button"
-            onClick={saveDraft}
-            className="h-9 rounded-[9px] border border-line px-3 text-[10px] font-semibold text-navy"
-          >
-            Simpan Draft
-          </button>
-        </div>
-      </header>}
-
-      {step === 1 ? (
-        <div className="mx-auto grid min-h-[calc(100vh-72px)] w-[calc(100%-40px)] max-w-[1280px] gap-5 py-5 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-8 lg:grid-cols-[220px_1fr]">
-          <aside className="hidden flex-col rounded-[18px] border border-line bg-white p-5 lg:flex">
-            <p className="text-[9px] font-bold text-muted">Langkah 1 dari 8</p>
-            <nav className="mt-5 grid gap-2" aria-label="Tahap perencanaan">
-              {[
-                "Jenis Acara",
-                "Lokasi",
-                "Tamu",
-                "Konsep",
-                "Budget",
-                "Prioritas",
-                "Vendor",
-                "Ringkasan",
-              ].map((label, index) => (
-                <div
-                  key={label}
-                  className={`flex h-10 items-center gap-3 rounded-[9px] px-3 text-[11px] ${
-                    index + 1 === step
-                      ? "bg-electric text-white"
-                      : "text-muted"
-                  }`}
-                >
-                  {index + 1 === step ? (
-                    <Check size={15} aria-hidden="true" />
-                  ) : (
-                    <span className="size-4 rounded-full border border-line" />
-                  )}
-                  {label}
-                </div>
-              ))}
-            </nav>
+      {!embedded && (
+        <header className="h-[72px] border-b border-line bg-white">
+          <div className="mx-auto flex h-full w-[calc(100%-40px)] max-w-[1280px] items-center justify-between min-[621px]:w-[calc(100%-64px)]">
+            <Link href="/" className="text-[20px] font-bold tracking-[-.04em]">
+              EO<span className="text-electric">Hub</span>
+            </Link>
+            <div className="text-[10px] font-semibold text-muted">
+              Rencanakan Acara
+            </div>
             <button
               type="button"
               onClick={saveDraft}
-              className="mt-auto h-10 rounded-[9px] border border-line text-[10px] font-semibold"
+              className="h-9 rounded-[9px] border border-line px-3 text-[10px] font-semibold text-navy"
             >
               Simpan Draft
             </button>
-          </aside>
+          </div>
+        </header>
+      )}
 
-          <section className="rounded-[18px] border border-line bg-white p-5 min-[621px]:p-8">
-            <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Langkah 1 dari 8
+      {step === 1 ? (
+        <section
+          className="mx-auto w-[calc(100%-40px)] max-w-[1240px] py-8 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-12"
+          aria-labelledby="planner-event-title"
+        >
+          <div className="mx-auto mb-10 max-w-[760px] min-[621px]:mb-14">
+            <div className="mb-3 flex justify-between text-[10px] font-semibold uppercase tracking-[.12em]">
+              <span className="text-electric">Langkah 1 dari 7</span>
+              <span className="text-muted">14% Selesai</span>
+            </div>
+            <div
+              className="h-2 overflow-hidden rounded-full bg-[#e6e9ee]"
+              role="progressbar"
+              aria-label="Progres perencanaan acara"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={14}
+            >
+              <span className="block h-full w-[14%] rounded-full bg-electric transition-all duration-700" />
+            </div>
+          </div>
+
+          <header className="mx-auto mb-10 max-w-[820px] text-center min-[621px]:mb-14">
+            <h1
+              id="planner-event-title"
+              className="text-[clamp(30px,5vw,46px)] font-bold leading-[1.14] tracking-[-.05em] text-navy"
+            >
+              Ceritakan Acara yang Anda Inginkan
+            </h1>
+            <p className="mt-3 text-[13px] leading-[1.7] text-muted min-[621px]:text-sm">
+              Jawab beberapa pertanyaan sederhana dan EOHub akan menyusun paket
+              terbaik untuk Anda.
             </p>
-            <div className="mt-3">
-              <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
-                Pilih Jenis Acara
-              </h1>
-              <p className="mt-2 text-[12px] leading-[1.7] text-muted">
-                Mulai rencanakan acara dengan memilih kategori yang paling sesuai.
-              </p>
-            </div>
+          </header>
 
-            <div className="mt-7 grid gap-3 min-[621px]:grid-cols-2">
-              {eventTypes.map(({ name, description, icon: Icon }) => (
-                <button
-                  type="button"
-                  key={name}
-                  aria-pressed={eventType === name}
-                  onClick={() => setEventType(name)}
-                  className={`min-h-[150px] rounded-[16px] border p-5 text-left transition ${
-                    eventType === name
-                      ? "border-electric bg-[#f1f5ff] ring-1 ring-electric"
-                      : "border-line bg-white hover:border-navy"
-                  }`}
-                >
-                  <span
-                    className={`grid size-10 place-items-center rounded-full ${
-                      eventType === name
-                        ? "bg-electric text-white"
-                        : "bg-canvas text-navy"
-                    }`}
-                  >
-                    <Icon size={19} aria-hidden="true" />
-                  </span>
-                  <h2 className="mt-5 text-[16px] font-bold">{name}</h2>
-                  <p className="mt-2 max-w-[300px] text-[11px] leading-[1.65] text-muted">
-                    {description}
-                  </p>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-8 flex justify-end">
+          <div className="grid grid-cols-2 gap-3 min-[621px]:grid-cols-3 min-[901px]:gap-4 min-[1201px]:grid-cols-5">
+            {eventTypes.map(({ name, image }) => (
               <button
                 type="button"
-                onClick={() => {
-                  setStep(2);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white"
+                key={name}
+                aria-pressed={eventType === name}
+                onClick={() => setEventType(name)}
+                className={`group flex flex-col rounded-[12px] border bg-white p-3 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-[#9caabd] hover:shadow-[0_12px_26px_rgb(0_10_36_/_8%)] min-[621px]:p-4 min-[901px]:p-5 min-[1201px]:p-6 ${
+                  eventType === name
+                    ? "border-electric ring-1 ring-electric"
+                    : "border-line"
+                }`}
               >
-                Lanjut
-                <ArrowRight size={15} aria-hidden="true" />
+                <span className="relative mb-3 block h-24 overflow-hidden rounded-[9px] bg-[#e6e9ee] min-[621px]:mb-4 min-[621px]:h-32">
+                  {image ? (
+                    <Image
+                      src={image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 620px) 46vw, (max-width: 900px) 31vw, 18vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <span className="grid h-full place-items-center text-muted/60 transition-transform duration-500 group-hover:scale-110">
+                      <Plus size={40} strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                  )}
+                </span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-navy min-[621px]:text-[14px]">
+                    {name}
+                  </span>
+                  <Check
+                    size={15}
+                    className={`shrink-0 text-electric transition-opacity ${
+                      eventType === name ? "opacity-100" : "opacity-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </span>
               </button>
-            </div>
-          </section>
-        </div>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-10 flex max-w-[820px] items-center justify-between border-t border-line pt-6 min-[621px]:mt-14 min-[621px]:pt-8">
+            <button
+              type="button"
+              disabled
+              className="flex h-11 items-center gap-2 rounded-[10px] border border-line px-4 text-[10px] font-semibold text-muted opacity-60"
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              Kembali
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStep(2);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[11px] font-semibold text-white"
+            >
+              Lanjut ke Tahap 2
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
       ) : step === 6 ? (
         <section className="mx-auto w-[calc(100%-40px)] max-w-[1280px] py-10 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-14">
           <header>
             <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Langkah 6 dari 8
+              Langkah 6 dari 7 · 86% Selesai
             </p>
             <h1 className="mt-3 text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
               Tentukan Prioritas
@@ -247,7 +270,7 @@ export default function EventPlannerWizard({
               dengan lebih terarah.
             </p>
             <div className="mt-6 flex gap-2 overflow-hidden" aria-label="Progress wizard">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+              {[1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <span
                   key={item}
                   className={`h-1.5 w-10 rounded-full ${
@@ -334,18 +357,17 @@ export default function EventPlannerWizard({
         <section className="mx-auto w-[calc(100%-40px)] max-w-[1280px] py-8 min-[621px]:w-[calc(100%-64px)] min-[621px]:py-12">
           <header>
             <p className="text-[10px] font-bold uppercase tracking-[.12em] text-electric">
-              Langkah {step} dari 8
+              Langkah {step} dari 7
             </p>
             <h1 className="mt-3 text-[32px] font-bold leading-[1.12] tracking-[-.05em] min-[621px]:text-[42px]">
               {step === 2 && "Pilih Lokasi"}
               {step === 3 && "Perkirakan Jumlah Tamu"}
               {step === 4 && "Tentukan Konsep Acara"}
               {step === 5 && "Atur Anggaran"}
-              {step === 7 && "Pilih Layanan Utama"}
-              {step === 8 && "Tinjau Rencana"}
+              {step === 7 && "Rencana Selesai!"}
             </h1>
             <div className="mt-6 flex gap-2 overflow-hidden" aria-label="Progress wizard">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+              {[1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <span key={item} className={`h-1.5 w-10 rounded-full ${item <= step ? "bg-electric" : "bg-[#dfe3e9]"}`} />
               ))}
             </div>
@@ -389,17 +411,6 @@ export default function EventPlannerWizard({
           )}
 
           {step === 7 && (
-            <div className="mt-8 grid gap-3 min-[621px]:grid-cols-2">
-              {["Venue", "Catering", "Dekorasi", "Fotografi"].map((vendor) => (
-                <label key={vendor} className="flex h-16 cursor-pointer items-center gap-3 rounded-[12px] border border-line bg-white px-4 text-[11px] font-semibold">
-                  <input type="checkbox" defaultChecked className="size-4 accent-electric" />
-                  {vendor}
-                </label>
-              ))}
-            </div>
-          )}
-
-          {step === 8 && (
             <div className="mt-8 grid gap-4 min-[621px]:grid-cols-2">
               <div className="rounded-[14px] border border-line bg-white p-6">
                 <p className="text-[9px] font-bold uppercase tracking-[.12em] text-electric">Ringkasan rencana</p>
@@ -413,7 +424,7 @@ export default function EventPlannerWizard({
             <p role="status" className="mt-5 rounded-[10px] border border-[#cfdcf5] bg-[#edf3ff] px-4 py-3 text-[11px]">{savedMessage}</p>
           )}
 
-          {step === 8 && savedMessage && (
+          {step === 7 && savedMessage && (
             <Link
               href="/packages"
               className="mt-4 inline-flex h-11 items-center justify-center rounded-[10px] bg-electric px-5 text-[11px] font-semibold text-white"
@@ -423,18 +434,18 @@ export default function EventPlannerWizard({
           )}
 
           <div className="mt-8 flex items-center justify-between">
-            <button type="button" onClick={() => setStep(step === 2 ? 1 : (step - 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7)} className="flex h-11 items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-[10px] font-semibold">
+            <button type="button" onClick={() => setStep(step === 2 ? 1 : (step - 1) as 1 | 2 | 3 | 4 | 5 | 6)} className="flex h-11 items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-[10px] font-semibold">
               <ArrowLeft size={14} /> Kembali
             </button>
             <button type="button" onClick={() => {
-              if (step < 8) {
-                setStep((step + 1) as 2 | 3 | 4 | 5 | 6 | 7 | 8);
+              if (step < 7) {
+                setStep((step + 1) as 2 | 3 | 4 | 5 | 6 | 7);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               } else {
                 saveDraft();
               }
             }} className="flex h-11 items-center gap-2 rounded-[10px] bg-navy px-5 text-[10px] font-semibold text-white">
-              {step === 8 ? "Simpan Rencana" : "Lanjut"} <ArrowRight size={14} />
+              {step === 7 ? "Simpan Rencana" : "Lanjut"} <ArrowRight size={14} />
             </button>
           </div>
         </section>

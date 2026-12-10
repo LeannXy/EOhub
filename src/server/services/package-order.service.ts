@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/server/lib/prisma';
 
 export type CreatePackageOrderInput = {
@@ -14,10 +15,30 @@ export class PackageOrderError extends Error {}
 
 export type VendorPackageOrderStatus = 'ACCEPTED' | 'REJECTED';
 
+function getTodayInJakarta() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
 export async function listClientPackageOrders(userId: string) {
   const orders = await prisma.packageOrder.findMany({
     where: { userId },
-    include: { vendorProfile: { select: { businessName: true } } },
+    include: {
+      vendorProfile: { select: { businessName: true } },
+      review: {
+        select: {
+          id: true,
+          rating: true,
+          body: true,
+          vendorReply: true,
+          createdAt: true,
+        },
+      },
+    },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     take: 100,
   });
@@ -166,6 +187,123 @@ export async function listVendorPackageOrders(vendorProfileId: string) {
       activePackageCount,
     },
   };
+}
+
+export async function createPackageOrderReview(
+  userId: string,
+  orderId: string,
+  rating: number,
+  body: string,
+) {
+  const order = await prisma.packageOrder.findFirst({
+    where: {
+      id: orderId,
+      userId,
+      status: 'ACCEPTED',
+      vendorPackageId: { not: null },
+      eventDate: { lt: getTodayInJakarta() },
+    },
+    select: { id: true, vendorPackageId: true },
+  });
+  if (!order) return null;
+
+  try {
+    return await prisma.packageReview.create({
+      data: {
+        orderId: order.id,
+        vendorPackageId: order.vendorPackageId,
+        rating,
+        body,
+      },
+      select: {
+        id: true,
+        orderId: true,
+        rating: true,
+        body: true,
+        vendorReply: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function listVendorPackageReviews(vendorProfileId: string) {
+  const where = {
+    order: { is: { vendorProfileId } },
+  };
+  const [reviews, summary] = await Promise.all([
+    prisma.packageReview.findMany({
+      where,
+      include: {
+        order: {
+          select: {
+            packageName: true,
+            eventName: true,
+            eventDate: true,
+            user: { select: { username: true } },
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: 200,
+    }),
+    prisma.packageReview.aggregate({
+      where,
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+  ]);
+
+  return {
+    reviews: reviews.map((review) => ({
+      id: review.id,
+      customerName: review.order.user.username,
+      packageName: review.order.packageName,
+      eventName: review.order.eventName,
+      eventDate: review.order.eventDate,
+      rating: review.rating,
+      review: review.body,
+      vendorReply: review.vendorReply,
+      createdAt: review.createdAt.toISOString(),
+    })),
+    summary: {
+      averageRating: summary._avg.rating,
+      reviewCount: summary._count._all,
+    },
+  };
+}
+
+export async function replyToPackageReview(
+  vendorProfileId: string,
+  reviewId: string,
+  vendorReply: string,
+) {
+  const result = await prisma.packageReview.updateMany({
+    where: {
+      id: reviewId,
+      order: { is: { vendorProfileId } },
+    },
+    data: { vendorReply, vendorRepliedAt: new Date() },
+  });
+  if (!result.count) return null;
+
+  return prisma.packageReview.findUnique({
+    where: { id: reviewId },
+    select: {
+      id: true,
+      vendorReply: true,
+      vendorRepliedAt: true,
+      updatedAt: true,
+    },
+  });
 }
 
 export async function respondToVendorPackageOrder(
