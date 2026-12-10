@@ -14,6 +14,7 @@ import {
 import { useState } from "react";
 import { logoutAndRedirect } from "@/components/auth/logout";
 import {
+  CLIENT_ROLES,
   getInitials,
   ROLE_DEFAULT_REDIRECT,
   type AuthUser,
@@ -75,7 +76,7 @@ export default function MobileNavigation({
               </span>
               <span>Dashboard</span>
             </Link>
-            {user.role === "USER" && (
+            {CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) && (
               <Link
                 href="/favorites"
                 aria-label={`Favorit${favoriteCount ? `, ${favoriteCount} paket` : ""}`}

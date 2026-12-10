@@ -3,7 +3,7 @@ import { prisma } from '@/server/lib/prisma';
 
 export const adminRepository = {
   async getOverview() {
-    const roles = ['USER', 'PARTNER', 'VENDOR', 'ADMIN'] as const;
+    const roles = ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR', 'ADMIN'] as const;
     const orderStatuses: PackageOrderStatus[] = ['PENDING', 'ACCEPTED', 'REJECTED'];
     const [userCounts, pendingVerifications, orderCounts, activePackages, inactivePackages] =
       await Promise.all([
@@ -74,7 +74,7 @@ export const adminRepository = {
   async setAccountActiveState(actorUserId: string, userId: string, isActive: boolean, reason: string) {
     return prisma.$transaction(async (transaction) => {
       const target = await transaction.user.findFirst({
-        where: { id: userId, role: { in: ['USER', 'PARTNER', 'VENDOR'] } },
+        where: { id: userId, role: { in: ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR'] } },
         select: { id: true, isActive: true, role: true },
       });
       if (!target || target.isActive === isActive) return false;

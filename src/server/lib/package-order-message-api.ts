@@ -7,7 +7,7 @@ import {
 
 async function getParticipant() {
   const user = await getCurrentUserWithProfile();
-  if (!user || (user.role !== 'USER' && user.role !== 'VENDOR')) {
+  if (!user || (user.role !== 'USER' && user.role !== 'CLIENT_CORPORATE' && user.role !== 'VENDOR')) {
     return {
       response: NextResponse.json(
         { ok: false, error: 'Silakan masuk sebagai client atau vendor.' },

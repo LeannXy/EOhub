@@ -28,6 +28,7 @@ type ActivityOrder = {
 
 const roleLabels: Record<AuthUserWithProfile["role"], string> = {
   USER: "Client",
+  CLIENT_CORPORATE: "Client Korporat",
   VENDOR: "Vendor",
   PARTNER: "Partner",
   ADMIN: "Admin",
@@ -129,7 +130,7 @@ export default function ProfilePageClient({
 
     async function loadActivity() {
       const endpoint =
-        user.role === "USER"
+        (user.role === "USER" || user.role === "CLIENT_CORPORATE")
           ? "/api/package-orders"
           : user.role === "VENDOR"
             ? "/api/vendor/package-orders"
@@ -173,7 +174,7 @@ export default function ProfilePageClient({
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(() => {
-      if (!active || user.role !== "USER") return;
+      if (!active || (user.role !== "USER" && user.role !== "CLIENT_CORPORATE")) return;
       try {
         setReviews(readLocalReviews(user.id));
       } catch (loadError) {
@@ -494,7 +495,7 @@ export default function ProfilePageClient({
                 {reviewsError}
               </p>
             )}
-            {user.role === "USER" && reviews.length > 0 && (
+            {(user.role === "USER" || user.role === "CLIENT_CORPORATE") && reviews.length > 0 && (
               <p className="text-[9px] text-muted">
                 Riwayat rating disimpan di browser ini.
               </p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import ClientDashboard, { type ClientDashboardSection } from "@/components/user/client-dashboard";
 import { requireRolePage } from "@/server/lib/require-role-page";
@@ -60,7 +60,8 @@ async function UserSectionLoader({
 }) {
   const { section } = await params;
   if (!clientSections.includes(section as (typeof clientSections)[number])) notFound();
-  const user = await requireRolePage(["USER"]);
+  const user = await requireRolePage(["USER", "CLIENT_CORPORATE"]);
+  if (user.role === "CLIENT_CORPORATE") redirect("/dashboard");
 
   return (
     <ClientDashboard user={user} activeSection={section as ClientDashboardSection} />

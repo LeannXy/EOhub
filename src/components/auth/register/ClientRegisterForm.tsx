@@ -6,12 +6,14 @@ import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
 import { fieldInputClass, registerPrimaryButtonClass } from './constants';
+import type { ClientRole } from '@/types/auth';
 
-export function ClientRegisterForm() {
+export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -44,6 +46,9 @@ export function ClientRegisterForm() {
     if (confirmPassword !== password) {
       errors.confirmPassword = 'Konfirmasi kata sandi tidak cocok.';
     }
+    if (role === 'CLIENT_CORPORATE' && companyName.trim().length < 2) {
+      errors.corporateOrganizationName = 'Nama perusahaan minimal 2 karakter.';
+    }
 
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -66,7 +71,8 @@ export function ClientRegisterForm() {
           phone: normalizePhone(phone),
           password,
           confirmPassword,
-          role: 'USER',
+          role,
+          ...(role === 'CLIENT_CORPORATE' ? { corporateOrganizationName: companyName.trim() } : {}),
         }),
       });
 
@@ -148,6 +154,30 @@ export function ClientRegisterForm() {
           )}
         </AuthField>
       </div>
+
+      {role === 'CLIENT_CORPORATE' && (
+        <AuthField label="Nama Perusahaan *" htmlFor="register-company-name">
+          <AuthInput
+            id="register-company-name"
+            type="text"
+            name="corporateOrganizationName"
+            required
+            minLength={2}
+            maxLength={120}
+            value={companyName}
+            onChange={(event) => {
+              setCompanyName(event.target.value);
+              clearFieldError('corporateOrganizationName');
+            }}
+            placeholder="contoh: PT Example Indonesia"
+            aria-invalid={Boolean(fieldErrors.corporateOrganizationName)}
+            className={fieldInputClass(fieldErrors.corporateOrganizationName)}
+          />
+          {fieldErrors.corporateOrganizationName && (
+            <p className="text-[11px] font-medium text-red-600">{fieldErrors.corporateOrganizationName}</p>
+          )}
+        </AuthField>
+      )}
 
       <AuthField label="Alamat Email *" htmlFor="register-email">
         <AuthInput
