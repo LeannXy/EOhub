@@ -121,13 +121,8 @@ export default function Header({
           })}
         </nav>
 
-<<<<<<< HEAD
-        <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1201px]:gap-4">
-          {authChecked && user?.role === "USER" && (
-=======
         <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1051px]:gap-3">
           {authChecked && user && CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) && (
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
             <>
               <Link
                 href="/favorites"
