@@ -3,7 +3,6 @@
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   LockKeyhole,
   Mail,
   Phone,
@@ -12,7 +11,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
+import { buildOtpVerificationUrl } from '@/lib/auth/otp-navigation';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
+import { fieldInputClass } from './constants';
 import type { ClientRole } from '@/types/auth';
 
 const clientInputClass =
@@ -59,11 +60,11 @@ export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
     if (confirmPassword !== password) {
       errors.confirmPassword = 'Konfirmasi kata sandi tidak cocok.';
     }
-    if (role === 'CLIENT_CORPORATE' && companyName.trim().length < 2) {
-      errors.corporateOrganizationName = 'Nama perusahaan minimal 2 karakter.';
-  }
     if (!agreedTerms) {
       errors.agreedTerms = 'Anda harus menyetujui Syarat dan Ketentuan EOHub.';
+    }
+    if (role === 'CLIENT_CORPORATE' && companyName.trim().length < 2) {
+      errors.corporateOrganizationName = 'Nama perusahaan minimal 2 karakter.';
     }
 
     setFieldErrors(errors);
@@ -87,13 +88,25 @@ export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
           phone: normalizePhone(phone),
           password,
           confirmPassword,
+          agreedToTerms: agreedTerms,
           role,
           ...(role === 'CLIENT_CORPORATE' ? { corporateOrganizationName: companyName.trim() } : {}),
-          agreedToTerms: agreedTerms,
         }),
       });
 
       const data = await res.json();
+      if (typeof data.challengeId === 'string') {
+        const next = new URLSearchParams(window.location.search).get('next');
+        router.push(
+          buildOtpVerificationUrl(
+            data.challengeId,
+            typeof data.emailMasked === 'string' ? data.emailMasked : '',
+            next,
+            !data.ok,
+          ),
+        );
+        return;
+      }
       if (!res.ok || !data.ok) {
         if (data.fieldErrors) setFieldErrors(data.fieldErrors);
         setFormError(data.error ?? 'Registrasi gagal.');
@@ -216,33 +229,26 @@ export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
         {fieldErrors.phone && (
           <p className="text-[11px] font-medium text-red-600">{fieldErrors.phone}</p>
         )}
-      </AuthField>
+        </AuthField>
 
       {role === 'CLIENT_CORPORATE' && (
         <AuthField label="Nama Perusahaan *" htmlFor="register-company-name">
-          <div className="relative">
-            <Building2
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted"
-            />
-            <AuthInput
-              id="register-company-name"
-              type="text"
-              name="corporateOrganizationName"
-              required
-              minLength={2}
-              maxLength={120}
-              value={companyName}
-              onChange={(event) => {
-                setCompanyName(event.target.value);
-                clearFieldError('corporateOrganizationName');
-              }}
-              placeholder="contoh: PT Example Indonesia"
-              aria-invalid={Boolean(fieldErrors.corporateOrganizationName)}
-              className={`!pl-12 ${clientInputClass} ${fieldErrors.corporateOrganizationName ? '!border-red-400 !bg-red-50/40' : ''}`}
-            />
-          </div>
+          <AuthInput
+            id="register-company-name"
+            type="text"
+            name="corporateOrganizationName"
+            required
+            minLength={2}
+            maxLength={120}
+            value={companyName}
+            onChange={(event) => {
+              setCompanyName(event.target.value);
+              clearFieldError('corporateOrganizationName');
+            }}
+            placeholder="contoh: PT Example Indonesia"
+            aria-invalid={Boolean(fieldErrors.corporateOrganizationName)}
+            className={fieldInputClass(fieldErrors.corporateOrganizationName)}
+          />
           {fieldErrors.corporateOrganizationName && (
             <p className="text-[11px] font-medium text-red-600">{fieldErrors.corporateOrganizationName}</p>
           )}

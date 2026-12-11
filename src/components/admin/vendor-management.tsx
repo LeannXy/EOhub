@@ -85,20 +85,20 @@ export default function VendorManagement({
   const partnerCount = businessPartners.length - vendorCount;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
         <p className="mb-2 text-sm font-semibold text-electric">
           Direktori usaha
         </p>
-        <h1 className="text-3xl font-bold tracking-tight text-[#191c1e] md:text-4xl">
+        <h1 className="text-2xl font-bold tracking-tight text-[#191c1e]">
           Vendor &amp; Partner
         </h1>
-        <p className="mt-2 text-sm text-muted md:text-base">
+        <p className="mt-1 text-sm text-muted">
           Akun aktif yang sudah memiliki produk di EOHub.
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <SummaryCard
           icon={Store}
           label="Total akun"
@@ -119,19 +119,19 @@ export default function VendorManagement({
         />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3 sm:flex-row sm:items-center">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Cari vendor atau partner</span>
           <Search
-            size={18}
+            size={16}
             aria-hidden="true"
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#75777e]"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#75777e]"
           />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Cari nama usaha, akun, produk, kategori, atau kota..."
-            className="h-11 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-10 pr-4 text-sm outline-none transition focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15"
+            className="h-9 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-9 pr-3 text-sm outline-none transition focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15"
           />
         </label>
 
@@ -140,7 +140,7 @@ export default function VendorManagement({
           <select
             value={categoryFilter}
             onChange={(event) => setCategoryFilter(event.target.value)}
-            className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm outline-none focus:ring-0"
+            className="h-9 min-w-28 border-0 bg-transparent pr-6 text-sm outline-none focus:ring-0"
           >
             <option value="Semua">Semua kategori</option>
             {categories.map((category) => (
@@ -156,7 +156,7 @@ export default function VendorManagement({
           <select
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
-            className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm outline-none focus:ring-0"
+            className="h-9 min-w-28 border-0 bg-transparent pr-6 text-sm outline-none focus:ring-0"
           >
             <option value="Semua">Vendor &amp; Partner</option>
             <option value="VENDOR">Vendor</option>
@@ -169,7 +169,7 @@ export default function VendorManagement({
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm outline-none focus:ring-0"
+            className="h-9 min-w-28 border-0 bg-transparent pr-6 text-sm outline-none focus:ring-0"
           >
             <option value="Semua">Semua status</option>
             <option value="Terverifikasi">Terverifikasi</option>
@@ -181,25 +181,25 @@ export default function VendorManagement({
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-240 text-left">
+          <table className="w-full min-w-220 text-left">
             <thead className="bg-[#f2f4f6]">
               <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Usaha / akun
                 </th>
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Jenis
                 </th>
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Kategori
                 </th>
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Lokasi
                 </th>
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Produk
                 </th>
-                <th scope="col" className="px-5 py-4">
+                <th scope="col" className="px-3 py-3">
                   Status
                 </th>
               </tr>
@@ -214,13 +214,13 @@ export default function VendorManagement({
                     key={partner.id}
                     className="transition-colors hover:bg-canvas"
                   >
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#dbe1ff] text-xs font-bold text-[#003ea7]">
+                    <td className="px-3 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#dbe1ff] text-xs font-bold text-[#003ea7]">
                           {initials(partner.businessName)}
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-semibold text-[#191c1e]">
+                          <span className="block text-sm font-semibold text-[#191c1e]">
                             {partner.businessName}
                           </span>
                           <span className="mt-0.5 block text-xs text-muted">
@@ -229,17 +229,17 @@ export default function VendorManagement({
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm">
+                    <td className="px-3 py-3 text-sm">
                       {partner.role === "VENDOR" ? "Vendor" : "Partner"}
                     </td>
-                    <td className="px-5 py-4 text-sm">{partner.category}</td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-3 text-sm">{partner.category}</td>
+                    <td className="px-3 py-3">
                       <span className="flex items-center gap-1.5 text-sm text-muted">
                         <MapPin size={14} aria-hidden="true" />
                         {partner.city || "Belum diisi"}
                       </span>
                     </td>
-                    <td className="max-w-64 px-5 py-4">
+                    <td className="max-w-64 px-3 py-3">
                       <span className="font-semibold text-[#191c1e]">
                         {partner.products.length}
                       </span>
@@ -250,9 +250,9 @@ export default function VendorManagement({
                           `, +${partner.products.length - visibleProducts.length} lainnya`}
                       </p>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-3">
                       <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
+                        className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusStyles[status]}`}
                       >
                         {status}
                       </span>
@@ -264,17 +264,17 @@ export default function VendorManagement({
           </table>
         </div>
 
-        <div className="border-t border-[#e6e8ea] px-5 py-4 text-sm text-muted">
+        <div className="border-t border-[#e6e8ea] px-3 py-3 text-sm text-muted">
           Menampilkan {filteredPartners.length} dari {businessPartners.length}{" "}
           akun
         </div>
       </div>
 
       {filteredPartners.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+        <div className="rounded-2xl border border-dashed border-line bg-white px-5 py-8 text-center">
           <Store
-            className="mx-auto mb-3 text-[#75777e]"
-            size={28}
+            className="mx-auto mb-2 text-[#75777e]"
+            size={24}
             aria-hidden="true"
           />
           <h2 className="font-semibold text-[#191c1e]">
@@ -305,19 +305,19 @@ function SummaryCard({
   detail: string;
 }) {
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <article className="rounded-2xl border border-line bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-muted">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-[#0e1b35]">
+          <p className="text-xs text-muted">{label}</p>
+          <p className="mt-1 text-2xl font-bold tracking-tight text-[#0e1b35]">
             {value}
           </p>
         </div>
-        <span className="grid size-10 place-items-center rounded-xl bg-[#e8edff] text-electric">
-          <Icon size={20} aria-hidden="true" />
+        <span className="grid size-9 place-items-center rounded-xl bg-[#e8edff] text-electric">
+          <Icon size={18} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-3 text-xs text-muted">{detail}</p>
+      <p className="mt-2 text-xs text-muted">{detail}</p>
     </article>
   );
 }

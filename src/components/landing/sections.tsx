@@ -112,28 +112,34 @@ export function BenefitsSection() {
 
 export function PackagesSection() {
   return (
-    <section className={`${sectionSpacing} bg-[#eef1f5]`} id="packages">
+    <section className={`${sectionSpacing} bg-canvas`} id="packages">
       <Container>
-        <div className="mb-8 flex flex-col gap-5 min-[621px]:mb-10 min-[621px]:flex-row min-[621px]:items-end min-[621px]:justify-between">
+        <div className="mb-8 flex flex-col gap-5 text-center min-[621px]:mb-12 min-[621px]:items-center">
           <SectionHeading
+            centered
             title="Paket Populer"
-            description="Pilihan paket untuk membantu Anda memulai perencanaan acara."
+            description="Pilih paket yang paling sesuai untuk kebutuhan acara Anda yang tak terlupakan."
           />
           <ActionLink
             href="/packages"
             variant="outline"
-            className="w-fit"
+            className="mx-auto w-fit"
           >
             Lihat semua paket
           </ActionLink>
         </div>
-        <div className="grid grid-cols-1 gap-5 min-[621px]:grid-cols-3 min-[901px]:gap-6">
+        <div className="grid grid-cols-1 items-stretch gap-5 min-[621px]:grid-cols-3 min-[901px]:gap-7">
           {packages.map((eventPackage) => (
             <article
-              className={`flex min-w-0 flex-col overflow-hidden rounded-[18px] border bg-white shadow-[0_4px_14px_rgb(0_10_36_/_5%)] transition-[border-color,box-shadow] hover:border-[#9daabd] hover:shadow-[0_14px_28px_rgb(0_10_36_/_10%)] ${eventPackage.featured ? "border-2 border-electric" : "border-[#d5dbe5]"}`}
+              className={`relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border bg-white shadow-[0_10px_30px_rgb(0_10_36_/_7%)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-[#9daabd] hover:shadow-[0_20px_44px_rgb(0_10_36_/_13%)] min-[901px]:rounded-[26px] ${eventPackage.featured ? "z-10 border-2 border-electric shadow-[0_18px_42px_rgb(0_81_213_/_16%)] min-[901px]:scale-[1.04] min-[901px]:shadow-[0_24px_54px_rgb(0_81_213_/_18%)]" : "border-[#d5dbe5]"}`}
               key={eventPackage.name}
             >
-              <div className="relative h-[190px] overflow-hidden bg-[#dfe3e9]">
+              {eventPackage.featured && (
+                <div className="bg-electric px-3 py-2 text-center text-[9px] font-bold uppercase tracking-[.16em] text-white min-[621px]:text-[10px]">
+                  Paling Populer
+                </div>
+              )}
+              <div className="relative h-[205px] overflow-hidden bg-[#dfe3e9] min-[621px]:h-[180px] min-[901px]:h-[200px]">
                 <Image
                   src={eventPackage.image}
                   alt={eventPackage.imageAlt}
@@ -141,23 +147,30 @@ export function PackagesSection() {
                   sizes="(max-width: 620px) 100vw, (max-width: 1040px) 33vw, 33vw"
                   className="object-cover"
                 />
-                <span
-                  className={`absolute left-3 top-3 border px-3 py-1.5 text-[10px] font-semibold ${eventPackage.featured ? "border-electric bg-electric text-white" : "border-white/80 bg-white text-navy"}`}
-                >
-                  {eventPackage.type}
-                </span>
+                {!eventPackage.featured && (
+                  <span className="absolute left-4 top-4 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-wide text-navy">
+                    {eventPackage.type}
+                  </span>
+                )}
               </div>
-              <div className="flex flex-1 flex-col p-5 min-[901px]:p-6">
-                <h3 className="mb-2 mt-0 text-[16px] font-semibold text-navy">
+              <div className="flex flex-1 flex-col p-5 min-[901px]:p-7">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className="m-0 text-[16px] font-semibold text-navy min-[901px]:text-[18px]">
                   {eventPackage.name}
-                </h3>
-                <p className="mb-5 mt-0 text-[21px] font-bold tracking-[-.03em] text-navy">
+                  </h3>
+                  {eventPackage.featured && (
+                    <span className="shrink-0 rounded-full bg-[#fff4dd] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wide text-[#895700]">
+                      Rekomendasi
+                    </span>
+                  )}
+                </div>
+                <p className={`mb-5 mt-1 text-[23px] font-bold tracking-[-.035em] min-[901px]:text-[26px] ${eventPackage.featured ? "text-electric" : "text-navy"}`}>
                   {eventPackage.price}{" "}
-                  <span className="text-[11px] font-medium tracking-normal text-muted">
+                  <span className="text-[10px] font-medium tracking-normal text-muted min-[901px]:text-[11px]">
                     / mulai
                   </span>
                 </p>
-                <ul className="mb-6 mt-0 grid list-none gap-3 border-t border-[#e5e8ed] py-5 pl-0 text-[11px] leading-relaxed text-[#505967]">
+                <ul className="mb-6 mt-0 grid list-none gap-3 border-t border-[#e5e8ed] py-5 pl-0 text-[11px] leading-[1.65] text-[#505967] min-[901px]:gap-3.5 min-[901px]:text-[12px]">
                   {eventPackage.features.map((feature) => (
                     <li className="flex items-start gap-[9px]" key={feature}>
                       <Check
@@ -173,9 +186,9 @@ export function PackagesSection() {
                 <ActionLink
                   href="/packages"
                   variant={eventPackage.featured ? "blue" : "package"}
-                  className="mt-auto min-h-11 w-full"
+                  className={`mt-auto min-h-11 w-full ${eventPackage.featured ? "shadow-[0_10px_24px_rgb(0_81_213_/_22%)]" : ""}`}
                 >
-                  Lihat paket
+                  Pilih Paket
                 </ActionLink>
               </div>
             </article>

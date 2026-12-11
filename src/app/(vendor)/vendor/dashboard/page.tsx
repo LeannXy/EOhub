@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import VendorDashboard from "@/components/vendor/vendor-dashboard";
+import VendorDashboard from "@/components/vendor/vendor-partner-dashboard";
 import { requireRolePage } from "@/server/lib/require-role-page";
 
 export const metadata: Metadata = {

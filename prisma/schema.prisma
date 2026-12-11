@@ -72,6 +72,11 @@ enum PartnerPackageInclusionStatus {
   REMOVED
 }
 
+enum AuthOtpPurpose {
+  LOGIN
+  REGISTER
+}
+
 enum DocumentType {
   KTP
   NIB
@@ -103,11 +108,31 @@ model User {
 
   businessProfile BusinessProfile?
   corporateOrganization CorporateOrganization? @relation("CorporateOwner")
+  authOtpChallenge AuthOtpChallenge?
   packageOrders   PackageOrder[]
   packageOrderMessages PackageOrderMessage[]
   adminAuditLogs  AdminAuditLog[] @relation("AdminAuditActor")
 
   @@map("users")
+}
+
+model AuthOtpChallenge {
+  id              String         @id @default(cuid())
+  userId          String         @unique @map("user_id")
+  purpose         AuthOtpPurpose
+  codeHash        String         @map("code_hash")
+  expiresAt       DateTime       @map("expires_at")
+  attempts        Int            @default(0)
+  sendCount       Int            @default(1) @map("send_count")
+  windowStartedAt DateTime       @default(now()) @map("window_started_at")
+  lastSentAt      DateTime       @default(now()) @map("last_sent_at")
+  consumedAt      DateTime?      @map("consumed_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("auth_otp_challenges")
 }
 
 model BusinessProfile {
@@ -195,9 +220,9 @@ model VendorPackage {
 
   businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
   orders           PackageOrder[]
+  reviews          PackageReview[]
   vendorInclusions PartnerPackageInclusion[] @relation("VendorPackageInclusions")
   partnerInclusions PartnerPackageInclusion[] @relation("PartnerPackage")
-  reviews          PackageReview[]
 
   @@index([businessProfileId, updatedAt])
   @@map("vendor_packages")
@@ -227,8 +252,8 @@ model PackageOrder {
   vendorProfile BusinessProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
   vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
   messages      PackageOrderMessage[]
-  partnerLines  PackageOrderPartnerLine[]
   review        PackageReview?
+  partnerLines  PackageOrderPartnerLine[]
 
   @@index([userId, createdAt])
   @@index([vendorProfileId, status, createdAt])

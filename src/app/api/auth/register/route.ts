@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
-import { attachSessionCookie } from '@/server/lib/auth-cookies';
+import { EmailOtpError, isAuthOtpConfigured } from '@/server/services/auth-otp.service';
 import { AuthError, registerUser } from '@/server/services/auth.service';
 import type { BusinessDocumentInput } from '@/types/auth';
 import { validateRegisterInput } from '@/validations/auth.validation';
@@ -94,6 +94,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!isAuthOtpConfigured()) {
+      return NextResponse.json(
+        { ok: false, code: 'OTP_EMAIL_NOT_CONFIGURED', error: 'Verifikasi email belum dikonfigurasi.' },
+        { status: 503 },
+      );
+    }
+
     if (formData && validation.data?.businessProfile?.documents?.length) {
       const profile = validation.data.businessProfile;
       const documents = profile.documents ?? [];
@@ -179,19 +186,17 @@ export async function POST(request: Request) {
 
     const result = await registerUser(validation.data);
 
-    const response = NextResponse.json(
-      {
-        ok: true,
-        user: result.user,
-        redirectTo: result.redirectTo,
-        requiresApproval: result.requiresApproval,
-      },
-      { status: 201 }
+    return NextResponse.json(
+      { ok: true, requiresOtp: true, ...result },
+      { status: 201 },
     );
-
-    if (result.token) attachSessionCookie(response, result.token);
-    return response;
   } catch (error) {
+    if (error instanceof EmailOtpError) {
+      return NextResponse.json(
+        { ok: false, code: error.code, error: error.message, ...error.details },
+        { status: error.statusCode },
+      );
+    }
     if (storage && uploadedKeys.length > 0) {
       await removeUploadedFiles(storage.client, storage.bucket, uploadedKeys);
     }

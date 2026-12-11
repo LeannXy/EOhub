@@ -29,13 +29,13 @@ export interface VendorPackageInput {
 
 export interface PublicVendorPackage {
   id: string;
-  accountType: "VENDOR" | "PARTNER";
   isDemo?: boolean;
   demoRating?: number;
   demoReviewCount?: number;
   averageRating?: number | null;
   reviewCount?: number;
   reviews?: PublicPackageReview[];
+  accountType: "VENDOR" | "PARTNER";
   name: string;
   category: string;
   description: string;
