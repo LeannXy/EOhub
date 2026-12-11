@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  Bell,
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
   CircleDollarSign,
+  ChevronDown,
   Download,
   MapPin,
   Package,
@@ -26,7 +27,7 @@ import PackageOrderChat from "@/components/shared/package-order-chat";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import { VENDOR_SERVICE_OPTIONS } from "@/types/vendor-services";
 
-type Section =
+export type VendorSectionId =
   | "ringkasan"
   | "pesanan"
   | "layanan"
@@ -35,6 +36,17 @@ type Section =
   | "keuangan"
   | "ulasan"
   | "profil";
+
+const sectionTitles: Record<VendorSectionId, string> = {
+  ringkasan: "Dashboard",
+  pesanan: "Pesanan",
+  layanan: "Layanan & Paket",
+  kalender: "Kalender",
+  pelanggan: "Pelanggan & Pesan",
+  keuangan: "Keuangan",
+  ulasan: "Ulasan",
+  profil: "Profil & Pengaturan",
+};
 
 type OrderAction = "accept" | "reject";
 
@@ -188,6 +200,29 @@ function formatEventDate(value: string) {
   });
 }
 
+function formatDashboardDate(value: string) {
+  return new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatRequestAge(value: string) {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return "";
+
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60_000));
+  if (elapsedMinutes < 1) return "just now";
+  if (elapsedMinutes < 60) return `${elapsedMinutes} minutes ago`;
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) return `${elapsedHours} hours ago`;
+
+  const elapsedDays = Math.floor(elapsedHours / 24);
+  return `${elapsedDays} days ago`;
+}
+
 function orderStatusLabel(status: VendorPackageOrder["status"]) {
   return status === "PENDING" ? "Menunggu" : status === "ACCEPTED" ? "Diterima" : "Ditolak";
 }
@@ -223,13 +258,176 @@ function VendorOrderInbox({ orders }: { orders: VendorPackageOrder[] }) {
   );
 }
 
+function VendorRequestCard({
+  order,
+  hideDesktop,
+  onView,
+  onAccept,
+  onReject,
+}: {
+  order: VendorPackageOrder;
+  hideDesktop: boolean;
+  onView: () => void;
+  onAccept: () => void;
+  onReject: () => void;
+}) {
+  const requirement = order.note.trim() || `Guest count: ${order.guestCount}`;
+  const receivedAge = formatRequestAge(order.createdAt);
+
+  return (
+    <>
+      <article
+        className={`hidden rounded-[32px] border border-[#e6e8ea] border-l-4 border-l-[#0051d5] bg-white p-8 shadow-sm ${
+          hideDesktop ? "" : "min-[901px]:block"
+        }`}
+      >
+        <div className="flex flex-col justify-between gap-8 min-[1100px]:flex-row">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-[#e6e8ea] px-3 py-1 text-[12px] font-semibold text-[#45464d]">
+                New Lead
+              </span>
+              {receivedAge && (
+                <span className="text-[12px] text-[#45464d]">
+                  Received {receivedAge}
+                </span>
+              )}
+            </div>
+            <h3 className="mt-5 text-[24px] font-bold leading-tight text-[#191c1e]">
+              {order.packageName}
+            </h3>
+            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div className="flex items-start gap-3">
+                <MapPin size={20} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold text-[#45464d]">Location</p>
+                  <p className="mt-1 text-base font-medium text-[#191c1e]">{order.location}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <CalendarDays size={20} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold text-[#45464d]">Date</p>
+                  <p className="mt-1 text-base font-medium text-[#191c1e]">
+                    {formatDashboardDate(order.eventDate)}
+                  </p>
+                </div>
+              </div>
+              <div className="col-span-2 flex items-start gap-3">
+                <Users size={20} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold text-[#45464d]">Requirement</p>
+                  <p className="mt-1 text-base font-medium text-[#191c1e]">{requirement}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid w-full shrink-0 content-end gap-3 min-[1100px]:w-64">
+            <button
+              type="button"
+              onClick={onView}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0051d5] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#346cef]"
+            >
+              Lihat Permintaan <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onAccept}
+                className="min-h-12 rounded-lg bg-[#000000] px-3 py-2 text-xs font-semibold text-white"
+              >
+                Terima Ketersediaan
+              </button>
+              <button
+                type="button"
+                onClick={onReject}
+                className="min-h-12 rounded-lg border border-[#c5c6ce] px-3 py-2 text-xs font-semibold text-[#191c1e]"
+              >
+                Tolak
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled
+                title="Belum tersedia"
+                className="min-h-10 rounded-lg bg-[#e6e8ea] px-2 py-2 text-xs font-medium text-[#45464d] disabled:cursor-not-allowed"
+              >
+                Kirim Penawaran
+              </button>
+              <button
+                type="button"
+                disabled
+                title="Belum tersedia"
+                className="min-h-10 rounded-lg border border-[#c5c6ce] px-2 py-2 text-xs font-medium text-[#45464d] disabled:cursor-not-allowed"
+              >
+                Tanya
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article className="relative rounded-xl border border-[#c5c6ce] bg-white p-4 shadow-sm min-[901px]:hidden">
+        <div className="flex items-start gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#e6e8ea] text-[#45464d]">
+            <Package size={22} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 pr-1">
+            <h3 className="text-sm font-bold text-[#191c1e]">{order.eventName}</h3>
+            <p className="mt-1 text-xs text-[#45464d]">{order.packageName}</p>
+            <p className="mt-1 flex items-center gap-1 text-xs text-[#45464d]">
+              <CalendarDays size={14} aria-hidden="true" />
+              {formatDashboardDate(order.eventDate)}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-[#e6e8ea] px-2 py-1 text-[11px] font-semibold text-[#45464d]">
+            New Lead
+          </span>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-[#e6e8ea] bg-[#f7f9fb] p-3 text-xs leading-relaxed text-[#45464d]">
+          <strong className="text-[#191c1e]">Requirement:</strong> {requirement}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={onView}
+            className="min-h-12 w-full rounded-xl bg-[#0e1b35] px-4 text-sm font-bold text-white"
+          >
+            Lihat Detail
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onReject}
+              className="min-h-10 rounded-xl border border-[#c5c6ce] text-sm font-semibold text-[#0e1b35]"
+            >
+              Decline
+            </button>
+            <button
+              type="button"
+              onClick={onAccept}
+              className="min-h-10 rounded-xl bg-[#0051d5] text-sm font-semibold text-white"
+            >
+              Accept
+            </button>
+          </div>
+        </div>
+      </article>
+    </>
+  );
+}
+
 export default function VendorSection({
   activeSection,
   globalQuery,
   user,
   onUserUpdated,
 }: {
-  activeSection: Section;
+  activeSection: VendorSectionId;
   globalQuery: string;
   user?: AuthUserWithProfile;
   onUserUpdated?: (next: AuthUserWithProfile) => void;
@@ -391,7 +589,7 @@ export default function VendorSection({
   }
 
   useEffect(() => {
-    if (activeSection !== "ulasan") return;
+    if (activeSection !== "ulasan" && activeSection !== "ringkasan") return;
     let active = true;
 
     async function loadVendorReviews() {
@@ -620,46 +818,19 @@ export default function VendorSection({
     order.status === "PENDING" &&
     matches(order.customerName, order.eventName, order.packageName, order.location, order.id),
   );
-  const upcomingEvents = packageOrders
-    .filter((order) => order.status === "ACCEPTED" && order.eventDate >= new Date().toISOString().slice(0, 10))
-    .sort((left, right) => left.eventDate.localeCompare(right.eventDate))
-    .slice(0, 3);
-  const overviewStats = [
+  const desktopOverviewStats = [
+    { label: "New Requests", value: String(orderStats.pendingCount), icon: Package },
+    { label: "Confirmed Events", value: String(orderStats.acceptedCount), icon: CheckCircle2 },
+    { label: "Upcoming Events", value: String(orderStats.upcomingCount), icon: CalendarDays },
+    { label: "Revenue This Month", value: "—", icon: CircleDollarSign, wide: true },
+  ];
+  const mobileOverviewStats = [
+    { label: "New Requests", value: String(orderStats.pendingCount), icon: Package },
+    { label: "Confirmed", value: String(orderStats.acceptedCount), icon: CheckCircle2 },
+    { label: "Revenue", value: "—", icon: CircleDollarSign },
     {
-      label: "Total pesanan",
-      value: String(orderStats.totalOrderCount),
-      detail: "Semua status",
-      icon: Package,
-    },
-    {
-      label: "Permintaan baru",
-      value: String(orderStats.pendingCount),
-      detail: "Perlu ditinjau",
-      icon: Package,
-    },
-    {
-      label: "Pesanan terkonfirmasi",
-      value: String(orderStats.acceptedCount),
-      detail: "Diterima vendor",
-      icon: CheckCircle2,
-    },
-    {
-      label: "Agenda mendatang",
-      value: String(orderStats.upcomingCount),
-      detail: "Pesanan diterima",
-      icon: CalendarDays,
-    },
-    {
-      label: "Nilai pesanan diterima",
-      value: formatRupiah(orderStats.acceptedValue),
-      detail: "Bukan pembayaran atau pendapatan",
-      icon: CircleDollarSign,
-      wide: true,
-    },
-    {
-      label: "Paket aktif",
-      value: String(orderStats.activePackageCount),
-      detail: "Tersedia di katalog",
+      label: "Rating",
+      value: vendorReviewSummary.averageRating?.toFixed(1) ?? "—",
       icon: Star,
     },
   ];
@@ -717,52 +888,44 @@ export default function VendorSection({
   }
 
   const pageHeader = (
-    <div className={`flex flex-col gap-4 min-[621px]:flex-row min-[621px]:items-end min-[621px]:justify-between ${activeSection === "ringkasan" ? "mb-8" : ""}`}>
-      <div>
-        {activeSection !== "ringkasan" && (
-          <p className="text-[9px] font-bold uppercase tracking-[.16em] text-electric">
-            {vendorProfile.businessName}
-          </p>
-        )}
-        <h1 className={activeSection === "ringkasan"
-          ? "mt-1 text-[32px] font-bold leading-tight tracking-[-.03em] text-[#191c1e] min-[901px]:text-[48px]"
-          : "mt-1 text-[28px] font-bold tracking-[-.04em] text-navy"}
-        >
-          {activeSection === "ringkasan"
-            ? "Dashboard"
-            : activeSection === "pesanan"
-              ? "Pesanan"
-              : activeSection === "layanan"
-                ? "Layanan & Paket"
-                : activeSection === "kalender"
-                  ? "Kalender"
-                  : activeSection === "pelanggan"
-                    ? "Pelanggan & Pesan"
-                    : activeSection === "keuangan"
-                      ? "Keuangan"
-                      : activeSection === "ulasan"
-                        ? "Ulasan"
-                        : "Profil & Pengaturan"}
+    activeSection === "ringkasan" ? (
+      <header className="mb-8 flex items-end justify-between gap-5 min-[901px]:mb-9">
+        <div>
+          <h1 className="text-[32px] font-bold leading-tight tracking-[-.02em] text-[#191c1e] min-[901px]:text-[40px]">
+            Dashboard
           </h1>
-          {activeSection === "ringkasan" && (
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#45464d] min-[621px]:text-[18px]">
-              Selamat datang, {vendorProfile.businessName}. Berikut ringkasan operasional bisnis Anda.
-            </p>
-          )}
+          <p className="mt-2 text-base leading-relaxed text-[#45464d] min-[901px]:hidden">
+            Here&apos;s what&apos;s happening with your services.
+          </p>
+          <p className="mt-2 hidden text-base leading-relaxed text-[#45464d] min-[901px]:block">
+            Welcome back, Vendor Partner. Here is your operational overview.
+          </p>
         </div>
-        {activeSection !== "ringkasan" && (
-          <label className="relative block min-[621px]:w-55">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label={`Cari ${activeSection}`}
-              placeholder="Cari..."
-              className="h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"
-            />
-          </label>
-        )}
-    </div>
+        <button
+          type="button"
+          className="hidden size-12 shrink-0 place-items-center rounded-full bg-[#f2f4f6] text-[#45464d] hover:bg-[#e6e8ea] min-[901px]:grid"
+          aria-label="Notifications"
+        >
+          <Bell size={22} />
+        </button>
+      </header>
+    ) : (
+      <div className="mb-4 flex flex-col gap-4 min-[621px]:flex-row min-[621px]:items-center min-[621px]:justify-between">
+        <h1 className="text-[28px] font-bold tracking-[-.04em] text-navy">
+          {sectionTitles[activeSection]}
+        </h1>
+        <label className="relative block w-full min-[621px]:w-55">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label={`Cari ${activeSection}`}
+            placeholder="Cari..."
+            className="h-10 w-full rounded-[9px] border border-line bg-white pl-9 pr-3 text-[10px] outline-none focus:border-electric"
+          />
+        </label>
+      </div>
+    )
   );
 
   return (
@@ -777,6 +940,26 @@ export default function VendorSection({
 
       {activeSection === "ringkasan" && (
         <section className="mt-6">
+          <div className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:hidden">
+            <div className="flex w-max gap-4">
+              {mobileOverviewStats.map(({ label, value, icon: Icon }) => (
+                <article
+                  key={label}
+                  className="flex min-w-[140px] flex-col gap-2 rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm"
+                >
+                  <span className="mb-1 grid size-8 place-items-center rounded-full bg-[#dbe1ff]/50 text-[#0051d5]">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#45464d]">{label}</p>
+                    <p className="mt-1 text-[24px] font-bold leading-tight text-[#191c1e]">
+                      {value}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Status value={verificationLabel} />
@@ -788,115 +971,122 @@ export default function VendorSection({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {overviewStats.map(({ label, value, detail, icon: Icon }) => (
-              <article key={label} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md min-[621px]:p-5">
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
-                    <Icon size={19} aria-hidden="true" />
+          <div className="hidden gap-5 min-[901px]:grid min-[901px]:grid-cols-2 min-[1200px]:grid-cols-5">
+            {desktopOverviewStats.map(({ label, value, icon: Icon, wide }) => (
+              <article
+                key={label}
+                className={`rounded-2xl border border-[#e6e8ea] bg-white p-5 shadow-sm ${
+                  wide ? "min-[901px]:col-span-2" : ""
+                }`}
+              >
+                <div className="mb-3 flex items-center gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dbe1ff]/60 text-[#0051d5]">
+                    <Icon size={18} aria-hidden="true" />
                   </span>
-                  <h2 className="text-[11px] font-semibold leading-tight text-[#45464d] min-[621px]:text-[12px]">{label}</h2>
+                  <h2 className="text-xs font-semibold leading-tight text-[#45464d]">
+                    {label}
+                  </h2>
                 </div>
-                <p className="break-words text-[23px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[26px]">{value}</p>
-                <p className="mt-2 text-[10px] text-muted">{detail}</p>
+                <p className="break-words text-[26px] font-bold leading-tight text-[#191c1e]">
+                  {value}
+                </p>
               </article>
             ))}
-
           </div>
 
-          <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[20px] font-bold tracking-[-.02em] text-[#191c1e] min-[621px]:text-[24px]">
-              Perlu Tindakan: Permintaan Baru
+          <article className="mt-5 hidden items-center justify-between gap-3 rounded-2xl border border-[#e6e8ea] bg-white px-5 py-4 shadow-sm min-[901px]:flex">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-[#f8bd45]/20 text-[#ab7b00]">
+                <Star size={20} aria-hidden="true" />
+              </span>
+              <h2 className="text-sm font-semibold text-[#191c1e]">Vendor Rating</h2>
+            </div>
+            <div className="flex items-center gap-2.5" aria-busy={vendorReviewsLoading}>
+              <span className="text-[32px] font-bold leading-none text-[#191c1e]">
+                {vendorReviewSummary.averageRating?.toFixed(1) ?? "—"}
+              </span>
+              <span className="text-sm text-[#45464d]">/ 5.0</span>
+              <div className="ml-1.5 flex gap-1" aria-label="Vendor rating stars">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <Star
+                    key={index}
+                    size={18}
+                    className={
+                      vendorReviewSummary.averageRating !== null &&
+                      index < Math.round(vendorReviewSummary.averageRating)
+                        ? "fill-[#f8bd45] text-[#f8bd45]"
+                        : "text-[#f8bd45]"
+                    }
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+            </div>
+          </article>
+          {vendorReviewsError && activeSection === "ringkasan" && (
+            <p role="alert" className="mt-3 text-xs text-[#963f3f]">
+              {vendorReviewsError}
+            </p>
+          )}
+
+          <div className="mb-4 mt-8 flex items-center justify-between gap-3 min-[901px]:mb-5 min-[901px]:mt-12">
+            <h2 className="hidden text-2xl font-bold tracking-[-.02em] text-[#191c1e] min-[901px]:text-xl min-[901px]:block">
+              Action Required: New Requests
             </h2>
-            <Link href="/vendor/dashboard/pesanan" className="inline-flex items-center gap-1 text-[12px] font-semibold text-electric hover:underline">
-              Lihat semua <ArrowRight size={15} aria-hidden="true" />
+            <h2 className="text-2xl font-bold tracking-[-.02em] text-[#191c1e] min-[901px]:hidden">
+              Permintaan Baru
+            </h2>
+            <Link
+              href="/vendor/dashboard/order-requests"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#0051d5] hover:underline"
+            >
+              <span className="hidden min-[901px]:inline">View All</span>
+              <span className="min-[901px]:hidden">See All</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
           <div className="grid gap-4">
-            {orderLoadError && <p role="alert" className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-[11px] text-[#963f3f]">{orderLoadError}</p>}
-            {ordersLoading && <p className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center text-[12px] text-muted">Memuat pesanan masuk…</p>}
-            {!ordersLoading && !orderLoadError && newRequestOrders.length > 0 ? newRequestOrders.slice(0, 3).map((order) => (
-              <article key={order.id} className="rounded-xl border border-[#e6e8ea] border-l-4 border-l-electric bg-white p-4 shadow-sm min-[621px]:p-5">
-                <div className="flex flex-col gap-6 min-[901px]:flex-row min-[901px]:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Status value={orderStatusLabel(order.status)} />
-                      <span className="text-[11px] text-muted">{order.customerName} · {order.id.slice(-8)}</span>
-                    </div>
-                    <h3 className="mt-3 text-[18px] font-bold leading-tight text-[#191c1e] min-[621px]:text-[22px]">
-                      {order.eventName}
-                    </h3>
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                      <div className="flex items-start gap-3">
-                        <MapPin size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[10px] font-semibold text-[#45464d]">Lokasi</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.location}</p></div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <CalendarDays size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[10px] font-semibold text-[#45464d]">Tanggal acara</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{formatEventDate(order.eventDate)}</p></div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <Users size={16} className="mt-0.5 shrink-0 text-[#45464d]" aria-hidden="true" />
-                        <div><p className="text-[10px] font-semibold text-[#45464d]">Paket & tamu</p><p className="mt-1 text-[12px] font-medium text-[#191c1e]">{order.packageName} · {order.guestCount} orang</p></div>
-                      </div>
-                    </div>
-                    <p className="mt-4 text-[13px] font-bold text-[#191c1e]">{formatRupiah(order.packagePrice)} <span className="font-normal text-muted">· belum dibayar</span></p>
-                  </div>
-                  <div className="grid w-full shrink-0 content-end gap-2 min-[901px]:w-64">
-                    <button type="button" onClick={() => setOrderDetail(order)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#346cef]">
-                      Lihat Permintaan <ArrowRight size={15} aria-hidden="true" />
-                    </button>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => { setOrderDetail(order); setConfirmAction("accept"); }} className="min-h-11 rounded-lg bg-navy px-3 py-2 text-[10px] font-semibold text-white transition-colors hover:bg-[#0e1b35]">
-                        Terima ketersediaan
-                      </button>
-                      <button type="button" onClick={() => { setOrderDetail(order); setConfirmAction("reject"); }} className="min-h-11 rounded-lg border border-[#c5c6ce] px-3 py-2 text-[10px] font-semibold text-[#191c1e] transition-colors hover:bg-[#f2f4f6]">
-                        Tolak
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Link href="/vendor/packages" className="flex min-h-10 items-center justify-center rounded-lg bg-[#e6e8ea] px-2 py-2 text-center text-[10px] font-medium text-[#191c1e] transition-colors hover:bg-line">
-                        Kirim penawaran
-                      </Link>
-                      <Link href="/vendor/dashboard/pelanggan" className="flex min-h-10 items-center justify-center rounded-lg border border-[#c5c6ce] px-2 py-2 text-[10px] font-medium text-[#191c1e] transition-colors hover:bg-[#f2f4f6]">
-                        Tanya
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            )) : !ordersLoading && !orderLoadError ? (
-              <div className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center shadow-sm">
-                <p className="text-[14px] font-semibold text-[#191c1e]">Tidak ada permintaan baru.</p>
-                <p className="mt-1 text-[12px] text-muted">Permintaan yang perlu ditinjau akan muncul di sini.</p>
-              </div>
-            ) : null}
-          </div>
-
-          <section className="mt-8">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <h2 className="text-[18px] font-bold text-[#191c1e] min-[621px]:text-[20px]">Agenda mendatang</h2>
-              <Link href="/vendor/dashboard/kalender" className="text-[11px] font-semibold text-electric hover:underline">Buka kalender</Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {upcomingEvents.map((event) => (
-                <article key={event.id} className="rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-[13px] font-bold text-[#191c1e]">{event.eventName}</h3>
-                      <p className="mt-1 text-[11px] text-muted">{event.customerName}</p>
-                    </div>
-                    <Status value={orderStatusLabel(event.status)} />
-                  </div>
-                  <p className="mt-4 flex items-center gap-2 text-[11px] text-[#45464d]">
-                    <CalendarDays size={14} aria-hidden="true" /> {formatEventDate(event.eventDate)} · {event.location}
-                  </p>
-                </article>
+            {orderLoadError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-[#efc9c9] bg-[#fffafa] p-4 text-sm text-[#963f3f]"
+              >
+                {orderLoadError}
+              </p>
+            )}
+            {ordersLoading && (
+              <p
+                role="status"
+                className="rounded-3xl border border-[#e6e8ea] bg-white px-6 py-10 text-center text-sm text-[#45464d]"
+              >
+                Loading requests…
+              </p>
+            )}
+            {!ordersLoading &&
+              !orderLoadError &&
+              newRequestOrders.slice(0, 2).map((order, index) => (
+                <VendorRequestCard
+                  key={order.id}
+                  order={order}
+                  hideDesktop={index > 0}
+                  onView={() => setOrderDetail(order)}
+                  onAccept={() => {
+                    setOrderDetail(order);
+                    setConfirmAction("accept");
+                  }}
+                  onReject={() => {
+                    setOrderDetail(order);
+                    setConfirmAction("reject");
+                  }}
+                />
               ))}
-              {!ordersLoading && upcomingEvents.length === 0 && <p className="rounded-3xl border border-dashed border-line bg-white p-6 text-center text-[11px] text-muted md:col-span-3">Belum ada pesanan diterima dengan tanggal acara mendatang.</p>}
-            </div>
-          </section>
+            {!ordersLoading && !orderLoadError && newRequestOrders.length === 0 && (
+              <p className="px-4 py-6 text-center text-sm text-[#45464d]">
+                No new requests.
+              </p>
+            )}
+          </div>
         </section>
       )}
 

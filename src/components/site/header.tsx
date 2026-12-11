@@ -121,7 +121,7 @@ export default function Header({
           })}
         </nav>
 
-  <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1201px]:gap-4">
+        <div className="hidden shrink-0 items-center gap-2 min-[901px]:flex min-[1051px]:gap-3">
           {authChecked && user && CLIENT_ROLES.includes(user.role as (typeof CLIENT_ROLES)[number]) && (
             <>
               <Link

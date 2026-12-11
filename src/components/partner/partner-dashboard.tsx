@@ -4,29 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  Building2,
   CalendarCheck2,
-  CalendarDays,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  FolderOpen,
   LayoutDashboard,
-  LogOut,
   Menu,
   MessageSquare,
-  Package,
   PackageOpen,
   Settings,
-  ShoppingCart,
-  Star,
   UserRound,
+  Users,
+  WalletCards,
   X,
   Handshake,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { logoutAndRedirect } from "@/components/auth/logout";
 import { plusJakartaSans } from "@/components/site/fonts";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
 import {
   initialPartnerRequests,
@@ -36,18 +30,13 @@ import { PartnerStateContext } from "./partner-state";
 
 const navigation = [
   { section: "overview", label: "Dashboard", href: "/partner/dashboard", icon: LayoutDashboard },
-  { section: "orders", label: "Order Requests", href: "/partner/dashboard/permintaan", icon: ShoppingCart },
-  { section: "quotes", label: "Quotation Requests", icon: FileText, disabled: true },
-  { section: "events", label: "Confirmed Events", href: "/partner/dashboard/pelaksanaan", icon: CalendarCheck2 },
-  { section: "calendar", label: "Calendar", icon: CalendarDays, disabled: true },
-  { section: "services", label: "Services & Packages", href: "/partner/dashboard/paket", icon: Package },
-  { section: "price-list", label: "Price List", icon: ClipboardList, disabled: true },
-  { section: "portfolio", label: "Portfolio", icon: FolderOpen, disabled: true },
-  { section: "payments", label: "Payments", href: "/partner/dashboard/keuangan", icon: CreditCard },
-  { section: "reviews", label: "Reviews", icon: Star, disabled: true },
-  { section: "documents", label: "Documents", icon: FileText, disabled: true },
-  { section: "messages", label: "Messages", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
-  { section: "vendor", label: "Vendor Collaboration", href: "/partner/dashboard/vendor", icon: Handshake },
+  { section: "permintaan", label: "Permintaan & Pesanan", href: "/partner/dashboard/permintaan", icon: PackageOpen },
+  { section: "paket", label: "Paket & Penawaran", href: "/partner/dashboard/paket", icon: CalendarCheck2 },
+  { section: "pelaksanaan", label: "Pelaksanaan Acara", href: "/partner/dashboard/pelaksanaan", icon: Users },
+  { section: "keuangan", label: "Keuangan", href: "/partner/dashboard/keuangan", icon: WalletCards },
+  { section: "komunikasi", label: "Pesan & Notifikasi", href: "/partner/dashboard/komunikasi", icon: MessageSquare },
+  { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
+  { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
 ] as const;
 export default function PartnerDashboard({
   children,
@@ -60,17 +49,7 @@ export default function PartnerDashboard({
   const [requests, setRequests] = useState(initialPartnerRequests);
   const [transactions, setTransactions] = useState(initialPartnerTransactions);
   const [account, setAccount] = useState(user);
-  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await logoutAndRedirect();
-    } finally {
-      setLoggingOut(false);
-    }
-  }
 
   const sidebar = (
     <aside className="flex h-full flex-col">
@@ -156,19 +135,12 @@ export default function PartnerDashboard({
           <UserRound size={17} aria-hidden="true" />
           Profile
         </Link>
+        <LogoutButton
+          label="Keluar akun"
+          className="flex h-10 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[10px] font-medium text-[#963f3f] transition-colors hover:bg-[#fff0f0] disabled:cursor-wait disabled:opacity-60"
+        />
       </div>
 
-      <div className="mt-2 border-t border-white/15 pt-2">
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[11px] text-[#8998b4] hover:bg-white/10 hover:text-white disabled:opacity-50"
-        >
-          <LogOut size={17} aria-hidden="true" />
-          {loggingOut ? "Logging out..." : "Log Out"}
-        </button>
-      </div>
     </aside>
   );
 

@@ -30,3 +30,21 @@ export const vendorSections = {
 } as const;
 
 export type VendorSectionId = keyof typeof vendorSections;
+
+export const vendorPartnerSections = {
+  "order-requests": { title: "Order Requests" },
+  "quotation-requests": { title: "Quotation Requests" },
+  "confirmed-events": { title: "Confirmed Events" },
+  calendar: { title: "Calendar" },
+  "services-packages": { title: "Services & Packages" },
+  "price-list": { title: "Price List" },
+  portfolio: { title: "Portfolio" },
+  payments: { title: "Payments" },
+  reviews: { title: "Reviews" },
+  documents: { title: "Documents" },
+  messages: { title: "Messages" },
+  profile: { title: "Profile" },
+  settings: { title: "Settings" },
+} as const;
+
+export type VendorPartnerSectionId = keyof typeof vendorPartnerSections;
