@@ -62,8 +62,9 @@ function Sidebar({
   return (
     <aside className="flex h-dvh w-64 flex-col overflow-hidden bg-[#0e1b35] text-white shadow-2xl">
       <Link
-        href="/admin/dashboard"
+        href="/"
         onClick={onNavigate}
+        aria-label="EOHub Admin, kembali ke beranda"
         className="flex h-16 shrink-0 flex-col justify-center border-b border-white/10 px-4"
       >
         <span className="text-sm font-bold">EOHub Admin</span>
@@ -181,9 +182,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           >
             <Menu size={19} aria-hidden="true" />
           </button>
-          <p className="shrink-0 text-sm font-semibold text-[#191c1e]">
+          <Link
+            href="/"
+            aria-label="EOHub Admin, kembali ke beranda"
+            className="shrink-0 text-sm font-semibold text-[#191c1e]"
+          >
             EOHub Admin
-          </p>
+          </Link>
           <label className="relative ml-6 hidden w-64 lg:block">
             <span className="sr-only">Pencarian admin belum tersedia</span>
             <Search

@@ -1,7 +1,7 @@
 import { getServerSession } from '@/server/lib/auth-cookies';
-import { hashPassword, verifyPassword } from '@/server/lib/password';
+import { verifyPassword } from '@/server/lib/password';
 import { authRepository } from '@/server/repositories/auth.repository';
-import { issueAuthOtp } from './auth-otp.service';
+import { issueAuthOtp, issueRegistrationOtp } from './auth-otp.service';
 import {
   PORTAL_ALLOWED_ROLES,
   PORTAL_LABELS,
@@ -116,20 +116,9 @@ export async function registerUser(input: RegisterInput): Promise<{
     throw new AuthError('Nomor telepon sudah terdaftar.', 409, 'PHONE_ALREADY_EXISTS');
   }
 
-  const requiresApproval = input.role === 'PARTNER' || input.role === 'VENDOR';
-  const createdRecord = await authRepository.create({
-    username: input.username,
-    email: input.email,
-    phone: input.phone,
-    role: input.role,
-    isActive: true,
-    passwordHash: await hashPassword(input.password),
-    corporateOrganizationName: input.corporateOrganizationName,
-    businessProfile: input.businessProfile,
-  });
-
-  const otp = await issueAuthOtp(createdRecord.id, 'REGISTER', createdRecord.email);
-  const redirectTo = ROLE_DEFAULT_REDIRECT[createdRecord.role];
+  const requiresApproval = input.role === 'VENDOR';
+  const otp = await issueRegistrationOtp(input);
+  const redirectTo = ROLE_DEFAULT_REDIRECT[input.role];
 
   return { ...otp, redirectTo, requiresApproval };
 }

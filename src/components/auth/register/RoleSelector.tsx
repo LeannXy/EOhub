@@ -26,11 +26,11 @@ export function RoleSelector({ onSelect }: RoleSelectorProps) {
             {description}
           </span>
           <span className={`mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-[9px] px-4 text-[10px] font-semibold transition-colors max-[620px]:min-h-9 ${
-            role === 'PARTNER'
+            role === 'CLIENT_CORPORATE'
               ? 'bg-navy text-white group-hover:bg-electric'
               : 'bg-[#f0f2f5] text-navy group-hover:bg-navy group-hover:text-white'
           }`}>
-            {role === 'VENDOR' ? 'Daftar Vendor' : role === 'PARTNER' ? 'Pilih Corporate' : 'Pilih Personal'}
+            {role === 'VENDOR' ? 'Daftar Vendor' : role === 'CLIENT_CORPORATE' ? 'Pilih Corporate Partner' : 'Pilih Personal'}
           </span>
         </button>
       ))}

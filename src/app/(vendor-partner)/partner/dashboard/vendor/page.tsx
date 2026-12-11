@@ -1,5 +1,5 @@
-import PartnershipWorkspace from "@/components/shared/partnership-workspace";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <PartnershipWorkspace role="PARTNER" />;
+  redirect("/dashboard");
 }

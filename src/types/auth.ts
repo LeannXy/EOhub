@@ -4,7 +4,7 @@ export type Role = (typeof ROLES)[number];
 export const CLIENT_ROLES = ['USER', 'CLIENT_CORPORATE'] as const;
 export type ClientRole = (typeof CLIENT_ROLES)[number];
 
-export const REGISTERABLE_ROLES = ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR'] as const;
+export const REGISTERABLE_ROLES = ['USER', 'CLIENT_CORPORATE', 'VENDOR'] as const;
 export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 
 export const LEGAL_TYPES = ['PERORANGAN', 'CV', 'PT', 'LAINNYA'] as const;
@@ -32,7 +32,7 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 /**
  * Login portals map to their permitted account roles:
  * - 'user'         -> USER
- * - 'partner'      -> PARTNER
+ * - 'partner'      -> existing PARTNER accounts
  * - 'vendor_admin' -> VENDOR | ADMIN
  */
 export const LOGIN_PORTALS = ['user', 'partner', 'vendor_admin'] as const;
@@ -53,7 +53,7 @@ export const PORTAL_LABELS: Record<LoginPortal, string> = {
 export const ROLE_DEFAULT_REDIRECT: Record<Role, string> = {
   USER: '/dashboard',
   CLIENT_CORPORATE: '/dashboard',
-  PARTNER: '/partner/dashboard',
+  PARTNER: '/dashboard',
   VENDOR: '/vendor/dashboard',
   ADMIN: '/admin/dashboard',
 };
@@ -64,7 +64,7 @@ export interface RouteRoleRule {
 }
 
 export const ROUTE_ROLE_RULES: readonly RouteRoleRule[] = [
-  { prefix: '/dashboard', allowedRoles: CLIENT_ROLES },
+  { prefix: '/dashboard', allowedRoles: ['USER', 'CLIENT_CORPORATE', 'PARTNER'] },
   { prefix: '/events', allowedRoles: CLIENT_ROLES },
   { prefix: '/bookings', allowedRoles: CLIENT_ROLES },
   { prefix: '/partner', allowedRoles: ['PARTNER'] },

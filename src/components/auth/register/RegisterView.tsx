@@ -126,7 +126,7 @@ export function RegisterView({ initialRole = null, lockedRoute = false }: Regist
             <ClientRegisterForm role={selectedRole} />
           )}
 
-          {(selectedRole === 'PARTNER' || selectedRole === 'VENDOR') && (
+          {selectedRole === 'VENDOR' && (
             <BusinessRegisterForm key={selectedRole} role={selectedRole} />
           )}
 

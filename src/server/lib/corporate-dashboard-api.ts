@@ -15,13 +15,24 @@ async function getCorporateAccess() {
   if (!user) {
     return { response: NextResponse.json({ ok: false, error: 'Silakan masuk terlebih dahulu.' }, { status: 401 }) };
   }
-  if (user.role !== 'CLIENT_CORPORATE') {
+  if (user.role !== 'CLIENT_CORPORATE' && user.role !== 'PARTNER') {
     return { response: NextResponse.json({ ok: false, error: 'Akses khusus client korporat.' }, { status: 403 }) };
   }
-  const organization = await prisma.corporateOrganization.findUnique({
+  let organization = await prisma.corporateOrganization.findUnique({
     where: { ownerId: user.id },
     select: { id: true, name: true },
   });
+  if (!organization && user.role === 'PARTNER') {
+    organization = await prisma.corporateOrganization.upsert({
+      where: { ownerId: user.id },
+      update: {},
+      create: {
+        ownerId: user.id,
+        name: user.businessProfile?.businessName ?? user.username,
+      },
+      select: { id: true, name: true },
+    });
+  }
   if (!organization) {
     return { response: NextResponse.json({ ok: false, error: 'Workspace perusahaan belum tersedia.' }, { status: 404 }) };
   }

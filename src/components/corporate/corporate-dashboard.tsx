@@ -394,7 +394,7 @@ export default function CorporateDashboard({ user }: { user: AuthUserWithProfile
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[170px] flex-col bg-[#101d3a] px-3.5 py-4 text-white min-[760px]:flex">
         <Link href="/dashboard" className="flex items-center gap-2 px-1">
           <span className="grid size-7 place-items-center rounded-[6px] bg-white text-[#0757df]"><Building2 size={15} /></span>
-          <span><strong className="block text-[13px] leading-tight">Enterprise Hub</strong><small className="block text-[7px] text-[#98a7c3]">Admin Console</small></span>
+          <span><strong className="block text-[13px] leading-tight">Corporate Partner</strong><small className="block text-[7px] text-[#98a7c3]">Corporate Workspace</small></span>
         </Link>
         <button type="button" onClick={() => setEventModal(null)} className="mt-6 flex h-8 items-center justify-center gap-1.5 rounded-[5px] bg-[#0757df] text-[9px] font-medium text-white hover:bg-[#0648b9]"><Plus size={12} /> New Event</button>
         <nav className="mt-2 grid gap-1" aria-label="Enterprise menu">
