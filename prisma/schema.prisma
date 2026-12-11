@@ -195,12 +195,9 @@ model VendorPackage {
 
   businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
   orders           PackageOrder[]
-<<<<<<< HEAD
   reviews          PackageReview[]
-=======
   vendorInclusions PartnerPackageInclusion[] @relation("VendorPackageInclusions")
   partnerInclusions PartnerPackageInclusion[] @relation("PartnerPackage")
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
 
   @@index([businessProfileId, updatedAt])
   @@map("vendor_packages")
@@ -230,11 +227,8 @@ model PackageOrder {
   vendorProfile BusinessProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
   vendorPackage VendorPackage?  @relation(fields: [vendorPackageId], references: [id], onDelete: SetNull)
   messages      PackageOrderMessage[]
-<<<<<<< HEAD
   review        PackageReview?
-=======
   partnerLines  PackageOrderPartnerLine[]
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
 
   @@index([userId, createdAt])
   @@index([vendorProfileId, status, createdAt])

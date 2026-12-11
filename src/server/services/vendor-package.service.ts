@@ -239,29 +239,12 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
     packages.map((item) => item.id),
   );
 
-<<<<<<< HEAD
-  return packages.map((item) => ({
-    id: item.id,
-    averageRating: reviewSummaries.get(item.id)?.averageRating ?? null,
-    reviewCount: reviewSummaries.get(item.id)?.reviewCount ?? 0,
-    name: item.name,
-    category: item.category,
-    description: item.description,
-    price: item.price,
-    capacity: item.capacity,
-    contents: item.contents,
-    thumbnailUrl: item.thumbnailUrl,
-    supportingImageUrls: item.supportingImageUrls,
-    createdAt: item.createdAt.toISOString(),
-    vendorName: item.businessProfile.businessName,
-    vendorUsername: item.businessProfile.user.username,
-    city: item.businessProfile.city,
-  }));
-=======
   return packages.map((item) => {
     const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
     return {
       id: item.id,
+      averageRating: reviewSummaries.get(item.id)?.averageRating ?? null,
+      reviewCount: reviewSummaries.get(item.id)?.reviewCount ?? 0,
       name: item.name,
       category: item.category,
       description: item.description,
@@ -278,7 +261,6 @@ export async function listPublicVendorPackages(): Promise<PublicVendorPackage[]>
       city: item.businessProfile.city,
     };
   });
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
 }
 
 export async function listPublicVendorPackageCategories(): Promise<string[]> {
@@ -481,32 +463,15 @@ export async function getPublicVendorProfileByUsername(
     joinedAt: profile.createdAt.toISOString(),
     activePackageCount: profile._count.packages,
     acceptedOrderCount: profile._count.receivedPackageOrders,
-<<<<<<< HEAD
     averageRating: profileReviewSummary._avg.rating,
     reviewCount: profileReviewSummary._count._all,
     reviews: reviews.map(toPublicPackageReview),
-    packages: profile.packages.map((item) => ({
-      id: item.id,
-      averageRating: packageReviewSummaries.get(item.id)?.averageRating ?? null,
-      reviewCount: packageReviewSummaries.get(item.id)?.reviewCount ?? 0,
-      name: item.name,
-      category: item.category,
-      description: item.description,
-      price: item.price,
-      capacity: item.capacity,
-      contents: item.contents,
-      thumbnailUrl: item.thumbnailUrl,
-      supportingImageUrls: item.supportingImageUrls,
-      createdAt: item.createdAt.toISOString(),
-      vendorName: profile.businessName,
-      vendorUsername: profile.user.username,
-      city: profile.city,
-    })),
-=======
     packages: profile.packages.map((item) => {
       const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
       return {
         id: item.id,
+        averageRating: packageReviewSummaries.get(item.id)?.averageRating ?? null,
+        reviewCount: packageReviewSummaries.get(item.id)?.reviewCount ?? 0,
         name: item.name,
         category: item.category,
         description: item.description,
@@ -523,7 +488,6 @@ export async function getPublicVendorProfileByUsername(
         city: profile.city,
       };
     }),
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
   };
 }
 
@@ -563,7 +527,6 @@ export async function getPublicVendorPackageById(id: string): Promise<PublicVend
   });
 
   if (!item) return null;
-<<<<<<< HEAD
   const today = await getTodayInJakarta();
   const reviewWhere = {
     vendorPackageId: id,
@@ -595,11 +558,9 @@ export async function getPublicVendorPackageById(id: string): Promise<PublicVend
       take: 100,
     }),
   ]);
-=======
   const accountType = item.businessProfile.user.role;
   if (accountType !== 'VENDOR' && accountType !== 'PARTNER') return null;
   const pricing = getPublicPackagePricing(item.price, item.depositPercentage, item.vendorInclusions);
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
   return {
     id: item.id,
     averageRating: reviewSummary._avg.rating,

@@ -207,8 +207,6 @@ export default function ProfilePageClient({
     };
   }, [user.id, user.role]);
 
-<<<<<<< HEAD
-=======
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(() => {
@@ -229,7 +227,6 @@ export default function ProfilePageClient({
     };
   }, [user.id, user.role]);
 
->>>>>>> f356c5b95d0c72caff868235eca36efbc595fb0d
   function updateBusiness<K extends keyof BusinessProfile>(
     key: K,
     value: BusinessProfile[K],
