@@ -1,7 +1,8 @@
 import { getServerSession } from '@/server/lib/auth-cookies';
 import { verifyPassword } from '@/server/lib/password';
+import { signSessionToken } from '@/server/lib/session-token';
 import { authRepository } from '@/server/repositories/auth.repository';
-import { issueAuthOtp, issueRegistrationOtp } from './auth-otp.service';
+import { issueRegistrationOtp } from './auth-otp.service';
 import {
   PORTAL_ALLOWED_ROLES,
   PORTAL_LABELS,
@@ -45,8 +46,8 @@ function isBusinessAccountEligible(record: AuthUserRecord): boolean {
 }
 
 export async function loginWithPortal(input: LoginInput): Promise<{
-  challengeId: string;
-  emailMasked: string;
+  user: AuthUser;
+  token: string;
   redirectTo: string;
 }> {
   const userRecord = await authRepository.findByIdentifier(input.identifier);
@@ -80,10 +81,11 @@ export async function loginWithPortal(input: LoginInput): Promise<{
     );
   }
 
-  const otp = await issueAuthOtp(userRecord.id, 'LOGIN', userRecord.email);
+  const user = toPublicUser(userRecord);
+  const token = await signSessionToken(user);
   const redirectTo = ROLE_DEFAULT_REDIRECT[userRecord.role];
 
-  return { ...otp, redirectTo };
+  return { user, token, redirectTo };
 }
 
 export async function registerUser(input: RegisterInput): Promise<{

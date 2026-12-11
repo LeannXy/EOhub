@@ -317,14 +317,6 @@ async function issueOtp(input: OtpIssueInput): Promise<{ challengeId: string; em
   return { challengeId, emailMasked };
 }
 
-export async function issueAuthOtp(
-  userId: string,
-  purpose: AuthOtpPurpose,
-  email: string,
-): Promise<{ challengeId: string; emailMasked: string }> {
-  return issueOtp({ userId, purpose, email });
-}
-
 export async function issueRegistrationOtp(
   input: RegisterInput,
 ): Promise<{ challengeId: string; emailMasked: string }> {
@@ -342,7 +334,7 @@ export async function resendAuthOtp(
     where: { id: challengeId },
     select: { id: true, userId: true, email: true, purpose: true, encryptedPayload: true, consumedAt: true },
   });
-  if (!challenge || challenge.consumedAt) {
+  if (!challenge || challenge.consumedAt || challenge.purpose !== 'REGISTER') {
     throw new EmailOtpError('Sesi OTP tidak valid atau sudah digunakan.', 400, 'OTP_INVALID');
   }
 
@@ -370,7 +362,7 @@ export async function verifyAuthOtp(
 ): Promise<{ user: AuthUser; token: string; redirectTo: string }> {
   const challenge = await prisma.authOtpChallenge.findUnique({ where: { id: challengeId } });
   const now = new Date();
-  if (!challenge || challenge.consumedAt) {
+  if (!challenge || challenge.consumedAt || challenge.purpose !== 'REGISTER') {
     throw new EmailOtpError('Kode OTP tidak valid atau sudah digunakan.', 400, 'OTP_INVALID');
   }
   if (challenge.expiresAt <= now) {

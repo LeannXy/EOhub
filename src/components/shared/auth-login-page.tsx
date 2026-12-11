@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { LoginPortal } from "@/types/auth";
-import { buildOtpVerificationUrl } from "@/lib/auth/otp-navigation";
 import AuthBranding from "./auth-branding";
 import AuthConsentDialog from "./auth-consent-dialog";
 import {
@@ -108,18 +107,6 @@ export default function AuthLoginPage({
       });
 
       const data = await res.json();
-
-      if (typeof data.challengeId === "string") {
-        router.push(
-          buildOtpVerificationUrl(
-            data.challengeId,
-            typeof data.emailMasked === "string" ? data.emailMasked : "",
-            searchParams.get("next"),
-            !data.ok,
-          ),
-        );
-        return;
-      }
 
       if (!res.ok || !data.ok) {
         setError(data.error ?? "Login gagal. Periksa kembali data Anda.");

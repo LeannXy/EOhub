@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { EmailOtpError, isAuthOtpConfigured } from '@/server/services/auth-otp.service';
+import { attachSessionCookie } from '@/server/lib/auth-cookies';
 import { AuthError, loginWithPortal } from '@/server/services/auth.service';
 import { validateLoginInput } from '@/validations/auth.validation';
 
@@ -19,23 +19,14 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isAuthOtpConfigured()) {
-      return NextResponse.json(
-        { ok: false, code: 'OTP_EMAIL_NOT_CONFIGURED', error: 'Verifikasi email belum dikonfigurasi.' },
-        { status: 503 },
-      );
-    }
-
     const result = await loginWithPortal(validation.data);
-
-    return NextResponse.json({ ok: true, requiresOtp: true, ...result }, { status: 200 });
+    const response = NextResponse.json(
+      { ok: true, user: result.user, redirectTo: result.redirectTo },
+      { status: 200 },
+    );
+    attachSessionCookie(response, result.token);
+    return response;
   } catch (error) {
-    if (error instanceof EmailOtpError) {
-      return NextResponse.json(
-        { ok: false, code: error.code, error: error.message, ...error.details },
-        { status: error.statusCode },
-      );
-    }
     if (error instanceof AuthError) {
       return NextResponse.json(
         { ok: false, code: error.code, error: error.message },
