@@ -323,20 +323,6 @@ async function main() {
       role: 'ADMIN',
       passwordHash: hashPassword('admin12345'),
     },
-    {
-      username: 'admin_anno',
-      email: 'annosulistyanno@gmail.com',
-      phone: '+6281200000999',
-      role: 'ADMIN',
-      passwordHash: hashPassword('admin12345'),
-    },
-    {
-      username: 'admin_leann',
-      email: 'khalifahid18@gmail.com',
-      phone: '+6289506964531',
-      role: 'ADMIN',
-      passwordHash: hashPassword('admin12345'),
-    },
   ];
 
   accounts.push(

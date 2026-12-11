@@ -1,4 +1,5 @@
 import { prisma } from '@/server/lib/prisma';
+import type { Prisma } from '@prisma/client';
 import type {
   AuthUserRecord,
   AuthUserWithProfile,
@@ -29,9 +30,10 @@ export interface IAuthRepository {
       email?: string;
       phone?: string;
     },
-    excludeUserId?: string
+    excludeUserId?: string,
+    transaction?: Prisma.TransactionClient,
   ): Promise<'username' | 'email' | 'phone' | null>;
-  create(input: CreateAuthUserInput): Promise<AuthUserRecord>;
+  create(input: CreateAuthUserInput, transaction?: Prisma.TransactionClient): Promise<AuthUserRecord>;
   updateProfile(id: string, input: UpdateProfileInput): Promise<AuthUserWithProfile>;
   listAllProfiles(): Promise<AuthUserWithProfile[]>;
   updateBusinessVerification(
@@ -121,7 +123,8 @@ class PrismaAuthRepository implements IAuthRepository {
       email?: string;
       phone?: string;
     },
-    excludeUserId?: string
+    excludeUserId?: string,
+    transaction?: Prisma.TransactionClient,
   ): Promise<'username' | 'email' | 'phone' | null> {
     const orConditions = [
       ...(input.username ? [{ username: input.username }] : []),
@@ -131,7 +134,7 @@ class PrismaAuthRepository implements IAuthRepository {
 
     if (orConditions.length === 0) return null;
 
-    const existing = await prisma.user.findFirst({
+    const existing = await (transaction ?? prisma).user.findFirst({
       where: {
         OR: orConditions,
         ...(excludeUserId ? { NOT: { id: excludeUserId } } : {}),
@@ -150,8 +153,11 @@ class PrismaAuthRepository implements IAuthRepository {
     return null;
   }
 
-  async create(input: CreateAuthUserInput): Promise<AuthUserRecord> {
-    return prisma.user.create({
+  async create(
+    input: CreateAuthUserInput,
+    transaction?: Prisma.TransactionClient,
+  ): Promise<AuthUserRecord> {
+    return (transaction ?? prisma).user.create({
       data: {
         username: input.username,
         email: input.email.toLowerCase(),

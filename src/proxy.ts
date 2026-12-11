@@ -31,6 +31,13 @@ export async function proxy(request: NextRequest) {
   if (!session) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname);
+    const portal =
+      matchedRule.prefix === '/partner'
+        ? 'partner'
+        : matchedRule.prefix === '/vendor' || matchedRule.prefix === '/admin'
+          ? 'vendor_admin'
+          : 'user';
+    loginUrl.searchParams.set('portal', portal);
     const response = NextResponse.redirect(loginUrl);
     if (token) clearInvalidSessionCookie(response);
     return response;

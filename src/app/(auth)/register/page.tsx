@@ -9,7 +9,7 @@ const ROLE_PARAM_MAP: Record<string, RegisterableRole> = {
   client: 'USER',
   user: 'USER',
   client_corporate: 'CLIENT_CORPORATE',
-  partner: 'PARTNER',
+  partner: 'CLIENT_CORPORATE',
   vendor: 'VENDOR',
 };
 

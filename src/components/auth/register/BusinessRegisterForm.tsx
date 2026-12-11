@@ -22,9 +22,9 @@ import { SummaryStep } from './steps/SummaryStep';
 
 const POSTAL_CODE_REGEX = /^[0-9]{4,10}$/;
 
-export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
+export function BusinessRegisterForm({ role }: { role: 'VENDOR' }) {
   const router = useRouter();
-  const roleLabel = role === 'PARTNER' ? 'Partner' : 'Vendor';
+  const roleLabel = 'Vendor';
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [account, setAccount] = useState<AccountStepValues>({

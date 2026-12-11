@@ -31,6 +31,8 @@ EOHub is an event-planning platform for discovering event packages and vendors, 
 
    Open [http://localhost:3000](http://localhost:3000).
 
+New registrations are held as encrypted, expiring OTP challenges. The user account is created only after the email OTP is verified; resending a code reuses the pending registration.
+
 ## Useful commands
 
 ```bash

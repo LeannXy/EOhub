@@ -9,7 +9,6 @@ export async function GET(request: Request) {
       page: searchParams.get('page'),
       pageSize: searchParams.get('pageSize'),
       entityType: searchParams.get('entityType'),
-      query: searchParams.get('query'),
     });
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {

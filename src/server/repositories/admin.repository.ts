@@ -1,4 +1,4 @@
-import type { PackageOrderStatus, Prisma, Role, VerificationStatus } from '@prisma/client';
+import type { PackageOrderStatus, Prisma, VerificationStatus } from '@prisma/client';
 import { prisma } from '@/server/lib/prisma';
 
 export const adminRepository = {
@@ -69,63 +69,6 @@ export const adminRepository = {
       prisma.packageOrder.count({ where }),
     ]);
     return { items, total, page, pageSize };
-  },
-
-  async getFinanceOverview(
-    invoiceStatus: 'PAID' | 'OUTSTANDING' | 'OVERDUE' | undefined,
-    page: number,
-    pageSize: number,
-  ) {
-    const invoiceWhere = invoiceStatus ? { status: invoiceStatus } : {};
-    const [ordersByStatus, invoicesByStatus, invoices, invoiceTotal] = await prisma.$transaction([
-      prisma.packageOrder.groupBy({
-        by: ['status'],
-        orderBy: { status: 'asc' },
-        _count: { status: true },
-        _sum: { packagePrice: true },
-      }),
-      prisma.corporateInvoice.groupBy({
-        by: ['status'],
-        orderBy: { status: 'asc' },
-        _count: { status: true },
-        _sum: { amount: true },
-      }),
-      prisma.corporateInvoice.findMany({
-        where: invoiceWhere,
-        select: {
-          id: true,
-          invoiceNumber: true,
-          description: true,
-          amount: true,
-          dueAt: true,
-          status: true,
-          issuedAt: true,
-          organization: { select: { name: true } },
-          event: { select: { name: true } },
-        },
-        orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      prisma.corporateInvoice.count({ where: invoiceWhere }),
-    ]);
-
-    return {
-      ordersByStatus: ordersByStatus.map((item) => ({
-        status: item.status,
-        count: typeof item._count === 'object' ? item._count.status ?? 0 : 0,
-        amount: item._sum?.packagePrice ?? 0,
-      })),
-      invoicesByStatus: invoicesByStatus.map((item) => ({
-        status: item.status,
-        count: typeof item._count === 'object' ? item._count.status ?? 0 : 0,
-        amount: item._sum?.amount ?? 0,
-      })),
-      invoices,
-      invoiceTotal,
-      page,
-      pageSize,
-    };
   },
 
   async setAccountActiveState(actorUserId: string, userId: string, isActive: boolean, reason: string) {
@@ -251,22 +194,8 @@ export const adminRepository = {
     return { items, total, page, pageSize, referralSummary };
   },
 
-  async listAuditLogs(page: number, pageSize: number, entityType?: string, query?: string) {
-    const where: Prisma.AdminAuditLogWhereInput = {
-      ...(entityType ? { entityType } : {}),
-      ...(query
-        ? {
-            OR: [
-              { action: { contains: query, mode: 'insensitive' } },
-              { entityType: { contains: query, mode: 'insensitive' } },
-              { entityId: { contains: query, mode: 'insensitive' } },
-              { reason: { contains: query, mode: 'insensitive' } },
-              { actor: { is: { username: { contains: query, mode: 'insensitive' } } } },
-              { actor: { is: { email: { contains: query, mode: 'insensitive' } } } },
-            ],
-          }
-        : {}),
-    };
+  async listAuditLogs(page: number, pageSize: number, entityType?: string) {
+    const where = entityType ? { entityType } : {};
     const [items, total] = await prisma.$transaction([
       prisma.adminAuditLog.findMany({
         where,
@@ -291,11 +220,10 @@ export const adminRepository = {
     return { items, total, page, pageSize };
   },
 
-  async listUsers(query: string, role: Role | undefined, page: number, pageSize: number) {
+  async listUsers(query: string, page: number, pageSize: number) {
     const normalized = query.trim();
     const where: Prisma.UserWhereInput = normalized
       ? {
-          ...(role ? { role } : {}),
           OR: [
             { username: { contains: normalized, mode: 'insensitive' } },
             { email: { contains: normalized, mode: 'insensitive' } },
@@ -303,9 +231,7 @@ export const adminRepository = {
             { businessProfile: { is: { businessName: { contains: normalized, mode: 'insensitive' } } } },
           ],
         }
-      : role
-        ? { role }
-        : {};
+      : {};
     const [items, total] = await prisma.$transaction([
       prisma.user.findMany({
         where,
@@ -325,15 +251,7 @@ export const adminRepository = {
       }),
       prisma.user.count({ where }),
     ]);
-    const roles: Role[] = ['ADMIN', 'USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR'];
-    const counts = await Promise.all(roles.map((itemRole) => prisma.user.count({ where: { role: itemRole } })));
-    return {
-      items,
-      total,
-      page,
-      pageSize,
-      roleCounts: roles.map((itemRole, index) => ({ role: itemRole, count: counts[index] })),
-    };
+    return { items, total, page, pageSize };
   },
 
   async listVendors(query: string, status: VerificationStatus | undefined, page: number, pageSize: number) {

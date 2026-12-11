@@ -7,7 +7,6 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const result = await listAdminUsers({
       query: searchParams.get('query'),
-      role: searchParams.get('role'),
       page: searchParams.get('page'),
       pageSize: searchParams.get('pageSize'),
     });

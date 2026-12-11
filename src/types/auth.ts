@@ -4,7 +4,7 @@ export type Role = (typeof ROLES)[number];
 export const CLIENT_ROLES = ['USER', 'CLIENT_CORPORATE'] as const;
 export type ClientRole = (typeof CLIENT_ROLES)[number];
 
-export const REGISTERABLE_ROLES = ['USER', 'CLIENT_CORPORATE', 'PARTNER', 'VENDOR'] as const;
+export const REGISTERABLE_ROLES = ['USER', 'CLIENT_CORPORATE', 'VENDOR'] as const;
 export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 
 export const LEGAL_TYPES = ['PERORANGAN', 'CV', 'PT', 'LAINNYA'] as const;
@@ -32,7 +32,7 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 /**
  * Login portals map to their permitted account roles:
  * - 'user'         -> USER
- * - 'partner'      -> PARTNER
+ * - 'partner'      -> existing PARTNER accounts
  * - 'vendor_admin' -> VENDOR | ADMIN
  */
 export const LOGIN_PORTALS = ['user', 'partner', 'vendor_admin'] as const;
