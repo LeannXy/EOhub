@@ -940,6 +940,26 @@ export default function VendorSection({
 
       {activeSection === "ringkasan" && (
         <section className="mt-6">
+          <div className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:hidden">
+            <div className="flex w-max gap-4">
+              {mobileOverviewStats.map(({ label, value, icon: Icon }) => (
+                <article
+                  key={label}
+                  className="flex min-w-[140px] flex-col gap-2 rounded-xl border border-[#e6e8ea] bg-white p-4 shadow-sm"
+                >
+                  <span className="mb-1 grid size-8 place-items-center rounded-full bg-[#dbe1ff]/50 text-[#0051d5]">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#45464d]">{label}</p>
+                    <p className="mt-1 text-[24px] font-bold leading-tight text-[#191c1e]">
+                      {value}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Status value={verificationLabel} />

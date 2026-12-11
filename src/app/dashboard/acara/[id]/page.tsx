@@ -1,5 +1,5 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { requireRolePage } from "@/server/lib/require-role-page";
 
 async function EventDetailRedirect() {

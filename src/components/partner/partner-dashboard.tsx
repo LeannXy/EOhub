@@ -6,20 +6,12 @@ import {
   Bell,
   Building2,
   CalendarCheck2,
-  CalendarDays,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  FolderOpen,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
-  Package,
   PackageOpen,
   Settings,
-  ShoppingCart,
-  Star,
   UserRound,
   Users,
   WalletCards,
@@ -48,17 +40,6 @@ const navigation = [
   { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
   { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
 ] as const;
-
-const routeTitles: Record<string, string> = {
-  "/partner/dashboard": "Dashboard Partner",
-  "/partner/dashboard/permintaan": "Permintaan & Pesanan",
-  "/partner/dashboard/paket": "Paket & Penawaran",
-  "/partner/dashboard/pelaksanaan": "Pelaksanaan Acara",
-  "/partner/dashboard/keuangan": "Keuangan",
-  "/partner/dashboard/komunikasi": "Pesan & Notifikasi",
-  "/partner/dashboard/organisasi": "Organisasi",
-  "/partner/dashboard/vendor": "Vendor",
-};
 
 export default function PartnerDashboard({
   children,

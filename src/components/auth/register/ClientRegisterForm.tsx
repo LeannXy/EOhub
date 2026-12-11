@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
-import { fieldInputClass, registerPrimaryButtonClass } from './constants';
+import { fieldInputClass } from './constants';
 import type { ClientRole } from '@/types/auth';
 
 const clientInputClass =
