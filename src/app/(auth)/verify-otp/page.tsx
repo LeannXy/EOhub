@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import VerifyOtpPage from "@/components/shared/verify-otp-page";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <VerifyOtpPage />;
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-canvas" />}>
+      <VerifyOtpPage />
+    </Suspense>
+  );
 }

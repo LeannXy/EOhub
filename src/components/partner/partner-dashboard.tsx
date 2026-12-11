@@ -7,7 +7,6 @@ import {
   Building2,
   CalendarCheck2,
   LayoutDashboard,
-  LogOut,
   Menu,
   MessageSquare,
   PackageOpen,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { logoutAndRedirect } from "@/components/auth/logout";
 import { plusJakartaSans } from "@/components/site/fonts";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { getInitials, type AuthUserWithProfile } from "@/types/auth";
@@ -40,7 +38,6 @@ const navigation = [
   { section: "organisasi", label: "Organisasi", href: "/partner/dashboard/organisasi", icon: Building2 },
   { section: "vendor", label: "Vendor", href: "/partner/dashboard/vendor", icon: Handshake },
 ] as const;
-
 export default function PartnerDashboard({
   children,
   user,
@@ -52,17 +49,7 @@ export default function PartnerDashboard({
   const [requests, setRequests] = useState(initialPartnerRequests);
   const [transactions, setTransactions] = useState(initialPartnerTransactions);
   const [account, setAccount] = useState(user);
-  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await logoutAndRedirect();
-    } finally {
-      setLoggingOut(false);
-    }
-  }
 
   const sidebar = (
     <aside className="flex h-full flex-col">
@@ -154,17 +141,6 @@ export default function PartnerDashboard({
         />
       </div>
 
-      <div className="mt-2 border-t border-white/15 pt-2">
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[11px] text-[#8998b4] hover:bg-white/10 hover:text-white disabled:opacity-50"
-        >
-          <LogOut size={17} aria-hidden="true" />
-          {loggingOut ? "Logging out..." : "Log Out"}
-        </button>
-      </div>
     </aside>
   );
 

@@ -3,6 +3,7 @@
 import { AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { buildOtpVerificationUrl } from '@/lib/auth/otp-navigation';
 import {
   isValidEmail,
   isValidPhone,
@@ -243,6 +244,18 @@ export function BusinessRegisterForm({ role }: { role: 'PARTNER' | 'VENDOR' }) {
       });
 
       const data = await res.json();
+      if (typeof data.challengeId === 'string') {
+        const next = new URLSearchParams(window.location.search).get('next');
+        router.push(
+          buildOtpVerificationUrl(
+            data.challengeId,
+            typeof data.emailMasked === 'string' ? data.emailMasked : '',
+            next,
+            !data.ok,
+          ),
+        );
+        return;
+      }
       if (!res.ok || !data.ok) {
         if (data.fieldErrors) {
           setFieldErrors(data.fieldErrors);

@@ -15,10 +15,11 @@ EOHub is an event-planning platform for discovering event packages and vendors, 
    npm ci
    ```
 
-2. Set `DATABASE_URL` in your local `.env` file. Do not commit credentials.
-3. Ensure the database schema is up to date, then generate the Prisma Client:
+2. Copy `.env.example` to `.env` and configure `DATABASE_URL`, `EMAIL_FROM`, and a random `AUTH_OTP_SECRET` of at least 32 characters in production. SMTP is preferred when `SMTP_HOST`, `SMTP_USER`, and `SMTP_PASS` are configured; set `SMTP_PORT`/`SMTP_SECURE` for your mail provider. Resend remains available as an automatic fallback when `RESEND_API_KEY` is configured, or can be selected as primary with `OTP_EMAIL_PROVIDER="resend"`. Do not commit credentials. Verify the sender address with your email provider.
+3. Apply database migrations and generate the Prisma Client:
 
    ```bash
+   npx prisma migrate deploy
    npx prisma generate
    ```
 

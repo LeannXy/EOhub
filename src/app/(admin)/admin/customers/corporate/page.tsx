@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CustomerManagement from "@/components/admin/customer-management";
 
 export const metadata: Metadata = {
-  title: "Partner Korporat - EOHub Admin",
-  description: "Kelola akun dan partner korporat EOHub.",
+  title: "Corporate Partners - EOHub Admin",
+  description: "Manage corporate partner accounts in EOHub.",
 };
 
 export default function CorporatePartnersPage() {

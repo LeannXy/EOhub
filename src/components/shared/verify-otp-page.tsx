@@ -1,24 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Clock3 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthButton, AuthLogo } from "../ui/auth-controls";
 
 export default function VerifyOtpPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const challengeId = searchParams.get("challenge") ?? "";
+  const emailMasked = searchParams.get("email") ?? "";
+  const next = searchParams.get("next");
+  const deliveryFailed = searchParams.get("delivery") === "failed";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [countdown, setCountdown] = useState(30);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
-    if (countdown === 0) return;
+    if (!challengeId || countdown === 0) return;
     const timer = window.setTimeout(
       () => setCountdown((current) => current - 1),
       1000,
     );
     return () => window.clearTimeout(timer);
-  }, [countdown]);
+  }, [challengeId, countdown]);
 
   function updateOtp(index: number, value: string) {
     const digit = value.replace(/\D/g, "").slice(-1);
@@ -32,13 +42,68 @@ export default function VerifyOtpPage() {
     }
   }
 
-  function verify() {
+  async function verify() {
+    if (!challengeId) {
+      setError("Sesi verifikasi tidak ditemukan. Silakan mulai kembali dari login atau registrasi.");
+      return;
+    }
     if (otp.some((item) => !item)) {
       setError("Lengkapi 6 digit kode OTP.");
       return;
     }
     setError("");
-    setVerified(true);
+    setMessage("");
+    setLoading(true);
+    try {
+      const response = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId, code: otp.join("") }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setError(result.error ?? "Verifikasi OTP gagal.");
+        return;
+      }
+
+      setVerified(true);
+      const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : result.redirectTo;
+      router.replace(safeNext);
+      router.refresh();
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resend() {
+    if (!challengeId || countdown > 0 || resending) return;
+    setError("");
+    setMessage("");
+    setResending(true);
+    try {
+      const response = await fetch("/api/auth/otp/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setError(result.error ?? "Kode OTP belum dapat dikirim ulang.");
+        if (typeof result.retryAfterSeconds === "number") {
+          setCountdown(Math.max(1, result.retryAfterSeconds));
+        }
+        return;
+      }
+      setOtp(["", "", "", "", "", ""]);
+      setCountdown(30);
+      setMessage("Kode OTP baru telah dikirim ke email Anda.");
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setResending(false);
+    }
   }
 
   return (
@@ -71,9 +136,16 @@ export default function VerifyOtpPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-[390px] text-[12px] leading-[1.7] text-muted">
             {verified
-              ? "Pratinjau frontend selesai. Tidak ada proses verifikasi nyata."
-              : "Masukkan enam angka apa pun sebagai simulasi. Tidak ada OTP yang dikirim."}
+              ? "Kode berhasil diverifikasi. Anda akan dialihkan sebentar lagi."
+              : emailMasked
+                ? `Masukkan kode 6 digit yang dikirim ke ${emailMasked}. Kode berlaku selama 5 menit.`
+                : "Masukkan kode 6 digit yang dikirim ke email Anda. Kode berlaku selama 5 menit."}
           </p>
+          {deliveryFailed && !verified && (
+            <p role="status" className="mt-3 text-[11px] text-[#855600]">
+              Email belum terkirim. Coba kirim ulang setelah penghitung waktu selesai.
+            </p>
+          )}
 
           {!verified && (
             <>
@@ -82,9 +154,12 @@ export default function VerifyOtpPage() {
                   <input
                     key={index}
                     data-otp-index={index}
+                    type="text"
+                    maxLength={1}
                     value={digit}
                     onChange={(event) => updateOtp(index, event.target.value)}
                     inputMode="numeric"
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
                     aria-label={`Digit OTP ${index + 1}`}
                     className="h-12 min-w-0 rounded-[10px] border border-[#cfd5df] text-center text-lg font-semibold outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
                   />
@@ -95,18 +170,25 @@ export default function VerifyOtpPage() {
                   {error}
                 </p>
               )}
+              {message && (
+                <p role="status" className="mt-4 text-[11px] text-[#356744]">
+                  {message}
+                </p>
+              )}
               <div className="mt-6">
-                <AuthButton type="button" onClick={verify}>
-                  Verifikasi akun
+                <AuthButton type="button" onClick={verify} disabled={loading || !challengeId}>
+                  {loading ? "Memverifikasi..." : "Verifikasi kode"}
                 </AuthButton>
               </div>
               <button
                 type="button"
-                disabled={countdown > 0}
-                onClick={() => setCountdown(30)}
+                disabled={!challengeId || countdown > 0 || resending}
+                onClick={resend}
                 className="mt-4 text-[12px] font-semibold text-electric disabled:text-muted"
               >
-                {countdown > 0
+                {resending
+                  ? "Mengirim kode..."
+                  : countdown > 0
                   ? `Kirim ulang dalam 00:${countdown.toString().padStart(2, "0")}`
                   : "Kirim ulang kode"}
               </button>

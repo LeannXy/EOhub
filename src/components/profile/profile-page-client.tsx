@@ -160,7 +160,7 @@ export default function ProfilePageClient({
         }
         if (active) {
           setActivityOrders(result.orders);
-          if (user.role === "USER") {
+          if (user.role === "USER" || user.role === "CLIENT_CORPORATE") {
             const persistedReviews = result.orders.flatMap((order) =>
               order.review
                 ? [{
@@ -185,7 +185,11 @@ export default function ProfilePageClient({
                   : "Riwayat ulasan lokal belum dapat dibaca.",
               );
             }
-            setReviews([...persistedReviews, ...localReviews]);
+            const persistedOrderIds = new Set(persistedReviews.map((review) => review.orderId));
+            setReviews([
+              ...persistedReviews,
+              ...localReviews.filter((review) => !review.orderId || !persistedOrderIds.has(review.orderId)),
+            ]);
           }
         }
       } catch (loadError) {
@@ -202,26 +206,6 @@ export default function ProfilePageClient({
     }
 
     void loadActivity();
-    return () => {
-      active = false;
-    };
-  }, [user.id, user.role]);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.resolve().then(() => {
-      if (!active || (user.role !== "USER" && user.role !== "CLIENT_CORPORATE")) return;
-      try {
-        setReviews(readLocalReviews(user.id));
-      } catch (loadError) {
-        setReviewsError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Riwayat ulasan lokal belum dapat dibaca.",
-        );
-      }
-    });
-
     return () => {
       active = false;
     };
