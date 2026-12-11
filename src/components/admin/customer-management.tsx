@@ -21,12 +21,18 @@ const statusStyles: Record<ClientStatus, string> = {
   Nonaktif: "bg-[#eceef0] text-muted",
 };
 
+const statusLabels: Record<ClientStatus, string> = {
+  Aktif: "Active",
+  Menunggu: "Pending",
+  Nonaktif: "Inactive",
+};
+
 function StatusBadge({ status }: { status: ClientStatus }) {
   return (
     <span
       className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
     >
-      {status}
+      {statusLabels[status]}
     </span>
   );
 }
@@ -49,12 +55,12 @@ function csvCell(value: string | number) {
 function downloadCorporateCsv(clients: CorporateClient[]) {
   const rows = [
     [
-      "Perusahaan",
-      "Industri",
+      "Company",
+      "Industry",
       "PIC",
-      "Acara aktif",
-      "Pengeluaran tahunan",
-      "Kontrak",
+      "Active events",
+      "Annual spending",
+      "Contract",
       "Account manager",
       "Status",
     ],
@@ -75,7 +81,7 @@ function downloadCorporateCsv(clients: CorporateClient[]) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "partner-korporat-eohub.csv";
+  link.download = "corporate-partners-eohub.csv";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -125,7 +131,7 @@ export default function CustomerManagement({ view }: { view: View }) {
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
     if (!name) {
-      setDialogError("Nama wajib diisi.");
+      setDialogError("Name is required.");
       return;
     }
 
@@ -163,23 +169,20 @@ export default function CustomerManagement({ view }: { view: View }) {
     setQuery("");
     setStatusFilter("Semua");
     setNotice(
-      `${view === "personal" ? "Klien" : "Perusahaan"} ditambahkan sementara. Data demo ini tidak tersimpan ke database.`,
+      `${view === "personal" ? "Client" : "Company"} added temporarily. Demo data is not saved to the database.`,
     );
   }
 
   const title = view === "personal" ? "Customers" : "Customer Management";
   const subtitle =
     view === "personal"
-      ? "Kelola klien personal dan akun korporat."
-      : "Pantau akun korporat, aktivitas acara, dan kontrak.";
+      ? "Manage personal clients and corporate accounts."
+      : "Manage corporate partners, events, and contracts.";
 
   return (
     <section className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="mb-2 text-sm font-semibold text-electric">
-            Manajemen pelanggan
-          </p>
           <h1 className="text-3xl font-bold tracking-tight text-[#191c1e] md:text-4xl">
             {title}
           </h1>
@@ -194,12 +197,12 @@ export default function CustomerManagement({ view }: { view: View }) {
           className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#0e1b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#24375d] sm:self-auto"
         >
           <Plus size={18} aria-hidden="true" />
-          {view === "personal" ? "Tambah klien" : "Tambah perusahaan"}
+          {view === "personal" ? "Add Client" : "Add Company"}
         </button>
       </div>
 
       <nav
-        aria-label="Jenis pelanggan"
+        aria-label="Customer type"
         className="flex gap-7 border-b border-[#c5c6ce]"
       >
         <Link
@@ -211,7 +214,7 @@ export default function CustomerManagement({ view }: { view: View }) {
               : "border-transparent text-muted hover:text-electric"
           }`}
         >
-          Klien Personal
+          Personal Clients
         </Link>
         <Link
           href="/admin/customers/corporate"
@@ -222,7 +225,7 @@ export default function CustomerManagement({ view }: { view: View }) {
               : "border-transparent text-muted hover:text-electric"
           }`}
         >
-          Partner Korporat
+          Corporate Partners
         </Link>
       </nav>
 
@@ -237,7 +240,7 @@ export default function CustomerManagement({ view }: { view: View }) {
             className="font-semibold underline underline-offset-2"
             onClick={() => setNotice("")}
           >
-            Tutup
+            Dismiss
           </button>
         </div>
       )}
@@ -245,7 +248,7 @@ export default function CustomerManagement({ view }: { view: View }) {
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">
-            {view === "personal" ? "Cari klien" : "Cari perusahaan"}
+            {view === "personal" ? "Search clients" : "Search companies"}
           </span>
           <Search
             size={18}
@@ -257,8 +260,8 @@ export default function CustomerManagement({ view }: { view: View }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={
               view === "personal"
-                ? "Cari nama, email, atau nomor telepon..."
-                : "Cari nama perusahaan, PIC, atau account manager..."
+                ? "Search clients..."
+                : "Search companies, PIC, or account manager..."
             }
             className="h-11 w-full rounded-xl border border-transparent bg-[#f2f4f6] pl-10 pr-4 text-sm outline-none transition focus:border-electric focus:bg-white focus:ring-2 focus:ring-electric/15"
           />
@@ -274,24 +277,24 @@ export default function CustomerManagement({ view }: { view: View }) {
             }
             className="h-11 min-w-32 border-0 bg-transparent pr-7 text-sm text-[#191c1e] outline-none focus:ring-0"
           >
-            <option value="Semua">Semua status</option>
-            <option value="Aktif">Aktif</option>
-            <option value="Menunggu">Menunggu</option>
-            <option value="Nonaktif">Nonaktif</option>
+            <option value="Semua">All statuses</option>
+            <option value="Aktif">Active</option>
+            <option value="Menunggu">Pending</option>
+            <option value="Nonaktif">Inactive</option>
           </select>
         </label>
 
         {view === "personal" ? (
           <label className="rounded-xl border border-line px-3">
-            <span className="sr-only">Filter jenis acara</span>
+            <span className="sr-only">Filter event type</span>
             <select
               value={eventFilter}
               onChange={(event) => setEventFilter(event.target.value)}
               className="h-11 min-w-36 border-0 bg-transparent pr-7 text-sm text-[#191c1e] outline-none focus:ring-0"
             >
-              <option value="Semua">Semua acara</option>
-              <option value="Pernikahan">Pernikahan</option>
-              <option value="Korporat">Korporat</option>
+              <option value="Semua">All event types</option>
+              <option value="Pernikahan">Wedding</option>
+              <option value="Korporat">Corporate</option>
             </select>
           </label>
         ) : (
@@ -301,7 +304,7 @@ export default function CustomerManagement({ view }: { view: View }) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-[#0e1b35] transition-colors hover:bg-[#f2f4f6]"
           >
             <Download size={17} aria-hidden="true" />
-            Ekspor CSV
+            Export CSV
           </button>
         )}
       </div>
@@ -312,11 +315,11 @@ export default function CustomerManagement({ view }: { view: View }) {
             <table className="w-full min-w-225 text-left">
               <thead className="bg-[#f2f4f6]">
                 <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="px-5 py-4">Klien</th>
-                  <th scope="col" className="px-5 py-4">Kontak</th>
-                  <th scope="col" className="px-5 py-4">Acara</th>
-                  <th scope="col" className="px-5 py-4">Nilai transaksi</th>
-                  <th scope="col" className="px-5 py-4">Acara terakhir</th>
+                  <th scope="col" className="px-5 py-4">Client</th>
+                  <th scope="col" className="px-5 py-4">Contact</th>
+                  <th scope="col" className="px-5 py-4">Events</th>
+                  <th scope="col" className="px-5 py-4">Lifetime value</th>
+                  <th scope="col" className="px-5 py-4">Last event</th>
                   <th scope="col" className="px-5 py-4">Status</th>
                 </tr>
               </thead>
@@ -348,7 +351,7 @@ export default function CustomerManagement({ view }: { view: View }) {
               </tbody>
             </table>
           </div>
-          <TableFooter count={filteredPersonal.length} label="klien" />
+          <TableFooter count={filteredPersonal.length} label="clients" />
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
@@ -356,12 +359,12 @@ export default function CustomerManagement({ view }: { view: View }) {
             <table className="w-full min-w-275 text-left">
               <thead className="bg-[#f2f4f6]">
                 <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  <th scope="col" className="px-5 py-4">Perusahaan</th>
-                  <th scope="col" className="px-5 py-4">Industri</th>
+                  <th scope="col" className="px-5 py-4">Company</th>
+                  <th scope="col" className="px-5 py-4">Industry</th>
                   <th scope="col" className="px-5 py-4">PIC</th>
-                  <th scope="col" className="px-5 py-4">Acara aktif</th>
-                  <th scope="col" className="px-5 py-4">Pengeluaran tahunan</th>
-                  <th scope="col" className="px-5 py-4">Kontrak</th>
+                  <th scope="col" className="px-5 py-4">Active events</th>
+                  <th scope="col" className="px-5 py-4">Annual spending</th>
+                  <th scope="col" className="px-5 py-4">Contract</th>
                   <th scope="col" className="px-5 py-4">Account manager</th>
                   <th scope="col" className="px-5 py-4">Status</th>
                 </tr>
@@ -407,16 +410,16 @@ export default function CustomerManagement({ view }: { view: View }) {
               </tbody>
             </table>
           </div>
-          <TableFooter count={filteredCorporate.length} label="perusahaan" />
+          <TableFooter count={filteredCorporate.length} label="companies" />
         </div>
       )}
 
       {(view === "personal" ? filteredPersonal.length : filteredCorporate.length) === 0 && (
         <div className="rounded-2xl border border-dashed border-[#c5c6ce] bg-white px-6 py-12 text-center">
           <UsersRound className="mx-auto mb-3 text-[#75777e]" size={28} aria-hidden="true" />
-          <h2 className="font-semibold text-[#191c1e]">Data tidak ditemukan</h2>
+          <h2 className="font-semibold text-[#191c1e]">No matching records</h2>
           <p className="mt-1 text-sm text-muted">
-            Coba ubah kata kunci atau filter yang dipilih.
+            Try changing your search or filters.
           </p>
         </div>
       )}
@@ -436,15 +439,15 @@ export default function CustomerManagement({ view }: { view: View }) {
           >
             <div className="mb-5">
               <h2 id="add-client-title" className="text-xl font-bold text-[#0e1b35]">
-                {view === "personal" ? "Tambah klien personal" : "Tambah perusahaan"}
+                {view === "personal" ? "Add Personal Client" : "Add Company"}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Entri ini hanya tersimpan sementara di halaman demo.
+                This entry is temporary and will not be saved to the database.
               </p>
             </div>
             <form onSubmit={addClient} className="space-y-4">
               <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                {view === "personal" ? "Nama klien" : "Nama perusahaan"}
+                {view === "personal" ? "Client name" : "Company name"}
                 <input
                   name="name"
                   required
@@ -464,7 +467,7 @@ export default function CustomerManagement({ view }: { view: View }) {
                     />
                   </label>
                   <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                    Nomor telepon
+                    Phone number
                     <input
                       name="phone"
                       type="tel"
@@ -475,7 +478,7 @@ export default function CustomerManagement({ view }: { view: View }) {
               ) : (
                 <>
                   <label className="block space-y-1.5 text-sm font-semibold text-[#45464d]">
-                    Industri
+                    Industry
                     <input
                       name="industry"
                       className="h-11 w-full rounded-xl border border-line px-3 font-normal outline-none focus:border-electric focus:ring-2 focus:ring-electric/15"
@@ -501,13 +504,13 @@ export default function CustomerManagement({ view }: { view: View }) {
                   onClick={() => setDialogOpen(false)}
                   className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-[#45464d] hover:bg-canvas"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-electric px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003ea7]"
                 >
-                  Tambahkan
+                  Add
                 </button>
               </div>
             </form>
@@ -521,8 +524,12 @@ export default function CustomerManagement({ view }: { view: View }) {
 function TableFooter({ count, label }: { count: number; label: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e8ea] px-5 py-4 text-sm text-muted">
-      <span>Menampilkan {count} {label}</span>
-      <span className="text-xs">Data contoh untuk pratinjau EOHub Admin</span>
+      <span>
+        {count > 0
+          ? `Showing 1–${count} of ${count} ${label}`
+          : `No ${label} to show`}
+      </span>
+      <span className="text-xs">Demo preview</span>
     </div>
   );
 }

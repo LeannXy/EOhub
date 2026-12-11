@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthButton, AuthField, AuthInput, PasswordInput } from '@/components/ui/auth-controls';
+import { buildOtpVerificationUrl } from '@/lib/auth/otp-navigation';
 import { isValidEmail, isValidPhone, normalizePhone } from '@/validations/auth.validation';
 import { fieldInputClass } from './constants';
 import type { ClientRole } from '@/types/auth';
@@ -94,6 +95,18 @@ export function ClientRegisterForm({ role = 'USER' }: { role?: ClientRole }) {
       });
 
       const data = await res.json();
+      if (typeof data.challengeId === 'string') {
+        const next = new URLSearchParams(window.location.search).get('next');
+        router.push(
+          buildOtpVerificationUrl(
+            data.challengeId,
+            typeof data.emailMasked === 'string' ? data.emailMasked : '',
+            next,
+            !data.ok,
+          ),
+        );
+        return;
+      }
       if (!res.ok || !data.ok) {
         if (data.fieldErrors) setFieldErrors(data.fieldErrors);
         setFormError(data.error ?? 'Registrasi gagal.');

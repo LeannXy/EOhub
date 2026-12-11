@@ -1,7 +1,7 @@
 import { getServerSession } from '@/server/lib/auth-cookies';
 import { hashPassword, verifyPassword } from '@/server/lib/password';
-import { signSessionToken } from '@/server/lib/session-token';
 import { authRepository } from '@/server/repositories/auth.repository';
+import { issueAuthOtp } from './auth-otp.service';
 import {
   PORTAL_ALLOWED_ROLES,
   PORTAL_LABELS,
@@ -45,8 +45,8 @@ function isBusinessAccountEligible(record: AuthUserRecord): boolean {
 }
 
 export async function loginWithPortal(input: LoginInput): Promise<{
-  user: AuthUser;
-  token: string;
+  challengeId: string;
+  emailMasked: string;
   redirectTo: string;
 }> {
   const userRecord = await authRepository.findByIdentifier(input.identifier);
@@ -80,16 +80,15 @@ export async function loginWithPortal(input: LoginInput): Promise<{
     );
   }
 
-  const user = toPublicUser(userRecord);
-  const token = await signSessionToken(user);
-  const redirectTo = ROLE_DEFAULT_REDIRECT[user.role];
+  const otp = await issueAuthOtp(userRecord.id, 'LOGIN', userRecord.email);
+  const redirectTo = ROLE_DEFAULT_REDIRECT[userRecord.role];
 
-  return { user, token, redirectTo };
+  return { ...otp, redirectTo };
 }
 
 export async function registerUser(input: RegisterInput): Promise<{
-  user: AuthUser;
-  token: string | null;
+  challengeId: string;
+  emailMasked: string;
   redirectTo: string;
   requiresApproval: boolean;
 }> {
@@ -129,11 +128,10 @@ export async function registerUser(input: RegisterInput): Promise<{
     businessProfile: input.businessProfile,
   });
 
-  const user = toPublicUser(createdRecord);
-  const token = await signSessionToken(user);
-  const redirectTo = ROLE_DEFAULT_REDIRECT[user.role];
+  const otp = await issueAuthOtp(createdRecord.id, 'REGISTER', createdRecord.email);
+  const redirectTo = ROLE_DEFAULT_REDIRECT[createdRecord.role];
 
-  return { user, token, redirectTo, requiresApproval };
+  return { ...otp, redirectTo, requiresApproval };
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

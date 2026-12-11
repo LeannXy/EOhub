@@ -9,17 +9,16 @@ import {
   Bell,
   CalendarDays,
   CircleHelp,
-  Clock3,
+  ClipboardCheck,
+  FileText,
   LayoutDashboard,
   Menu,
-  PackageCheck,
   Search,
   Settings,
-  ShieldCheck,
   ShoppingBag,
+  ShieldCheck,
   Store,
   UsersRound,
-  WalletCards,
   X,
   Headset,
   type LucideIcon,
@@ -33,23 +32,26 @@ const navigation: {
   badge?: string;
 }[] = [
   { label: "Overview", href: "/admin/dashboard", exact: true, icon: LayoutDashboard },
-  { label: "Verifikasi Vendor", href: "/admin/verifications", icon: ShieldCheck },
-  { label: "Orders & Disputes", href: "/admin/transactions", icon: ShoppingBag },
-  ...(process.env.NODE_ENV !== "production"
-    ? [{ label: "Verifikasi Pembayaran (Demo)", href: "/admin/payment-verification", icon: ShieldCheck }]
-    : []),
-  { label: "Vendors & Partners", href: "/admin/vendors", icon: Store },
-  { label: "Catalog", href: "/admin/vendors", icon: PackageCheck, badge: "Vendor" },
-  { label: "Users", href: "/admin/customers", icon: UsersRound },
+  { label: "Customers", href: "/admin/customers", icon: UsersRound },
   {
     label: "Events",
-    href: "/admin/events/gala-dinner-2024/package-builder",
+    href: "/admin/events/gala-dinner-2024",
     icon: CalendarDays,
   },
+  { label: "Partners & Catalog", href: "/admin/vendors", icon: Store },
+  { label: "Finance", href: "/admin/transactions", icon: ShoppingBag },
+  { label: "Operations", href: "/admin/verifications", icon: ClipboardCheck },
+  ...(process.env.NODE_ENV !== "production"
+    ? [{
+        label: "Verifikasi Pembayaran (Demo)",
+        href: "/admin/payment-verification",
+        icon: ClipboardCheck,
+      }]
+    : []),
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Escrow & Payout", href: undefined, icon: WalletCards, badge: "Segera" },
-  { label: "Audit Log", href: "/admin/super/audit-logs", icon: Clock3 },
-  { label: "Pengaturan Sistem", href: undefined, icon: Settings, badge: "Segera" },
+  { label: "User Roles", href: "/admin/user-roles", icon: ShieldCheck },
+  { label: "Audit Log", href: "/admin/super/audit-logs", icon: FileText },
+  { label: "Pengaturan", href: "/admin/settings", icon: Settings },
 ];
 
 function Sidebar({
@@ -60,20 +62,26 @@ function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-dvh w-64 flex-col overflow-hidden bg-[#0e1b35] text-white shadow-2xl">
+    <aside className="flex h-dvh w-64 flex-col overflow-hidden border-r border-line bg-white text-[#191c1e] shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
       <Link
         href="/"
         onClick={onNavigate}
         aria-label="EOHub Admin, kembali ke beranda"
-        className="flex h-16 shrink-0 flex-col justify-center border-b border-white/10 px-4"
+        className="flex h-[76px] shrink-0 items-center gap-3 border-b border-line px-5"
       >
-        <span className="text-sm font-bold">EOHub Admin</span>
-        <span className="mt-1 text-[10px] text-[#9ba9c6]">
-          Enterprise Suite
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-canvas text-xs font-extrabold tracking-tight text-navy">
+          EO
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-bold leading-5 text-[#191c1e]">EOHub Admin</span>
+          <span className="mt-0.5 block text-[11px] text-muted">Enterprise Suite</span>
         </span>
       </Link>
-      <nav aria-label="Navigasi admin" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-6 [scrollbar-gutter:stable]">
-        <ul className="space-y-1">
+      <nav
+        aria-label="Navigasi admin"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5 [scrollbar-gutter:stable]"
+      >
+        <ul className="space-y-1.5">
           {navigation.map(({ label, href, exact, icon: Icon, badge }) => {
             const active = href
               ? exact
@@ -87,16 +95,20 @@ function Sidebar({
                     href={href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                    className={`flex items-center gap-3 rounded-lg border-l-2 px-3.5 py-3 text-[13px] font-semibold transition-colors ${
                       active
-                        ? "bg-[#346cef] text-white"
-                        : "text-[#9ba9c6] hover:bg-white/10 hover:text-white"
+                        ? "border-electric bg-[#f3f5f7] text-navy"
+                        : "border-transparent text-[#45464d] hover:bg-canvas hover:text-navy"
                     }`}
                   >
-                    <Icon size={19} aria-hidden="true" />
+                    <Icon
+                      size={18}
+                      aria-hidden="true"
+                      className={active ? "text-electric" : "text-[#5d626c]"}
+                    />
                     {label}
                     {badge && (
-                      <span className="ml-auto rounded-full bg-[#dbe1ff] px-2 py-0.5 text-[10px] font-medium text-[#003ea7]">
+                      <span className="ml-auto rounded-full bg-[#f2f4f6] px-2 py-0.5 text-[10px] font-medium text-muted">
                         {badge}
                       </span>
                     )}
@@ -105,11 +117,11 @@ function Sidebar({
                   <span
                     aria-disabled="true"
                     title="Menu ini belum tersedia"
-                    className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-[#7885a2]"
+                    className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3.5 py-3 text-[13px] font-semibold text-[#898c93]"
                   >
-                    <Icon size={19} aria-hidden="true" />
+                    <Icon size={18} aria-hidden="true" />
                     {label}
-                    <span className="ml-auto text-[10px] font-medium uppercase tracking-wide text-[#7885a2]">
+                    <span className="ml-auto text-[10px] font-medium uppercase tracking-wide text-[#898c93]">
                       Segera
                     </span>
                   </span>
@@ -120,14 +132,14 @@ function Sidebar({
         </ul>
       </nav>
 
-      <div className="mx-3 shrink-0 space-y-1 border-t border-white/10 pt-4 pb-3">
-        <span className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#7885a2]">
+      <div className="mx-3 shrink-0 space-y-1 border-t border-line pt-3 pb-3">
+        <span className="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[13px] font-semibold text-[#5d626c]">
           <Headset size={19} aria-hidden="true" />
-          Bantuan
+          Help Center
         </span>
         <LogoutButton
-          label="Keluar"
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#9ba9c6] transition-colors hover:bg-white/10 hover:text-white disabled:cursor-wait disabled:opacity-60"
+          label="Sign Out"
+          className="flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[13px] font-semibold text-[#45464d] transition-colors hover:bg-canvas hover:text-navy disabled:cursor-wait disabled:opacity-60"
         />
       </div>
     </aside>
@@ -140,7 +152,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas text-[#191c1e]">
       <div className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
-        <Suspense fallback={<div className="h-full w-64 bg-[#0e1b35]" />}>
+        <Suspense fallback={<div className="h-full w-64 bg-white" />}>
           <div className="h-full w-64">
             <Sidebar onNavigate={() => undefined} />
           </div>
@@ -152,19 +164,19 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             aria-label="Tutup menu"
-            className="absolute inset-0 bg-navy/50"
+            className="absolute inset-0 bg-navy/35"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative h-full w-64">
             <button
               type="button"
               aria-label="Tutup navigasi"
-              className="absolute right-3 top-4 z-10 rounded-lg p-2 text-white hover:bg-white/10"
+              className="absolute right-3 top-4 z-10 rounded-lg p-2 text-[#45464d] hover:bg-canvas"
               onClick={() => setMobileMenuOpen(false)}
             >
               <X size={20} aria-hidden="true" />
             </button>
-            <Suspense fallback={<div className="h-full w-64 bg-[#0e1b35]" />}>
+            <Suspense fallback={<div className="h-full w-64 bg-white" />}>
               <Sidebar onNavigate={() => setMobileMenuOpen(false)} />
             </Suspense>
           </div>
@@ -172,12 +184,12 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="min-h-screen lg:ml-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-[#e6e8ea] bg-white/90 px-4 backdrop-blur-xl md:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-line bg-white/95 px-4 backdrop-blur-xl md:px-7">
           <button
             type="button"
             aria-label="Buka navigasi"
             aria-expanded={mobileMenuOpen}
-            className="rounded-lg p-2 text-[#45464d] hover:bg-[#f2f4f6] lg:hidden"
+            className="rounded-lg p-2 text-[#45464d] hover:bg-canvas lg:hidden"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu size={19} aria-hidden="true" />
@@ -185,7 +197,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           <Link
             href="/"
             aria-label="EOHub Admin, kembali ke beranda"
-            className="shrink-0 text-sm font-semibold text-[#191c1e]"
+            className="shrink-0 text-sm font-bold text-[#191c1e]"
           >
             EOHub Admin
           </Link>
@@ -200,7 +212,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               type="search"
               placeholder="Search..."
               readOnly
-              className="h-8 w-full rounded-lg border-0 bg-[#f2f4f6] pl-8 pr-3 text-xs text-[#45464d] outline-none placeholder:text-[#75777e]"
+              className="h-9 w-full rounded-lg border border-line bg-[#f7f9fb] pl-8 pr-3 text-xs text-[#45464d] outline-none placeholder:text-[#75777e]"
             />
           </label>
           <div className="ml-auto flex items-center gap-1.5">
@@ -222,24 +234,23 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             >
               <CircleHelp size={18} aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              disabled
-              aria-label="Pengaturan belum tersedia"
-              title="Pengaturan belum tersedia"
-              className="grid size-8 place-items-center rounded-lg text-[#45464d] disabled:cursor-not-allowed"
+            <Link
+              href="/admin/settings"
+              aria-label="Pengaturan"
+              title="Pengaturan"
+              className="grid size-8 place-items-center rounded-lg text-[#45464d] hover:bg-canvas"
             >
               <Settings size={18} aria-hidden="true" />
-            </button>
+            </Link>
             <span
               aria-label="Profil Administrator"
-              className="ml-1 grid size-7 place-items-center rounded-full bg-[#dbe1ff] text-[10px] font-bold text-[#003ea7]"
+              className="ml-1 grid size-8 place-items-center rounded-full border border-line bg-canvas text-[10px] font-bold text-navy"
             >
               AD
             </span>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-360 px-4 py-7 md:px-8 lg:px-10">
+        <main className="mx-auto w-full max-w-360 px-4 py-6 md:px-7 lg:px-9">
           {children}
         </main>
       </div>
