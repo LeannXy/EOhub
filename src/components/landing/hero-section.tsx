@@ -14,7 +14,7 @@ export default function HeroSection() {
           <h1 className="m-0 text-[clamp(39px,11vw,52px)] font-bold leading-[1.12] tracking-[-.055em] text-navy min-[621px]:text-[clamp(44px,5vw,64px)]">
             Rencanakan Acara
             <br />
-            <span className="text-electric">Tanpa Ribet</span>
+            <span className="text-electric">Tanpa Ribet from afrian</span>
           </h1>
           <p className="my-0 mb-6 mt-[18px] max-w-[520px] text-[14px] leading-[1.75] text-muted min-[621px]:mb-[30px] min-[621px]:mt-6 min-[621px]:text-base">
             Tentukan jenis acara dan anggaran Anda. EOHub akan membantu
