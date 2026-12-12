@@ -51,6 +51,42 @@ button:disabled {
   color: #000a24;
 }
 
+@media (max-width: 767px) {
+  .login-page .login-branding img {
+    filter: blur(2px);
+    transform: scale(1.05);
+  }
+
+  .login-page .login-branding > div:nth-of-type(2) > a {
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .login-page .login-branding > div:nth-of-type(2) > div {
+    right: 12px;
+    bottom: 30px;
+    left: 12px;
+    max-width: none;
+  }
+
+  .login-page .login-branding h2 {
+    display: none;
+  }
+
+  .login-page .login-branding p {
+    max-width: none;
+    margin-top: 0;
+    color: #fff;
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: center;
+  }
+}
+
 html:has(.site-page) {
   scroll-behavior: auto;
   scroll-padding-top: 96px;

@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   Building2,
   CheckCircle2,
+  LockKeyhole,
+  Mail,
   Store,
   UserRound,
   type LucideIcon,
@@ -140,26 +143,26 @@ export default function AuthLoginPage({
   }
 
   return (
-    <main className="auth-page login-page h-screen overflow-hidden bg-[#f7f9fb] font-eohub text-navy">
-      <div className="flex h-full w-full flex-col overflow-hidden bg-white md:flex-row">
-        <div className="relative hidden w-1/2 md:block">
-          <AuthBranding />
+    <main className="auth-page login-page min-h-screen overflow-x-hidden bg-white font-eohub text-navy md:h-screen md:overflow-hidden">
+      <div className="flex min-h-screen w-full flex-col bg-white md:h-full md:min-h-0 md:flex-row md:overflow-hidden">
+        <div className="relative block h-[168px] w-full shrink-0 md:h-full md:w-1/2">
+          <AuthBranding className="login-branding" />
         </div>
 
         <section
           ref={loginSectionRef}
-          className="flex min-h-screen w-full items-center justify-center px-8 py-10 md:h-screen md:min-h-0 md:w-1/2 md:items-start md:overflow-y-auto md:px-12 md:py-6"
+          className="flex min-h-[calc(100dvh-168px)] w-full flex-1 items-start justify-center overflow-y-auto rounded-t-[12px] bg-white px-[11px] py-6 md:h-screen md:min-h-0 md:w-1/2 md:flex-none md:items-start md:rounded-none md:px-12 md:py-6"
         >
           <div className="w-full max-w-[520px]">
-            <div className="mb-8 md:hidden">
+            <div className="hidden">
               <AuthLogo />
             </div>
 
-            <header className="mb-5 mt-8">
-              <h1 className="text-[24px] font-bold leading-[1.2] tracking-[-.02em] text-navy">
+            <header className="mb-5 mt-0 md:mt-8">
+              <h1 className="text-[18px] font-bold leading-[1.2] tracking-[-.02em] text-navy md:text-[24px]">
                 Selamat Datang Kembali
               </h1>
-              <p className="mt-2 text-[14px] leading-[1.5] text-[#45464d]">
+              <p className="mt-2 text-[12px] leading-[1.5] text-[#45464d] md:text-[14px]">
                 Silakan pilih peran dan masuk ke akun Anda.
               </p>
             </header>
@@ -213,30 +216,37 @@ export default function AuthLoginPage({
                   }
                   htmlFor="login-identifier"
                 >
-                  <AuthInput
-                    id="login-identifier"
-                    type="text"
-                    name="identifier"
-                    value={identifier}
-                    onChange={(event) => {
-                      setIdentifier(event.target.value);
-                      clearFieldError("identifier");
-                    }}
-                    placeholder="Masukkan email atau nomor WA"
-                    autoComplete="username"
-                    required
-                    aria-invalid={Boolean(fieldErrors.identifier)}
-                    aria-describedby={
-                      fieldErrors.identifier
-                        ? "login-identifier-error"
-                        : undefined
-                    }
-                    className={`!h-11 !rounded-[8px] !border-none !bg-[#f2f4f6] !px-4 !text-[14px] focus:!bg-white focus:!ring-2 focus:!ring-electric/20 ${
-                      fieldErrors.identifier
-                        ? "!bg-red-50 focus:!ring-red-200"
-                        : ""
-                    }`}
-                  />
+                  <div className="relative">
+                    <Mail
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                    />
+                    <AuthInput
+                      id="login-identifier"
+                      type="text"
+                      name="identifier"
+                      value={identifier}
+                      onChange={(event) => {
+                        setIdentifier(event.target.value);
+                        clearFieldError("identifier");
+                      }}
+                      placeholder="Masukkan email atau nomor WA"
+                      autoComplete="username"
+                      required
+                      aria-invalid={Boolean(fieldErrors.identifier)}
+                      aria-describedby={
+                        fieldErrors.identifier
+                          ? "login-identifier-error"
+                          : undefined
+                      }
+                      className={`!h-10 !rounded-[9px] !border !border-[#d2d7df] !bg-[#f7f8fa] !pl-10 !pr-3 !text-[12px] focus:!bg-white focus:!ring-2 focus:!ring-electric/20 md:!h-11 md:!pl-10 md:!pr-4 md:!text-[14px] ${
+                        fieldErrors.identifier
+                          ? "!bg-red-50 focus:!ring-red-200"
+                          : ""
+                      }`}
+                    />
+                  </div>
                   {fieldErrors.identifier && (
                     <p
                       id="login-identifier-error"
@@ -250,6 +260,7 @@ export default function AuthLoginPage({
 
                 <PasswordInput
                   label="Password"
+                  leadingIcon={<LockKeyhole size={16} aria-hidden="true" />}
                   labelHint={
                     <button
                       type="button"
@@ -275,7 +286,7 @@ export default function AuthLoginPage({
                   aria-describedby={
                     fieldErrors.password ? "login-password-error" : undefined
                   }
-                  className={`!h-11 !rounded-[8px] !border-none !bg-[#f2f4f6] !px-4 !text-[14px] focus:!bg-white focus:!ring-2 focus:!ring-electric/20 ${
+                  className={`!h-10 !rounded-[9px] !border !border-[#d2d7df] !bg-[#f7f8fa] !pl-12 !pr-12 !text-[12px] focus:!bg-white focus:!ring-2 focus:!ring-electric/20 md:!h-11 md:!pl-12 md:!pr-12 md:!text-[14px] ${
                     fieldErrors.password
                       ? "!bg-red-50 focus:!ring-red-200"
                       : ""
@@ -353,9 +364,10 @@ export default function AuthLoginPage({
                 <AuthButton
                   type="submit"
                   disabled={loading}
-                  className="!h-11 !rounded-[8px] !bg-[#0e1b35] !px-5 !text-[13px] !font-semibold hover:!bg-[#14213d]"
+                  className="!h-10 !rounded-[8px] !bg-[#000a24] !px-5 !text-[12px] !font-semibold hover:!bg-[#14213d] md:!h-11 md:!text-[13px]"
                 >
                   {loading ? "Memproses..." : "Masuk"}
+                  <ArrowRight size={14} aria-hidden="true" />
                 </AuthButton>
 
                 <div className="flex items-center gap-4">

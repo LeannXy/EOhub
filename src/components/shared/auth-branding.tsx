@@ -2,9 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export default function AuthBranding() {
+export default function AuthBranding({ className = "" }: { className?: string }) {
   return (
-    <aside className="relative h-full w-full overflow-hidden bg-[#0e1b35] text-white">
+    <aside className={`relative h-full w-full overflow-hidden bg-[#0e1b35] text-white ${className}`}>
 
       {/* Background Image */}
       <Image
